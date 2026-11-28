@@ -537,6 +537,9 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
       </div>
       <div class="box" id="admTpBox">
         <h3>Işınlanma (istediğin yere)</h3>
+        <label class="small" for="admTpWho">Kim ışınlansın?</label>
+        <select id="admTpWho" aria-label="Işınlanacak kişi"></select>
+        <div class="fr2"><button class="btn" id="admTpBring" type="button">Oyuncuyu yanıma getir</button><button class="btn" id="admTpGoTo" type="button">Onun yanına git</button></div>
         <div class="fr2"><select id="admTpSel" aria-label="Gidilecek yer"></select><button class="btn" id="admTpGo" type="button">Git</button></div>
         <div class="fr2"><input id="admTpX" type="number" placeholder="X (-220 ile 220)" aria-label="X koordinatı"><input id="admTpZ" type="number" placeholder="Z (-220 ile 220)" aria-label="Z koordinatı"></div>
         <button class="btn primary" id="admTpMap" type="button">🗺 Haritadan seç</button>
@@ -4412,7 +4415,7 @@ function openMap() {
   for (const [col, t] of keyItems) { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = col; sp.append(i, t); mk2.append(sp); }
   pMap.hidden = false; setTimeout(() => $('mapClose').focus(), 50);
 }
-function closeMap() { G.tpPick = false; pMap.hidden = true; if (mapPaused) { mapPaused = false; state = 'play'; } }
+function closeMap() { G.tpPick = false; G.tpWho = ''; pMap.hidden = true; if (mapPaused) { mapPaused = false; state = 'play'; } }
 $('mapBtn').onclick = () => { if (pMap.hidden) openMap(); else closeMap(); };
 $('mapClose').onclick = closeMap;
 /* ---------- multiplayer: rooms with a password, friends ---------- */
@@ -4613,7 +4616,7 @@ function admApply(o, mine) {
   else if (o.cmd === 'freeze') { G.frozen = G.frozen || {}; G.frozen[o.code] = { until: +o.until || 0, name: o.name || '' }; if (me) { G.freezeUntil = +o.until || 0; notice('Sayaçlı ceza', o.msg || 'Süre dolana kadar yerinde bekle.'); } }
   else if (o.cmd === 'revoke') { delete G.mods[o.code]; G.revoked.add(o.code); if (me && G.mod) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin alındı', 'Artık moderatör değilsin.'); } }
   else if (o.cmd === 'scare') { if (me) { G.scareUntil = Date.now() + 8000; try { sfx.howl(); } catch (e) {} } }
-  else if (o.cmd === 'bring') { if (me && P && !P.dead) { const [bx, bz, by, blv] = String(o.msg || '').split(','); if (blv === lvKey() && Number.isFinite(+bx) && Number.isFinite(+bz)) { Object.assign(P, { x: +bx, z: +bz, y: Math.max(0, +by || 0) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; notice('Yönetici seni yanına çağırdı', ''); } } }
+  else if (o.cmd === 'bring') { if (me && P && !P.dead) { const [bx, bz, by, blv] = String(o.msg || '').split(','); if (blv === lvKey() && Number.isFinite(+bx) && Number.isFinite(+bz)) { if (L.hub) { const s = groundSpot(+bx, +bz); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true, hang: null, vine: null }); } else Object.assign(P, { x: +bx, z: +bz, y: Math.max(0, +by || 0) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; burst(P.x, P.y + 0.8, P.z, '#9fd0ff', 14, 3); notice('Yönetici seni ışınladı', ''); } } }
   else if (o.cmd === 'time') { const target = o.msg === 'night' ? DAY_S + 1 : 1; save.clock = target; if (net.hostClock) net.hostClock = Object.assign({}, net.hostClock, { ck: target, t: Date.now() }); if (!G.admin) notice(o.msg === 'night' ? 'Yönetici geceyi başlattı' : 'Yönetici gündüzü başlattı', ''); }
   else if (o.cmd === 'unfreeze') { if (G.frozen) delete G.frozen[o.code]; if (me) G.freezeUntil = 0; }
   else if (o.cmd === 'gift') { if (!isFull()) { const u = +o.until || 0; if (u > Date.now()) { if (!G.gift) G.gift = { coins: save.coins, bal: save.bal || 0 }; G.gift.until = u; notice('Yönetici hediyesi', 'Sınırsız para ve bal!'); } else if (G.gift) endGift(); } }
@@ -4717,6 +4720,7 @@ const pAdm = $('pAdm'); let admPaused = false, admTimer = 0;
 function openAdm() {
   if (!G.admin && !G.mod) return;
   $('admTpBox').hidden = !isFull();
+  { const w = $('admTpWho'), keep = w.value; w.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Kendim'; w.append(o0); for (const pl of net.players.values()) { const o = document.createElement('option'); o.value = pl.c; o.textContent = pl.n; w.append(o); } if ([...w.options].some(o => o.value === keep)) w.value = keep; }
   if (isFull() && L && L.hub) { const sel = $('admTpSel'); sel.innerHTML = ''; for (const [n, x, z] of tpPlaces()) { const o = document.createElement('option'); o.value = Math.round(x * 10) / 10 + '|' + Math.round(z * 10) / 10; o.textContent = n; sel.append(o); } } audio(); unlockMouse();
   if (state === 'play') { state = 'pause'; admPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; }
   renderAdm(); pAdm.hidden = false; clearInterval(admTimer); admTimer = setInterval(() => { if (!pAdm.hidden) renderAdm(); }, 1500);
@@ -4767,14 +4771,23 @@ function renderAdm() {
   if (!Object.keys(accs).length) ac.textContent = 'Hesap yok.';
 }
 pAdm.querySelectorAll('input, select').forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closeAdm(); if (e.key === 'Enter' && i.id === 'admMsg') $('admSay').click(); }));
-$('admTpGo').onclick = () => { const v = $('admTpSel').value.split('|'); closeAdm(); adminTeleport(+v[0], +v[1]); };
-$('admTpMap').onclick = () => { closeAdm(); openMap(); $('mapHint').textContent = 'Gitmek istediğin yere dokun: anında oraya ışınlanırsın.'; $('mapHint').style.fontWeight = '800'; };
-$('admTpXZ').onclick = () => { const x = $('admTpX').value, z = $('admTpZ').value; if (x === '' || z === '') return admNote('X ve Z koordinatını yaz.'); closeAdm(); adminTeleport(+x, +z); };
+function tpTarget() { const code = $('admTpWho').value; return code ? [...net.players.values()].find(q => q.c === code) || null : null; }
+function tpGo(x, z) { // me, or the person chosen above, goes to (x, z)
+  if ($('admTpWho').value) {
+    const pl = tpTarget(); if (!pl) return admNote('Bu oyuncu şu an lobide değil.');
+    if (admSend('bring', { code: pl.c, name: pl.n, msg: `${(+x).toFixed(1)},${(+z).toFixed(1)},0,${pl.lv}` })) admNote(`${pl.n} (${Math.round(x)}, ${Math.round(z)}) noktasına ışınlandı.`, true);
+  } else { closeAdm(); adminTeleport(x, z); }
+}
+$('admTpBring').onclick = () => { const pl = tpTarget(); if (!pl) return admNote('Önce yukarıdan bir oyuncu seç.'); if (pl.lv !== lvKey()) return admNote(`${pl.n} başka bir bölgede, yanına getirilemez.`); if (admSend('bring', { code: pl.c, name: pl.n, msg: `${P.x.toFixed(1)},${P.z.toFixed(1)},${P.y.toFixed(1)},${lvKey()}` })) admNote(`${pl.n} yanına çağrıldı.`, true); };
+$('admTpGoTo').onclick = () => { const pl = tpTarget(); if (!pl) return admNote('Önce yukarıdan bir oyuncu seç.'); if (pl.lv !== lvKey()) return admNote(`${pl.n} başka bir bölgede.`); closeAdm(); const nx = pl.rx ?? pl.x, nz = pl.rz ?? pl.z; if (L.hub) { const s = groundSpot(nx + 1.6, nz); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true }); } else Object.assign(P, { x: nx + 1.6, z: nz, y: (pl.ry ?? pl.y) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; notice('Işınlandın', `${pl.n} yanındasın`); };
+$('admTpGo').onclick = () => { const v = $('admTpSel').value.split('|'); tpGo(+v[0], +v[1]); };
+$('admTpMap').onclick = () => { G.tpWho = $('admTpWho').value; closeAdm(); openMap(); $('mapHint').textContent = 'Gitmek istediğin yere dokun: anında oraya ışınlanırsın.'; $('mapHint').style.fontWeight = '800'; };
+$('admTpXZ').onclick = () => { const x = $('admTpX').value, z = $('admTpZ').value; if (x === '' || z === '') return admNote('X ve Z koordinatını yaz.'); tpGo(+x, +z); };
 $('mapCv').addEventListener('click', ev => { // tap the map and be there: the administrator any time, the others after pressing the teleport button
   if (!(isFull() || G.tpPick) || !L || !L.hub || !L.RB) return;
   const cv = $('mapCv'), r = cv.getBoundingClientRect(), w = cv.width, hh = cv.height, RB = L.RB, ww = 2 * RB, sc = Math.min((w - 28) / ww, (hh - 28) / ww), ox = (w - ww * sc) / 2, oy = (hh - ww * sc) / 2;
   const x = -RB + ((ev.clientX - r.left) * w / r.width - ox) / sc, z = -RB + ((ev.clientY - r.top) * hh / r.height - oy) / sc;
-  if (Math.abs(x) > RB || Math.abs(z) > RB) return; closeMap(); if (isFull()) adminTeleport(x, z); else playerTeleport(x, z);
+  if (Math.abs(x) > RB || Math.abs(z) > RB) return; const who = G.tpWho; closeMap(); if (isFull()) { if (who) { const pl = [...net.players.values()].find(q => q.c === who); if (pl && admSend('bring', { code: pl.c, name: pl.n, msg: `${x.toFixed(1)},${z.toFixed(1)},0,${pl.lv}` })) notice('Oyuncu ışınlandı', `${pl.n} → X ${Math.round(x)} · Z ${Math.round(z)}`); } else adminTeleport(x, z); } else playerTeleport(x, z);
 });
 $('tpBtn').onclick = () => { if (!L || !L.hub || !P || P.dead) return; const left = (G.tpAt || 0) + TP_WAIT - Date.now(); if (left > 0 && !isFull()) return notice('Işınlanma', `${Math.ceil(left / 1000)} saniye sonra tekrar ışınlanabilirsin.`); G.tpPick = true; openMap(); };
 $('admBtn').onclick = () => { if (pAdm.hidden) openAdm(); else closeAdm(); };
