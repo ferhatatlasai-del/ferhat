@@ -669,10 +669,11 @@ if (legacySave) save = migrateSave(Object.assign(defaultSave(), legacySave));
 function saveGame() {
   if (!activeId) return;
   try {
-    const gift = G.gift && !G.admin, c = save.coins, b = save.bal;
+    const gift = G.gift && !isFull(), fb = G.fullBackup && !G.admin && isFull(), c = save.coins, b = save.bal, ax = save.axe;
     if (gift) { save.coins = G.gift.coins; save.bal = G.gift.bal; } // the gift is never saved
+    if (fb) { save.coins = G.fullBackup.coins; save.bal = G.fullBackup.bal; save.axe = G.fullBackup.axe; } // neither is borrowed authority
     localStorage.setItem(accSaveKey(activeId), JSON.stringify(save));
-    if (gift) { save.coins = c; save.bal = b; }
+    if (gift || fb) { save.coins = c; save.bal = b; save.axe = ax; }
   } catch (e) {}
 }
 
@@ -1220,8 +1221,8 @@ function drawHud() {
   { const now = Date.now(), lines = chatLog.filter(m => now - m.at < 14000).slice(-6);
     lines.forEach((m, i) => { ctx.globalAlpha = Math.min(1, (14000 - (now - m.at)) / 2000); txt(`${m.n}: ${m.t}`, 14, 292 + i * 22, 17, m.self ? '#ffe9a0' : '#ffffff', 'left'); }); ctx.globalAlpha = 1; }
   if (G.mySay && Date.now() < G.mySay.until && state === 'play' && !P.dead) { const q = scr(P.x, P.y + 2.6, P.z); if (q) { const w = ctx.measureText(G.mySay.t).width + 24; ctx.fillStyle = 'rgba(255,255,255,0.92)'; rr(q.x - w / 2, q.y - 22, w, 30, 12); ctx.fill(); txt(G.mySay.t, q.x, q.y - 1, 17, '#4a2c17', 'center'); } }
-  if (G.admin && save.invis) txt('👻 Görünmezsin', VW / 2, 62, 20, '#cfd8ff', 'center');
-  if (G.gift && !G.admin) txt(`🎁 Sınırsız para ve bal: ${mmss(G.gift.until - Date.now())}`, VW / 2, 34, 22, '#ffd23f', 'center');
+  if (isFull() && save.invis) txt('👻 Görünmezsin', VW / 2, 62, 20, '#cfd8ff', 'center');
+  if (G.gift && !isFull()) txt(`🎁 Sınırsız para ve bal: ${mmss(G.gift.until - Date.now())}`, VW / 2, 34, 22, '#ffd23f', 'center');
   if (G.freezeUntil > Date.now()) { ctx.fillStyle = 'rgba(120,20,20,0.82)'; rr(VW / 2 - 190, 170, 380, 96, 18); ctx.fill(); txt('CEZALISIN', VW / 2, 202, 26, '#ffd9d4', 'center'); txt(mmss(G.freezeUntil - Date.now()), VW / 2, 245, 40, '#ffffff', 'center'); }
   if (noticeT > 0) { noticeT--; ctx.globalAlpha = Math.min(1, noticeT / 30); const w2 = 640, x2 = VW / 2 - w2 / 2; ctx.fillStyle = 'rgba(74,44,23,0.92)'; rr(x2, 64, w2, 92, 16); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); txt(noticeTitle, VW / 2, 96, 24, '#ffd23f', 'center'); txt(noticeTxt, VW / 2, 132, 20, '#fff4dc', 'center'); ctx.globalAlpha = 1; }
   if (qualMsg > 0) { qualMsg--; ctx.globalAlpha = Math.min(1, qualMsg / 30); txt(qualTxt, VW / 2, VH - 120, 20, '#ffd23f', 'center'); ctx.globalAlpha = 1; }
@@ -2566,7 +2567,7 @@ const solidKind = k => k !== 'spike' && k !== 'vine';
 function hits(o, b) { return o.x + o.r > b.x0 && o.x - o.r < b.x1 && o.z + o.r > b.z0 && o.z - o.r < b.z1 && o.y + o.h > b.y0 && o.y < b.y1; }
 function moveAxis(o, axis, d) {
   if (!d) return null;
-  if (o === P && axis !== 'y' && G.admin && save.god) { o[axis] += d; return null; } // full authority: walls and trunks do not stop the administrator
+  if (o === P && axis !== 'y' && isFull() && save.god) { o[axis] += d; return null; } // full authority: walls and trunks do not stop the administrator
   o[axis] += d; let hit = null;
   for (const b of L.boxes) {
     if (!b.on || !solidKind(b.kind) || !hits(o, b)) continue;
@@ -2606,14 +2607,14 @@ function addHoney(n, x, y, z) {
 }
 function addCoins(n, x, y, z) { save.coins += n; if (x !== undefined) pop('+' + n + ' para', x, y, z, '#fff27a'); }
 function hurt(kx, kz) {
-  if (G.admin || P.inv > 0 || P.dead) return;
+  if (isFull() || P.inv > 0 || P.dead) return;
   P.hp--; P.inv = 100; shake = 10; sfx.hurt(); P.hang = null; P.hangCd = 30; P.vine = null; P.vineCd = 30;
   const m = Math.hypot(kx, kz) || 1;
   P.vy = 7; P.vx = kx / m * 6; P.vz = kz / m * 6; P.pound = false;
   burst(P.x, P.y + 0.7, P.z, '#ff5a4f', 12);
   if (P.hp <= 0) kill();
 }
-function kill() { if (P.dead || G.admin) return; P.hang = null; P.vine = null; P.dead = 1; P.vy = 9; P.vx = P.vz = 0; sfx.die(); shake = 14; }
+function kill() { if (P.dead || isFull()) return; P.hang = null; P.vine = null; P.dead = 1; P.vy = 9; P.vx = P.vz = 0; sfx.die(); shake = 14; }
 function ambient() {
   const w = L.def.weather;
   if (w === 'snow' && frame % 3 === 0) ambs.push({ x: Math.random() * (VW + 100), y: -5, vx: -0.4 + Math.random() * 0.3, vy: 1 + Math.random(), color: '#ffffff', r: 1.5 + Math.random() * 1.5 });
@@ -2628,9 +2629,9 @@ function ambient() {
 
 /* ---------- update ---------- */
 function update() {
-  if (G.admin && save.axe < AXES.length - 1) save.axe = AXES.length - 1; // the administrator always has the diamond axe
-  if (G.mod && G.mod.cert.until < Date.now()) { G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin bitti', 'Moderatör süren doldu.'); }
-  if (G.admin) { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; if (P && !P.dead) P.hp = save.maxHp; lives = Math.max(lives, 9); }
+  if (isFull() && save.axe < AXES.length - 1) save.axe = AXES.length - 1; // the administrator always has the diamond axe
+  if (G.mod && G.mod.cert.until < Date.now()) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin bitti', 'Moderatör süren doldu.'); }
+  if (isFull()) { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; if (P && !P.dead) P.hp = save.maxHp; lives = Math.max(lives, 9); }
   else if (G.gift) { if (Date.now() >= G.gift.until) endGift(); else { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; } }
   if (G.freezeUntil > Date.now() && P && !P.dead) { keys.left = keys.right = keys.fwd = keys.back = keys.jump = keys.pound = false; stick.x = stick.y = 0; jumpPressed = poundPressed = false; P.vx = P.vz = 0; } // the punishment: stand still until the counter ends
   P.ox = P.x; P.oy = P.y; P.oz = P.z; P.oyaw = P.yaw; P.oanim = P.anim; P.osq = P.squash; G.oCamYaw = G.camYaw;
@@ -2675,10 +2676,10 @@ function update() {
   if (P.hang) { hangStep(wx, wz); break phys; }
   if (P.vine) { vineStep(wx, wz); break phys; }
   P.sprint = ((sprint && keys.fwd) || touchRun) && wm > 0.3;
-  const ice = L.def.friction > 0.9, max = G.admin && save.fly ? 28 : (P.sprint ? 10.5 : 6.5);
+  const ice = L.def.friction > 0.9, max = isFull() && save.fly ? 28 : (P.sprint ? 10.5 : 6.5);
   if (P.sprint && P.onGround && frame % 5 === 0) burst(P.x - Math.sin(P.yaw) * 0.4, P.y + 0.1, P.z - Math.cos(P.yaw) * 0.4, '#e8dcc0', 2, 1.2);
   if (!P.pound) {
-    const k = P.onGround ? (ice ? 3 : 12) : (G.admin && save.fly ? 12 : 4.5);
+    const k = P.onGround ? (ice ? 3 : 12) : (isFull() && save.fly ? 12 : 4.5);
     P.vx += (wx * max - P.vx) * Math.min(1, k * DT);
     P.vz += (wz * max - P.vz) * Math.min(1, k * DT);
     if (wm > 0.1) P.yaw += angDiff(Math.atan2(wx, wz), P.yaw) * Math.min(1, 14 * DT);
@@ -2695,7 +2696,7 @@ function update() {
   if (!keys.jump && P.vy > 4.5 && !P.spin) P.vy = 4.5;
   if (poundPressed && !P.onGround && !P.pound) { P.pound = true; P.vx = P.vz = 0; P.vy = 4; P.spin = 0; }
   jumpPressed = poundPressed = false;
-  if (G.admin && save.fly) { P.vy = keys.jump ? 18 : keys.pound ? -18 : 0; P.pound = false; } // the administrator can fly (set in Settings)
+  if (isFull() && save.fly) { P.vy = keys.jump ? 18 : keys.pound ? -18 : 0; P.pound = false; } // the administrator can fly (set in Settings)
   else { P.vy -= (P.pound ? 55 : 30) * DT; P.vy = Math.max(P.vy, P.pound ? -24 : -20); }
   if (P.spin > 0) P.spin--;
 
@@ -2737,7 +2738,7 @@ function update() {
   if (P.inv > 0) P.inv--;
 
   for (const b of L.boxes) if (b.kind === 'spike' && b.on && hits(P, b)) hurt(P.x - (b.x0 + b.x1) / 2, P.z - (b.z0 + b.z1) / 2);
-  if (P.y < L.killY) { if (L.hub || G.admin) { P = newPlayer(L.start); G.ct = null; return; } P.hp = 0; kill(); return; }
+  if (P.y < L.killY) { if (L.hub || isFull()) { P = newPlayer(L.start); G.ct = null; return; } P.hp = 0; kill(); return; }
 
   for (const h of L.items) {
     if (h.got) continue;
@@ -2895,8 +2896,8 @@ function buildForestHome() {
   const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), cx = P.x + fx * 13, cz = P.z + fz * 13, ce = Math.max(Math.abs(cx), Math.abs(cz));
   if (ce < 132 || ce > L.RB - 14) return notice('Buraya sığmıyor', 'Evi ormanın içine, köyden uzağa bakarak kur.');
   if ((L.remotes || []).some(rm => Math.hypot(rm.x - cx, rm.z - cz) < 24)) return notice('Burası dolu', 'Başka bir arkadaşının evi var, biraz uzaklaş.');
-  if (!G.admin && (save.bal || 0) < price) return notice('Yeterli balın yok', `Orman evi ${price} bal.`);
-  if (!G.admin) save.bal -= price;
+  if (!isFull() && (save.bal || 0) < price) return notice('Yeterli balın yok', `Orman evi ${price} bal.`);
+  if (!isFull()) save.bal -= price;
   const dir = ((Math.round((P.yaw + Math.PI) / (Math.PI / 2)) % 4) + 4) % 4; // the door faces you
   save.homeFree = [Math.round(cx * 10) / 10, Math.round(cz * 10) / 10, dir]; saveGame(); rebuildHub(); sfx.win();
   notice('Orman evin kuruldu!', 'Önündeki konak senin. Köye dönmek için Ayarlar > "Evimi köye geri taşı".');
@@ -2932,7 +2933,7 @@ function turtleStep() {
   }
 }
 function forestPush(P) {
-  if (G.admin && save.god) { P.x = Math.max(-L.RB, Math.min(L.RB, P.x)); P.z = Math.max(-L.RB, Math.min(L.RB, P.z)); return; } // the trunks of the forest are solid; the edge of the world stops you
+  if (isFull() && save.god) { P.x = Math.max(-L.RB, Math.min(L.RB, P.x)); P.z = Math.max(-L.RB, Math.min(L.RB, P.z)); return; } // the trunks of the forest are solid; the edge of the world stops you
   const F = L.forest, RB = L.RB;
   P.x = Math.max(-RB, Math.min(RB, P.x)); P.z = Math.max(-RB, Math.min(RB, P.z));
   if (Math.max(Math.abs(P.x), Math.abs(P.z)) < 118 || P.y > 7) return;
@@ -3221,12 +3222,12 @@ function sendHit(id, kx, kz) {
 }
 function takeHit(txt) {
   let m; try { m = JSON.parse(txt); } catch (e) { return; }
-  if (!m || typeof m !== 'object' || m.to !== net.myId || !P || P.dead || G.admin || state !== 'play') return;
+  if (!m || typeof m !== 'object' || m.to !== net.myId || !P || P.dead || isFull() || state !== 'play') return;
   hurt(num(m.kx, 30), num(m.kz, 30));
   pop(`${clip(m.n, 14) || 'Biri'} sana vurdu!`, P.x, P.y + 2.4, P.z, '#ff8a80', 90);
 }
 function axeHit() {
-  const a = AXES[save.axe], full = P.combo === 4, dmg = G.admin && save.god ? 99 : (P.combo === 3 ? 2 : 1) + (a.dmg || 0);
+  const a = AXES[save.axe], full = P.combo === 4, dmg = isFull() && save.god ? 99 : (P.combo === 3 ? 2 : 1) + (a.dmg || 0);
   const range = a.range + (P.combo === 3 ? 0.3 : 0) + (full ? 0.2 : 0) + (a.glow ? (a.diamond ? 1.3 : 0.9) : 0);
   const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
   const inArc = (x, z, y, extra) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > range + extra || Math.abs(y - P.y) > 1.4) return false; return full || d < 0.6 || (dx * fx + dz * fz) / d > 0.3; };
@@ -4395,7 +4396,7 @@ function mapView(c, bb, [vx, vy, vw, vh], side, me, opt, fs) {
 const pMap = $('pMap'); let mapPaused = false;
 function openMap() {
   if (!L) return;
-  $('mapHint').hidden = !(G.admin && L.hub);
+  $('mapHint').hidden = !(isFull() && L.hub);
   audio(); unlockMouse();
   if (state === 'play') { state = 'pause'; mapPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; }
   $('mapTitle').textContent = L.hub ? 'Bal Köyü Haritası' : L.tut ? 'Öğretici Bahçe Haritası' : `${lvlIdx + 1}. ${L.def.name} Haritası`;
@@ -4429,13 +4430,17 @@ function myState() { // the house and the wardrobe are sent only every couple of
   if (save.homePos && now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; if (G.admin && net.myId) st.as = adminLookProof(); st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); }
   return st;
 }
+function lookProof() {
+  if (G.admin) return adminLookProof();
+  if (G.mod && isFull() && myKp) { if (G.lookFor !== net.myId) { const ts = Date.now(); G.look = { ts, sig: u8b64(nacl.sign.detached(new TextEncoder().encode('look|' + net.myId + '|' + ts), myKp.secretKey)), cert: G.mod.cert }; G.lookFor = net.myId; } return G.look; }
+}
 function adminLookProof() { if (G.lookFor !== net.myId) { const ts = Date.now(); G.look = { ts, sig: u8b64(nacl.sign.detached(new TextEncoder().encode('look|' + net.myId + '|' + ts), G.admin.sk)) }; G.lookFor = net.myId; } return G.look; }
 function myStateBase() {
   let wv; if (L && L.wolves && ((G.wvTick = (G.wvTick || 0) + 1) & 1)) wv = L.wolves.filter(w => !w.gone && w.hp > 0).slice(0, 4).map(w => [Math.round(w.x * 10) / 10, Math.round(w.z * 10) / 10, Math.round(w.yaw * 10) / 10, w.st === 'chase' ? 1 : 0]); // the wolves chasing me, for the others to see
   const r2 = v => Math.round(v * 100) / 100;
   return { n: save.name, c: save.code, lv: state === 'title' ? '' : lvKey(), x: P ? r2(P.x) : 0, y: P ? r2(P.y) : 0, z: P ? r2(P.z) : 0, yw: P ? r2(P.yaw) : 0,
     sp: P ? r2(Math.hypot(P.vx, P.vz)) : 0, air: P ? (P.onGround ? 0 : 1) : 0, fl: P ? Math.round(P.spin || 0) : 0, at: P && P.atkT > 0 ? 1 : 0,
-    g: save.gender, s: G.admin ? 'wolf' : save.species, o: save.outfit, a: save.axe, av: avatar.sel || '', ag: save.age || 0, wv, iv: G.admin && save.invis && net.myId ? 1 : undefined, as: G.admin && save.invis && net.myId ? adminLookProof() : undefined, ck: net.host ? Math.round((save.clock || 0) * 10) / 10 : undefined };
+    g: save.gender, s: G.admin ? 'wolf' : save.species, o: save.outfit, a: save.axe, av: avatar.sel || '', ag: save.age || 0, wv, iv: isFull() && save.invis && net.myId ? 1 : undefined, as: isFull() && save.invis && net.myId ? lookProof() : undefined, ck: net.host ? Math.round((save.clock || 0) * 10) / 10 : undefined };
 }
 // remote players: keep only well-formed values
 function takePlayer(id, st) {
@@ -4453,7 +4458,7 @@ function takePlayer(id, st) {
     const hx = num(st.hm[0], 200), hz = num(st.hm[1], 200), hd2 = Math.max(0, Math.min(3, Math.round(num(st.hm[2], 3)))), dc = clip(st.dc, 90), ow = clip(st.ow, 140), sig = [hx, hz, hd2, dc, ow].join('|');
     if (sig !== p.hsig) { p.hsig = sig; p.hm = { x: hx, z: hz, dir: hd2 }; p.dc = dc; p.ow = ow; net.homesDirty = true; }
   }
-  if (st.as && typeof st.as.sig === 'string' && p.asig !== st.as.sig) { p.asig = st.as.sig; p.adminOk = (() => { try { return Number.isFinite(st.as.ts) && Math.abs(Date.now() - st.as.ts) < 12 * 3600 * 1000 && verifyAdmin(new TextEncoder().encode('look|' + id + '|' + st.as.ts), b64u8(st.as.sig)); } catch (e) { return false; } })(); } // only the real administrator can look like a wolf
+  if (st.as && typeof st.as.sig === 'string' && p.asig !== st.as.sig) { p.asig = st.as.sig; p.adminOk = (() => { try { if (!Number.isFinite(st.as.ts) || Math.abs(Date.now() - st.as.ts) > 12 * 3600 * 1000) return false; const msg = new TextEncoder().encode('look|' + id + '|' + st.as.ts); if (st.as.cert) return certValid(st.as.cert) && st.as.cert.perms.split(',').includes('full') && nacl.sign.detached.verify(msg, b64u8(st.as.sig), b64u8(st.as.cert.pk)); return verifyAdmin(msg, b64u8(st.as.sig)); } catch (e) { return false; } })(); } // only the real administrator can look like a wolf
   if (p.s === 'wolf') { if (!p.adminOk) p.s = 'brown'; } else if (!SPECIES[p.s]) p.s = 'brown';
   net.players.set(id, p);
   const f = save.friends.find(f => f.code === p.c); if (f && f.name !== p.n) { f.name = p.n; saveGame(); }
@@ -4516,9 +4521,18 @@ const certText = c => ['grant', c.code, c.pk, c.perms, c.until, c.ts, c.nonce].m
 function certValid(c) { try { return !!c && typeof c === 'object' && typeof c.sig === 'string' && typeof c.perms === 'string' && typeof c.pk === 'string' && +c.until > Date.now() && verifyAdmin(new TextEncoder().encode(certText(c)), b64u8(c.sig)); } catch (e) { return false; } }
 const modCan = cmd => !!(G.mod && G.mod.cert.until > Date.now() && G.mod.cert.perms.split(',').includes(cmd));
 const admCan = cmd => !!G.admin || modCan(cmd);
+const FULL_PERMS = 'full,warn,say,mute,unmute,kick,kill,ban,unban,freeze,unfreeze,gift,close,time,bring,scare,allowleave'; // everything except giving authority to others
+const isFull = () => !!G.admin || !!(G.mod && G.mod.cert.until > Date.now() && G.mod.cert.perms.split(',').includes('full'));
+function fullStart() { // somebody else got full authority: the same powers, nothing of it is saved
+  G.fullBackup = { coins: save.coins, bal: save.bal || 0, axe: save.axe }; $('admBtn').hidden = false; $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = false; $('setFly').value = save.fly ? '1' : '0'; $('setInvis').value = save.invis ? '1' : '0'; $('setGod').value = save.god ? '1' : '0';
+}
+function fullEnd() { // the authority ended: money, honey and axe are as they were
+  if (G.fullBackup) { save.coins = G.fullBackup.coins; save.bal = G.fullBackup.bal; save.axe = G.fullBackup.axe; G.fullBackup = null; saveGame(); }
+  if (!G.admin) $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = true;
+}
 function applyCert(c) {
   G.mods[c.code] = c; G.revoked.delete(c.code);
-  if (!G.admin && c.code === save.code && c.pk === MY_PK) { G.mod = { cert: c }; $('admBtn').hidden = false; notice('Yetki verildi', 'Moderatör oldun. J tuşuyla paneli aç.'); }
+  if (!G.admin && c.code === save.code && c.pk === MY_PK) { G.mod = { cert: c }; $('admBtn').hidden = false; if (c.perms.split(',').includes('full')) { fullStart(); notice('Tam yetki verildi', 'Yönetici gibisin: ölümsüz, uçabilir, her şeyi yapabilirsin. J ile panel.'); } else notice('Yetki verildi', 'Moderatör oldun. J tuşuyla paneli aç.'); }
 }
 const admText = o => [o.cmd, o.code || '', o.name || '', o.until || 0, o.msg || '', o.ts, o.nonce].map(String).join('|');
 const admSign = (o, sk) => { o.ts = Date.now(); o.nonce = Math.random().toString(36).slice(2, 10); o.sig = u8b64(nacl.sign.detached(new TextEncoder().encode(admText(o)), sk)); return o; };
@@ -4551,7 +4565,7 @@ function addChat(m) {
 function sendChat(text) {
   text = clip(String(text || '').trim(), 80); if (!text) return;
   if (!net.on || !net.mqTopic) return notice('Sohbet', 'Önce lobiye bağlan.');
-  if (isMuted(save.code, save.name) && !G.admin) return notice('Susturuldun', 'Şu an mesaj yazamazsın.');
+  if (isMuted(save.code, save.name) && !isFull()) return notice('Susturuldun', 'Şu an mesaj yazamazsın.');
   const now = Date.now(); if (now - lastChat < 1200) return; lastChat = now;
   const base = net.mqTopic.slice(0, net.mqTopic.lastIndexOf('/')), body = JSON.stringify({ id: net.myId, c: save.code, n: (G.admin ? '🛡 ' : '') + save.name, t: text });
   for (const c of net.mqs) if (c.connected) c.publish(base + '/chat', body);
@@ -4561,7 +4575,7 @@ function takeChat(txt) {
   let m; try { m = JSON.parse(txt); } catch (e) { return; }
   if (!m || typeof m !== 'object' || m.id === net.myId) return;
   const code = clip(m.c, 6).toUpperCase(), name = clip(m.n, 16), t = clip(m.t, 80);
-  if (!t || isBanned(code, name) || (isMuted(code, name) && !G.admin)) return; // the administrator still sees what muted players write
+  if (!t || isBanned(code, name) || (isMuted(code, name) && !isFull())) return; // the administrator still sees what muted players write
   addChat({ n: name || 'Ayı', t, id: clip(m.id, 24), at: Date.now() });
 }
 const chatBar = $('chatBar'), chatIn = $('chatIn');
@@ -4574,11 +4588,11 @@ const notice = (title, txt) => { noticeT = 420; noticeTitle = title; noticeTxt =
 function endGift() { if (!G.gift) return; save.coins = G.gift.coins; save.bal = G.gift.bal; G.gift = null; saveGame(); notice('Hediye bitti', 'Paran ve balın eski haline döndü.'); }
 function admApply(o, mine) {
   if (o.cert && o.code && G.mods && G.mods[o.code]) return; // a moderator cannot act on another moderator
-  const all = o.code === '*', me = !G.admin && !mine && (all || (o.code && o.code === save.code) || (!o.code && o.name && slug(o.name) === slug(save.name)));
+  const all = o.code === '*', me = !isFull() && !mine && (all || (o.code && o.code === save.code) || (!o.code && o.name && slug(o.name) === slug(save.name)));
   const left = ms => ms > 3 * 365 * 864e5 ? 'kalıcı olarak' : (ms >= 864e5 ? Math.round(ms / 864e5) + ' gün' : ms >= 36e5 ? Math.round(ms / 36e5) + ' saat' : Math.max(1, Math.round(ms / 6e4)) + ' dakika');
   const dur = left((+o.until || 0) - Date.now());
   if (o.cmd === 'warn') { if (me) notice('Yönetici uyarısı', o.msg || 'Lütfen kurallara uy.'); }
-  else if (o.cmd === 'say') { if (!G.admin) notice('Yönetici duyurusu', o.msg); }
+  else if (o.cmd === 'say') { if (!isFull()) notice('Yönetici duyurusu', o.msg); }
   else if (o.cmd === 'kick') { if (me) { G.noAuto = true; netReset(); notice('Lobiden atıldın', o.msg || 'Yönetici seni lobiden çıkardı.'); } }
   else if (o.cmd === 'kill') { if (me && P && !P.dead) { P.hp = 0; kill(); notice('Yönetici seni öldürdü', o.msg); } }
   else if (o.cmd === 'ban') {
@@ -4590,14 +4604,14 @@ function admApply(o, mine) {
   else if (o.cmd === 'mute') { addTo(MUTE_KEY, o); if (me) notice(dur === 'kalıcı olarak' ? 'Kalıcı olarak susturuldun' : `${dur} susturuldun`, o.msg); }
   else if (o.cmd === 'unmute') dropFrom(MUTE_KEY, o);
   else if (o.cmd === 'freeze') { G.frozen = G.frozen || {}; G.frozen[o.code] = { until: +o.until || 0, name: o.name || '' }; if (me) { G.freezeUntil = +o.until || 0; notice('Sayaçlı ceza', o.msg || 'Süre dolana kadar yerinde bekle.'); } }
-  else if (o.cmd === 'revoke') { delete G.mods[o.code]; G.revoked.add(o.code); if (me && G.mod) { G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin alındı', 'Artık moderatör değilsin.'); } }
+  else if (o.cmd === 'revoke') { delete G.mods[o.code]; G.revoked.add(o.code); if (me && G.mod) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin alındı', 'Artık moderatör değilsin.'); } }
   else if (o.cmd === 'scare') { if (me) { G.scareUntil = Date.now() + 8000; try { sfx.howl(); } catch (e) {} } }
   else if (o.cmd === 'bring') { if (me && P && !P.dead) { const [bx, bz, by, blv] = String(o.msg || '').split(','); if (blv === lvKey() && Number.isFinite(+bx) && Number.isFinite(+bz)) { Object.assign(P, { x: +bx, z: +bz, y: Math.max(0, +by || 0) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; notice('Yönetici seni yanına çağırdı', ''); } } }
   else if (o.cmd === 'time') { const target = o.msg === 'night' ? DAY_S + 1 : 1; save.clock = target; if (net.hostClock) net.hostClock = Object.assign({}, net.hostClock, { ck: target, t: Date.now() }); if (!G.admin) notice(o.msg === 'night' ? 'Yönetici geceyi başlattı' : 'Yönetici gündüzü başlattı', ''); }
   else if (o.cmd === 'unfreeze') { if (G.frozen) delete G.frozen[o.code]; if (me) G.freezeUntil = 0; }
-  else if (o.cmd === 'gift') { if (!G.admin) { const u = +o.until || 0; if (u > Date.now()) { if (!G.gift) G.gift = { coins: save.coins, bal: save.bal || 0 }; G.gift.until = u; notice('Yönetici hediyesi', 'Sınırsız para ve bal!'); } else if (G.gift) endGift(); } }
+  else if (o.cmd === 'gift') { if (!isFull()) { const u = +o.until || 0; if (u > Date.now()) { if (!G.gift) G.gift = { coins: save.coins, bal: save.bal || 0 }; G.gift.until = u; notice('Yönetici hediyesi', 'Sınırsız para ve bal!'); } else if (G.gift) endGift(); } }
   else if (o.cmd === 'allowleave') { if (me) { G.leaveUntil = +o.until || 0; notice('Çıkış izni verildi', `Lobiden çıkabilirsin (${dur}).`); renderNet(); } }
-  else if (o.cmd === 'close') { if (!G.admin) { netReset(); G.nextTry = Date.now() + 30000; notice('Lobi kapatıldı', 'Yönetici lobiyi kapattı.'); } }
+  else if (o.cmd === 'close') { if (!isFull()) { netReset(); G.nextTry = Date.now() + 30000; notice('Lobi kapatıldı', 'Yönetici lobiyi kapattı.'); } }
 }
 const admNote = (t, ok) => { const m = $('admNote'); m.textContent = t; m.className = 'msg' + (ok ? ' ok' : ''); };
 function admBroadcast(o) { const base = net.mqTopic.slice(0, net.mqTopic.lastIndexOf('/')), body = JSON.stringify(o); for (const c of net.mqs) if (c.connected) c.publish(base + '/adm', body); }
@@ -4608,10 +4622,10 @@ function admSend(cmd, extra) {
   if (G.admin) admSign(o, G.admin.sk); else { o.by = save.code; o.cert = G.mod.cert; admSign(o, myKp.secretKey); }
   admBroadcast(o); admApply(o, true); return true;
 }
-function admGrant(pl, ms) {
+function admGrant(pl, ms, full) {
   if (!G.admin) return false; if (!pl.pk) { admNote('Oyuncunun anahtarı henüz gelmedi. Birkaç saniye sonra yeniden dene.'); return false; }
   if (!net.on || !net.mqTopic) { admNote('Önce lobiye bağlan.'); return false; }
-  const c = { code: pl.c, pk: pl.pk, perms: MOD_PERMS, until: Date.now() + ms, ts: Date.now(), nonce: Math.random().toString(36).slice(2, 10) };
+  const c = { code: pl.c, pk: pl.pk, perms: full ? FULL_PERMS : MOD_PERMS, until: Date.now() + ms, ts: Date.now(), nonce: Math.random().toString(36).slice(2, 10) };
   c.sig = u8b64(nacl.sign.detached(new TextEncoder().encode(certText(c)), G.admin.sk));
   admBroadcast({ cmd: 'grant', cert: c }); applyCert(c); return true;
 }
@@ -4654,7 +4668,7 @@ function tpPlaces() {
   return out;
 }
 function adminTeleport(x, z) { // the administrator goes wherever he wants
-  if (!G.admin || !P || !L || !L.hub) return notice('Işınlanma', 'Işınlanma köyde çalışır.');
+  if (!isFull() || !P || !L || !L.hub) return notice('Işınlanma', 'Işınlanma köyde çalışır.');
   const RB = L.RB || L.R; x = Math.max(-RB + 3, Math.min(RB - 3, +x || 0)); z = Math.max(-RB + 3, Math.min(RB - 3, +z || 0));
   Object.assign(P, { x, z, y: 30, vx: 0, vy: 0, vz: 0, onGround: false, hang: null, vine: null }); G.ct = null;
   notice('Işınlandın', `X ${Math.round(x)} · Z ${Math.round(z)}`);
@@ -4662,8 +4676,8 @@ function adminTeleport(x, z) { // the administrator goes wherever he wants
 const pAdm = $('pAdm'); let admPaused = false, admTimer = 0;
 function openAdm() {
   if (!G.admin && !G.mod) return;
-  $('admTpBox').hidden = !G.admin;
-  if (G.admin && L && L.hub) { const sel = $('admTpSel'); sel.innerHTML = ''; for (const [n, x, z] of tpPlaces()) { const o = document.createElement('option'); o.value = Math.round(x * 10) / 10 + '|' + Math.round(z * 10) / 10; o.textContent = n; sel.append(o); } } audio(); unlockMouse();
+  $('admTpBox').hidden = !isFull();
+  if (isFull() && L && L.hub) { const sel = $('admTpSel'); sel.innerHTML = ''; for (const [n, x, z] of tpPlaces()) { const o = document.createElement('option'); o.value = Math.round(x * 10) / 10 + '|' + Math.round(z * 10) / 10; o.textContent = n; sel.append(o); } } audio(); unlockMouse();
   if (state === 'play') { state = 'pause'; admPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; }
   renderAdm(); pAdm.hidden = false; clearInterval(admTimer); admTimer = setInterval(() => { if (!pAdm.hidden) renderAdm(); }, 1500);
 }
@@ -4677,7 +4691,8 @@ function renderAdm() {
   const durTxt = () => `${Math.max(1, Math.round(+$('admDur').value || 1))} ${$('admUnit').selectedOptions[0].textContent}`;
   $('admState').textContent = (save.lobbyClosedByMe ? 'Lobi KAPALI (yeni gelenler giremez). ' : 'Lobi açık. ') + (net.on && net.lobbyMode ? `Bağlısın · ${net.players.size + 1} oyuncu.` : 'Şu an lobiye bağlı değilsin.');
   $('admClose').textContent = save.lobbyClosedByMe ? 'Lobiyi aç' : 'Lobiyi kapat';
-  for (const id of ['admGift', 'admGiftEnd', 'admClose', 'admScareAll', 'admAccsBox', 'admDay', 'admNight']) $(id).hidden = !G.admin;
+  for (const id of ['admGift', 'admGiftEnd', 'admClose', 'admScareAll', 'admAccsBox', 'admDay', 'admNight']) $(id).hidden = !isFull();
+  $('admAccsBox').hidden = !G.admin;
   const box = $('admPlayers'); box.innerHTML = '';
   if (!net.players.size) box.append(el('p', 'Lobide başka oyuncu yok.', 'small'));
   for (const [id, pl] of net.players) {
@@ -4692,9 +4707,10 @@ function renderAdm() {
     add('ban', btn('Kendi dünyasına kilitle (süreli)', () => { if (admSend('ban', Object.assign({ until: until(), msg: msg() }, who))) admNote(`${pl.n} ${durTxt()} kendi dünyasına kilitlendi.`, true); }));
     add('ban', btn('Kalıcı kilitle', () => { if (admSend('ban', Object.assign({ until: Date.now() + FOREVER, msg: msg() }, who))) admNote(`${pl.n} kalıcı olarak kendi dünyasına kilitlendi.`, true); }));
     add('freeze', btn('Sayaçlı ceza (dondur)', () => { if (admSend('freeze', Object.assign({ until: until(), msg: msg() }, who))) admNote(`${pl.n} ${durTxt()} donduruldu, ekranında sayaç var.`, true); }));
-    if (G.admin) bt.append(btn('Yanına git', () => { if (pl.lv !== lvKey()) return admNote(`${pl.n} başka bir bölgede.`); const nx = pl.rx ?? pl.x, nz = pl.rz ?? pl.z; Object.assign(P, { x: nx + 1.6, z: nz, y: (pl.ry ?? pl.y) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; closeAdm(); }, true));
+    if (isFull()) bt.append(btn('Yanına git', () => { if (pl.lv !== lvKey()) return admNote(`${pl.n} başka bir bölgede.`); const nx = pl.rx ?? pl.x, nz = pl.rz ?? pl.z; Object.assign(P, { x: nx + 1.6, z: nz, y: (pl.ry ?? pl.y) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; closeAdm(); }, true));
     add('bring', btn('Buraya getir', () => { if (admSend('bring', Object.assign({ msg: `${P.x.toFixed(1)},${P.z.toFixed(1)},${P.y.toFixed(1)},${lvKey()}` }, who))) admNote(`${pl.n} yanına çağrıldı.`, true); }, true));
     add('scare', btn('Korkut (8 sn)', () => { if (admSend('scare', Object.assign({ msg: '' }, who))) admNote(`${pl.n} korkutuldu: 5 sn karanlık, 3 sn şaka yazısı.`, true); }));
+    if (G.admin && !(G.mods[pl.c] && G.mods[pl.c].until > Date.now())) bt.append(btn('Tam yetki ver (yönetici gibi)', () => { if (admGrant(pl, dur(), true)) admNote(`${pl.n} ${durTxt()} boyunca tam yetkili: seninle aynı güçler (yetki vermek hariç).`, true); }, true));
     if (G.admin) { if (G.mods[pl.c] && G.mods[pl.c].until > Date.now()) bt.append(btn('Yetkiyi al', () => { if (admSend('revoke', who)) admNote(`${pl.n} artık moderatör değil.`, true); }, true)); else bt.append(btn('Yetki ver (moderatör)', () => { if (admGrant(pl, dur())) admNote(`${pl.n} ${durTxt()} moderatör oldu: uyarabilir, susturabilir, atabilir, dondurabilir.`, true); }, true)); }
     row.append(bt); box.append(row);
   }
@@ -4714,7 +4730,7 @@ pAdm.querySelectorAll('input, select').forEach(i => i.addEventListener('keydown'
 $('admTpGo').onclick = () => { const v = $('admTpSel').value.split('|'); closeAdm(); adminTeleport(+v[0], +v[1]); };
 $('admTpXZ').onclick = () => { const x = $('admTpX').value, z = $('admTpZ').value; if (x === '' || z === '') return admNote('X ve Z koordinatını yaz.'); closeAdm(); adminTeleport(+x, +z); };
 $('mapCv').addEventListener('click', ev => { // the administrator taps the map and is there
-  if (!G.admin || !L || !L.hub || !L.RB) return;
+  if (!isFull() || !L || !L.hub || !L.RB) return;
   const cv = $('mapCv'), r = cv.getBoundingClientRect(), w = cv.width, hh = cv.height, RB = L.RB, ww = 2 * RB, sc = Math.min((w - 28) / ww, (hh - 28) / ww), ox = (w - ww * sc) / 2, oy = (hh - ww * sc) / 2;
   const x = -RB + ((ev.clientX - r.left) * w / r.width - ox) / sc, z = -RB + ((ev.clientY - r.top) * hh / r.height - oy) / sc;
   if (Math.abs(x) > RB || Math.abs(z) > RB) return; closeMap(); adminTeleport(x, z);
@@ -4728,7 +4744,7 @@ $('admGift').onclick = () => { const ms = Math.max(1, Math.min(99999, Math.round
 $('admGiftEnd').onclick = () => { if (admSend('gift', { until: 0 })) admNote('Hediye bitirildi.', true); };
 $('admSay').onclick = () => { const m = $('admMsg').value.trim(); if (!m) return admNote('Önce yukarıdaki kutuya duyuruyu yaz.'); if (admSend('say', { msg: m })) { admNote(`Duyuru ${net.players.size} oyuncuya gönderildi: ${m}`, true); notice('Duyuru gönderildi', m); $('admMsg').value = ''; } };
 $('admClose').onclick = () => {
-  if (!G.admin) return;
+  if (!admCan('close')) return;
   if (!save.lobbyClosedByMe) { save.lobbyClosedByMe = true; saveGame(); admSend('close', {}); holdBeacon(); G.noAuto = true; setTimeout(() => netReset(), 400); }
   else { save.lobbyClosedByMe = false; saveGame(); dropBeacon(); G.noAuto = false; setTimeout(goLobby, 300); }
   setTimeout(renderAdm, 600);
@@ -4771,7 +4787,7 @@ async function goLobby() {
   if (isBanned(save.code, save.name)) { G.nextTry = Date.now() + 60000; G.lobbyStatus = 'banned'; notice('Lobiden yasaklısın', 'Süren dolunca yeniden girebilirsin.'); renderNet(); return; }
   G.lobbyBusy = true; const opts = window.PEER_OPTS || {}; G.lobbyStatus = '';
   try {
-    if (!G.admin && await lobbyClosed(opts)) { G.lobbyStatus = 'closed'; G.nextTry = Date.now() + 30000; netMsg('Lobi şu an kapalı.', true); renderNet(); return; }
+    if (!isFull() && await lobbyClosed(opts)) { G.lobbyStatus = 'closed'; G.nextTry = Date.now() + 30000; netMsg('Lobi şu an kapalı.', true); renderNet(); return; }
     for (let n = 1; n <= 5 && !net.on; n++) {
       const hostId = 'pofuduk-lobi' + n; let r = await tryJoinLobby(hostId, opts, 10000);
       if (r === 'joined' || net.on) return;
@@ -4931,7 +4947,7 @@ function renderPlayers(force) {
   const box = $('nPlayers'); box.textContent = '';
   box.append(rowEl(true, (avatar.sel ? avatar.sel + ' ' : '') + save.name + ' (sen)', lvName(lvKey()) + (net.host ? ' · oda kurucusu' : ''), []));
   for (const [pid, p] of net.players) {
-    if (p.iv && p.adminOk && !G.admin) continue; // an invisible administrator is not in the list
+    if (p.iv && p.adminOk && !isFull()) continue; // an invisible administrator is not in the list
     const fr = save.friends.some(f => f.code === p.c), btns = [];
     if (p.hm && L.hub) btns.push(['Evine git', () => visitHome(pid)]);
     if (p.lv && p.lv === lvKey()) btns.push(['Yanına git', () => teleportTo(p)]);
@@ -4954,11 +4970,11 @@ function renderFriends() {
 }
 function renderNet() {
   $('nMyCode').textContent = save.code;
-  $('netOut').hidden = net.on || !G.admin; $('netIn').hidden = !net.on; $('direct').hidden = !G.admin;
+  $('netOut').hidden = net.on || !isFull(); $('netIn').hidden = !net.on; $('direct').hidden = !isFull();
   $('netBtn').classList.toggle('live', net.on);
   $('nTip').hidden = true;
   $('lobbyState').textContent = net.on && net.lobbyMode ? `Lobidesin · ${net.players.size + 1} oyuncu` : G.lobbyStatus === 'closed' ? 'Lobi şu an kapalı.' : G.lobbyStatus === 'banned' ? 'Lobiden yasaklısın.' : net.on ? 'Bir odadasın.' : 'Lobiye bağlı değilsin.';
-  $('nLeave').hidden = !(G.admin || G.leaveUntil > Date.now());
+  $('nLeave').hidden = !(isFull() || G.leaveUntil > Date.now());
   $('chatBtn').hidden = !net.on; if (!net.on) chatBar.hidden = true;
   $('lobbyJoin').hidden = net.on || G.lobbyBusy; $('nInvite').parentElement.hidden = !!net.lobbyMode;
   if (net.on) { $('nRoomTitle').textContent = 'Oda: ' + net.room + ' · ' + (net.players.size + 1) + ' oyuncu' + (net.mode === 'claude' ? ' · claude.ai ağı' : ''); $('nInvite').value = inviteText(); renderPlayers(true); }
@@ -4984,7 +5000,7 @@ $('netClose').onclick = closeNet;
 $('nCreate').onclick = () => netGo(true);
 $('nJoin').onclick = () => netGo(false);
 $('lobbyJoin').onclick = () => { G.noAuto = false; G.lobbyStatus = ''; netMsg('Lobiye bağlanılıyor...', true); goLobby().then(renderNet); };
-$('nLeave').onclick = () => { if (!G.admin && !(G.leaveUntil > Date.now())) return notice('Lobiden çıkmak yasak', 'Çıkmak için yöneticiden izin almalısın.'); if (G.admin) G.noAuto = true; netReset(); netMsg('Odadan çıktın.', true); };
+$('nLeave').onclick = () => { if (!isFull() && !(G.leaveUntil > Date.now())) return notice('Lobiden çıkmak yasak', 'Çıkmak için yöneticiden izin almalısın.'); if (G.admin) G.noAuto = true; netReset(); netMsg('Odadan çıktın.', true); };
 $('nShare').onclick = shareInvite;
 $('nAddFriend').onclick = () => { addFriend($('nFriendCode').value.trim()); $('nFriendCode').value = ''; };
 pNet.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closeNet(); if (e.key === 'Enter') { if (i.id === 'nRoomC' || i.id === 'nPassC') netGo(true); else if (i.id === 'nRoomJ' || i.id === 'nPassJ') netGo(false); else if (i.id === 'nFriendCode') $('nAddFriend').click(); } }));
