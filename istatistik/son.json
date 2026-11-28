@@ -1,17 +1,17 @@
 {
- "tarih": "2026-11-28T15:00:19Z",
- "tr_saat": "28.11.2026 18:00",
+ "tarih": "2026-11-28T18:00:24Z",
+ "tr_saat": "28.11.2026 21:00",
  "toplam": {
-  "reels": 20911,
+  "reels": 20927,
   "gonderi": 0,
-  "short": 11982,
+  "short": 12003,
   "youtube_video": 0,
-  "hikaye": 1798,
-  "toplam": 34691,
-  "begeni": 312,
+  "hikaye": 1822,
+  "toplam": 34752,
+  "begeni": 311,
   "yorum": 30
  },
- "fark": 89,
+ "fark": 61,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -26,8 +26,8 @@
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.instagram.com/reel/DgPFB_CMKqM/",
-    "izlenme": 612,
-    "erisim": 555
+    "izlenme": 614,
+    "erisim": 557
    },
    {
     "id": "17914671000663787",
@@ -125,8 +125,8 @@
     "begeni": 6,
     "yorum": 2,
     "link": "https://www.instagram.com/reel/Df_9WXhAUi5/",
-    "izlenme": 1589,
-    "erisim": 1468
+    "izlenme": 1590,
+    "erisim": 1470
    },
    {
     "id": "17916096111516478",
@@ -147,8 +147,8 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4417,
-    "erisim": 3920
+    "izlenme": 4430,
+    "erisim": 3934
    },
    {
     "id": "18289759651292671",
@@ -363,19 +363,28 @@
  "hikaye_izin": true,
  "hikayeler": [
   {
-   "id": "18057916592612480",
-   "tarih": "2026-11-28T14:27:26Z",
-   "baslik": "Plastic rivets - fastening clips for car",
+   "id": "17897625228439961",
+   "tarih": "2026-11-28T16:46:45Z",
+   "baslik": "Plastic rivet",
    "izlenme": 0,
    "erisim": 0,
    "okundu": false
   },
   {
+   "id": "18057916592612480",
+   "tarih": "2026-11-28T14:27:26Z",
+   "baslik": "Plastic rivets - fastening clips for car",
+   "izlenme": 10,
+   "erisim": 7,
+   "okundu": true,
+   "yanit": 0
+  },
+  {
    "id": "18133010131867938",
    "tarih": "2026-11-28T12:06:36Z",
    "baslik": "Tall Planter with Vertical Lines",
-   "izlenme": 9,
-   "erisim": 7,
+   "izlenme": 12,
+   "erisim": 11,
    "okundu": true,
    "yanit": 0
   },
@@ -383,8 +392,8 @@
    "id": "18402276619202230",
    "tarih": "2026-11-28T09:47:25Z",
    "baslik": "WuuYA Tree - Molds for vertical planters",
-   "izlenme": 12,
-   "erisim": 8,
+   "izlenme": 14,
+   "erisim": 13,
    "okundu": true,
    "yanit": 0
   },
@@ -392,8 +401,8 @@
    "id": "18136203434505383",
    "tarih": "2026-11-28T07:26:29Z",
    "baslik": "Vertical garden planter",
-   "izlenme": 15,
-   "erisim": 10,
+   "izlenme": 19,
+   "erisim": 14,
    "okundu": true,
    "yanit": 0
   },
@@ -401,8 +410,8 @@
    "id": "18124316684057120",
    "tarih": "2026-11-28T05:07:46Z",
    "baslik": "Modular Covered Bee Waterer with Honeycomb Landing Insert",
-   "izlenme": 16,
-   "erisim": 13,
+   "izlenme": 21,
+   "erisim": 17,
    "okundu": true,
    "yanit": 0
   },
@@ -711,15 +720,6 @@
    "erisim": 21,
    "okundu": true,
    "yanit": 0
-  },
-  {
-   "id": "18026747366945137",
-   "tarih": "2026-11-22T10:36:15Z",
-   "baslik": "Messenger Bag Desk Hook",
-   "izlenme": 25,
-   "erisim": 24,
-   "okundu": true,
-   "yanit": 0
   }
  ],
  "youtube": {
@@ -731,8 +731,8 @@
     "tur": "Short",
     "tarih": "2026-11-27T06:52:49",
     "baslik": "İlk katman neden fazla yassı ya da yüksek olur?",
-    "izlenme": 101,
-    "begeni": 1,
+    "izlenme": 117,
+    "begeni": 0,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=YXBs4l1GFrs"
    },
@@ -741,8 +741,8 @@
     "tur": "Short",
     "tarih": "2026-11-25T08:52:19",
     "baslik": "Nozzle tıkanmadan temizle: 3 kısa işaret",
-    "izlenme": 62,
-    "begeni": 3,
+    "izlenme": 64,
+    "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=YBNIDKMia3Y"
    },
@@ -771,7 +771,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T17:50:11",
     "baslik": "Nozzle Neden Tıkanır? 5 Gerçek Sebep",
-    "izlenme": 155,
+    "izlenme": 156,
     "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=ix-yeSzHv1c"
@@ -781,7 +781,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T10:33:51",
     "baslik": "Baskısı en kolay filamentler: 5'ten 1'e",
-    "izlenme": 401,
+    "izlenme": 402,
     "begeni": 4,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=czKPQgTqQrw"
@@ -802,7 +802,7 @@
     "tarih": "2026-11-21T19:16:49",
     "baslik": "3D baskıda katman kayması neden olur?",
     "izlenme": 1210,
-    "begeni": 5,
+    "begeni": 6,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=yGVzYJN-m6o"
    },
@@ -841,7 +841,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T23:23:12",
     "baslik": "İlk katman neden bozuluyor? 5 hızlı kontrol",
-    "izlenme": 1142,
+    "izlenme": 1143,
     "begeni": 11,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=JFRO2uhYfwQ"
@@ -931,7 +931,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 34.691 (+89) · Reels 20.911 · Short 11.982 · Hikaye 1.798 (5 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.417"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 34.752 (+61) · Reels 20.927 · Short 12.003 · Hikaye 1.822 (6 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.430"
  }
 }
