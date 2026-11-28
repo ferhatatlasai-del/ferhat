@@ -536,6 +536,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <h3>Işınlanma (istediğin yere)</h3>
         <div class="fr2"><select id="admTpSel" aria-label="Gidilecek yer"></select><button class="btn" id="admTpGo" type="button">Git</button></div>
         <div class="fr2"><input id="admTpX" type="number" placeholder="X (-220 ile 220)" aria-label="X koordinatı"><input id="admTpZ" type="number" placeholder="Z (-220 ile 220)" aria-label="Z koordinatı"></div>
+        <button class="btn primary" id="admTpMap" type="button">🗺 Haritadan seç</button>
         <button class="btn alt" id="admTpXZ" type="button">Bu koordinata ışınlan</button>
         <p class="small">Haritayı açıp istediğin yere dokunursan da oraya ışınlanırsın.</p>
       </div>
@@ -4396,7 +4397,7 @@ function mapView(c, bb, [vx, vy, vw, vh], side, me, opt, fs) {
 const pMap = $('pMap'); let mapPaused = false;
 function openMap() {
   if (!L) return;
-  $('mapHint').hidden = !(isFull() && L.hub);
+  $('mapHint').hidden = !(isFull() && L.hub); $('mapHint').textContent = 'Yönetici: haritada istediğin yere dokun, anında oraya ışınlanırsın.'; $('mapHint').style.fontWeight = '';
   audio(); unlockMouse();
   if (state === 'play') { state = 'pause'; mapPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; }
   $('mapTitle').textContent = L.hub ? 'Bal Köyü Haritası' : L.tut ? 'Öğretici Bahçe Haritası' : `${lvlIdx + 1}. ${L.def.name} Haritası`;
@@ -4667,11 +4668,29 @@ function tpPlaces() {
   out.push(['Orman: kuzey', 0, -170], ['Orman: güney', 0, 170], ['Orman: doğu', 170, 0], ['Orman: batı', -170, 0], ['Dünyanın köşesi', 200, 200]);
   return out;
 }
-function adminTeleport(x, z) { // the administrator goes wherever he wants
+function groundSpot(x, z) { // where the feet stand at (x, z): on the ground, on a low platform, on a mountain top; never inside a wall, trunk or mountain
+  const free = (px, pz) => {
+    for (const m of L.mts || []) { const d = Math.hypot(px - m.cx, pz - m.cz); if (d < m.r + 0.8 && d > m.rTop) return null; } // inside the cone: not here
+    let top = 0;
+    for (const b of L.boxes) {
+      if (!b.on || !solidKind(b.kind) || px < b.x0 - 0.5 || px > b.x1 + 0.5 || pz < b.z0 - 0.5 || pz > b.z1 + 0.5) continue;
+      if (b.kind === 'cloud' || b.kind === 'core' || b.kind === 'step' || b.y1 - b.y0 > 40) continue; // mountains are handled through their radius
+      if (b.y1 > 8) { if (b.y0 < 8) return null; else continue; } // a wall, a pillar, a roof beam
+      if (b.y1 > top) top = b.y1;
+    }
+    for (const m of L.mts || []) if (Math.hypot(px - m.cx, pz - m.cz) <= m.rTop) top = Math.max(top, m.yEnd);
+    if (L.forest && L.forest.grid === undefined) { /* trunks are handled by forestPush */ }
+    return top;
+  };
+  for (let r = 0; r <= 14; r += 1) { const n = r ? Math.ceil(r * 5) : 1; for (let a = 0; a < n; a++) { const px = x + Math.sin(a / n * 6.283) * r, pz = z + Math.cos(a / n * 6.283) * r, y = free(px, pz); if (y !== null) return { x: px, z: pz, y }; } }
+  return { x, z, y: 0 };
+}
+function adminTeleport(x, z) { // instant, and the feet are on the ground
   if (!isFull() || !P || !L || !L.hub) return notice('Işınlanma', 'Işınlanma köyde çalışır.');
   const RB = L.RB || L.R; x = Math.max(-RB + 3, Math.min(RB - 3, +x || 0)); z = Math.max(-RB + 3, Math.min(RB - 3, +z || 0));
-  Object.assign(P, { x, z, y: 30, vx: 0, vy: 0, vz: 0, onGround: false, hang: null, vine: null }); G.ct = null;
-  notice('Işınlandın', `X ${Math.round(x)} · Z ${Math.round(z)}`);
+  const s = groundSpot(x, z);
+  Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true, hang: null, vine: null }); G.ct = null; G.snapCam = 3;
+  notice('Işınlandın', `X ${Math.round(s.x)} · Z ${Math.round(s.z)}`);
 }
 const pAdm = $('pAdm'); let admPaused = false, admTimer = 0;
 function openAdm() {
@@ -4728,6 +4747,7 @@ function renderAdm() {
 }
 pAdm.querySelectorAll('input, select').forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closeAdm(); if (e.key === 'Enter' && i.id === 'admMsg') $('admSay').click(); }));
 $('admTpGo').onclick = () => { const v = $('admTpSel').value.split('|'); closeAdm(); adminTeleport(+v[0], +v[1]); };
+$('admTpMap').onclick = () => { closeAdm(); openMap(); $('mapHint').textContent = 'Gitmek istediğin yere dokun: anında oraya ışınlanırsın.'; $('mapHint').style.fontWeight = '800'; };
 $('admTpXZ').onclick = () => { const x = $('admTpX').value, z = $('admTpZ').value; if (x === '' || z === '') return admNote('X ve Z koordinatını yaz.'); closeAdm(); adminTeleport(+x, +z); };
 $('mapCv').addEventListener('click', ev => { // the administrator taps the map and is there
   if (!isFull() || !L || !L.hub || !L.RB) return;
