@@ -218,6 +218,8 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-size: 1.25rem; cursor: pointer; }
 #forestBtn { position: fixed; z-index: 5; top: calc(40% + 104px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); height: 42px; padding: 0 12px; border-radius: 12px; border: 3px solid var(--bark); background: #d9f2c9; color: var(--bark); font-family: var(--display); font-size: 0.95rem; cursor: pointer; }
 #forestBtn[hidden] { display: none; }
+#tpBtn { position: fixed; z-index: 5; top: calc(40% - 104px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); height: 42px; padding: 0 10px; border-radius: 12px; border: 3px solid var(--bark); background: #d9ecff; color: var(--bark); font-family: var(--display); font-size: 0.9rem; cursor: pointer; }
+#tpBtn[hidden] { display: none; }
 #fsBtn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
 #chatBtn { position: fixed; z-index: 5; top: calc(40% + 52px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: #d9ecff; color: var(--bark); font-size: 1.15rem; cursor: pointer; }
@@ -340,6 +342,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 <button id="pauseBtn" type="button" aria-label="Duraklat" hidden>II</button>
 <div id="chatBar" hidden><input id="chatIn" maxlength="80" placeholder="Mesaj yaz, Enter ile gönder" aria-label="Sohbet mesajı" autocomplete="off"></div>
 <button id="chatBtn" type="button" aria-label="Sohbet (Enter)" hidden>&#128172;&#xFE0E;</button>
+<button id="tpBtn" type="button" hidden aria-label="Işınlan (T)"></button>
 <button id="forestBtn" type="button" hidden></button>
 <button id="fsBtn" type="button" aria-label="Tam ekran (L)">&#9974;&#xFE0E;</button>
 <button id="admBtn" type="button" aria-label="Yönetici paneli (J)" hidden>&#128737;&#xFE0E;</button>
@@ -901,6 +904,7 @@ addEventListener('keydown', e => {
   if (!pAdm.hidden) { if (e.code === 'Escape' || e.code === 'KeyJ') closeAdm(); return; }
   if (!pNet.hidden) { if (e.code === 'Escape' || e.code === 'KeyO') closeNet(); return; }
   if (e.code === 'KeyL' && splashDone && !e.repeat && (state === 'play' || state === 'pause')) { toggleFullscreen(); return; }
+  if (e.code === 'KeyT' && splashDone && !e.repeat && state === 'play' && L && L.hub) { $('tpBtn').click(); return; }
   if (e.code === 'KeyJ' && splashDone && (G.admin || G.mod) && (state === 'play' || state === 'pause') && pSet.hidden && pQuest.hidden && pMap.hidden && pNet.hidden) { if (pAdm.hidden) openAdm(); else closeAdm(); return; }
   if (e.code === 'KeyO' && splashDone && (state === 'play' || state === 'pause')) { openNet(); return; }
   if (e.code === 'KeyH' && splashDone && (state === 'play' || state === 'pause')) { openMap(); return; }
@@ -3145,7 +3149,7 @@ function hubStep() {
   if (net.homesDirty) { rebuildHub(); return; }
   if (activeId && !G.nextTry) G.nextTry = Date.now() + 1500;
   if (activeId && !net.on && !G.lobbyBusy && !G.noAuto && Date.now() > (G.nextTry || 0) && !(G.leaveUntil > Date.now())) { G.nextTry = Date.now() + 6000; goLobby(); } // the lobby is compulsory
-  turtleStep(); rabbitStep(); wolfStep(); sleepStep(); doorStep(); rugStep(); forestHomeSync();
+  turtleStep(); rabbitStep(); wolfStep(); sleepStep(); doorStep(); rugStep(); forestHomeSync(); tpBtnSync();
   save.peaks = save.peaks || {};
   for (const m of L.mts) {
     const ch = m.chest;
@@ -4397,7 +4401,7 @@ function mapView(c, bb, [vx, vy, vw, vh], side, me, opt, fs) {
 const pMap = $('pMap'); let mapPaused = false;
 function openMap() {
   if (!L) return;
-  $('mapHint').hidden = !(isFull() && L.hub); $('mapHint').textContent = 'Yönetici: haritada istediğin yere dokun, anında oraya ışınlanırsın.'; $('mapHint').style.fontWeight = '';
+  $('mapHint').hidden = !((isFull() || G.tpPick) && L.hub); $('mapHint').textContent = isFull() ? 'Yönetici: haritada istediğin yere dokun, anında oraya ışınlanırsın.' : 'Gitmek istediğin yere dokun: anında oraya ışınlanırsın (30 saniyede bir).'; $('mapHint').style.fontWeight = G.tpPick ? '800' : '';
   audio(); unlockMouse();
   if (state === 'play') { state = 'pause'; mapPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; }
   $('mapTitle').textContent = L.hub ? 'Bal Köyü Haritası' : L.tut ? 'Öğretici Bahçe Haritası' : `${lvlIdx + 1}. ${L.def.name} Haritası`;
@@ -4408,7 +4412,7 @@ function openMap() {
   for (const [col, t] of keyItems) { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = col; sp.append(i, t); mk2.append(sp); }
   pMap.hidden = false; setTimeout(() => $('mapClose').focus(), 50);
 }
-function closeMap() { pMap.hidden = true; if (mapPaused) { mapPaused = false; state = 'play'; } }
+function closeMap() { G.tpPick = false; pMap.hidden = true; if (mapPaused) { mapPaused = false; state = 'play'; } }
 $('mapBtn').onclick = () => { if (pMap.hidden) openMap(); else closeMap(); };
 $('mapClose').onclick = closeMap;
 /* ---------- multiplayer: rooms with a password, friends ---------- */
@@ -4690,12 +4694,24 @@ function groundSpot(x, z) { // where the feet stand at (x, z): on the ground, on
   for (let r = 0; r <= 14; r += 1) { const n = r ? Math.ceil(r * 5) : 1; for (let a = 0; a < n; a++) { const px = x + Math.sin(a / n * 6.283) * r, pz = z + Math.cos(a / n * 6.283) * r, y = free(px, pz); if (y !== null) return { x: px, z: pz, y }; } }
   return { x, z, y: 0 };
 }
-function adminTeleport(x, z) { // instant, and the feet are on the ground
-  if (!isFull() || !P || !L || !L.hub) return notice('Işınlanma', 'Işınlanma köyde çalışır.');
+function doTeleport(x, z) { // instant, and the feet are on the ground
   const RB = L.RB || L.R; x = Math.max(-RB + 3, Math.min(RB - 3, +x || 0)); z = Math.max(-RB + 3, Math.min(RB - 3, +z || 0));
   const s = groundSpot(x, z);
-  Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true, hang: null, vine: null }); G.ct = null; G.snapCam = 3;
+  Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true, hang: null, vine: null }); G.ct = null;
+  burst(s.x, s.y + 0.8, s.z, '#9fd0ff', 14, 3); try { sfx.flag(); } catch (e) {}
   notice('Işınlandın', `X ${Math.round(s.x)} · Z ${Math.round(s.z)}`);
+}
+function adminTeleport(x, z) { if (!isFull() || !P || !L || !L.hub) return notice('Işınlanma', 'Işınlanma köyde çalışır.'); doTeleport(x, z); }
+const TP_WAIT = 30000; // everybody else can teleport once every 30 seconds
+function playerTeleport(x, z) {
+  if (!P || !L || !L.hub || P.dead) return;
+  const left = (G.tpAt || 0) + TP_WAIT - Date.now();
+  if (left > 0) return notice('Işınlanma', `${Math.ceil(left / 1000)} saniye sonra tekrar ışınlanabilirsin.`);
+  G.tpAt = Date.now(); doTeleport(x, z);
+}
+function tpBtnSync() {
+  const b = $('tpBtn'), show = !!(L && L.hub && P && !P.dead && state === 'play'); if (b.hidden === show) b.hidden = !show; if (!show) return;
+  const left = isFull() ? 0 : (G.tpAt || 0) + TP_WAIT - Date.now(), t = left > 0 ? `🌀 ${Math.ceil(left / 1000)} sn` : '🌀 Işınlan'; if (b.textContent !== t) b.textContent = t;
 }
 const pAdm = $('pAdm'); let admPaused = false, admTimer = 0;
 function openAdm() {
@@ -4754,12 +4770,13 @@ pAdm.querySelectorAll('input, select').forEach(i => i.addEventListener('keydown'
 $('admTpGo').onclick = () => { const v = $('admTpSel').value.split('|'); closeAdm(); adminTeleport(+v[0], +v[1]); };
 $('admTpMap').onclick = () => { closeAdm(); openMap(); $('mapHint').textContent = 'Gitmek istediğin yere dokun: anında oraya ışınlanırsın.'; $('mapHint').style.fontWeight = '800'; };
 $('admTpXZ').onclick = () => { const x = $('admTpX').value, z = $('admTpZ').value; if (x === '' || z === '') return admNote('X ve Z koordinatını yaz.'); closeAdm(); adminTeleport(+x, +z); };
-$('mapCv').addEventListener('click', ev => { // the administrator taps the map and is there
-  if (!isFull() || !L || !L.hub || !L.RB) return;
+$('mapCv').addEventListener('click', ev => { // tap the map and be there: the administrator any time, the others after pressing the teleport button
+  if (!(isFull() || G.tpPick) || !L || !L.hub || !L.RB) return;
   const cv = $('mapCv'), r = cv.getBoundingClientRect(), w = cv.width, hh = cv.height, RB = L.RB, ww = 2 * RB, sc = Math.min((w - 28) / ww, (hh - 28) / ww), ox = (w - ww * sc) / 2, oy = (hh - ww * sc) / 2;
   const x = -RB + ((ev.clientX - r.left) * w / r.width - ox) / sc, z = -RB + ((ev.clientY - r.top) * hh / r.height - oy) / sc;
-  if (Math.abs(x) > RB || Math.abs(z) > RB) return; closeMap(); adminTeleport(x, z);
+  if (Math.abs(x) > RB || Math.abs(z) > RB) return; closeMap(); if (isFull()) adminTeleport(x, z); else playerTeleport(x, z);
 });
+$('tpBtn').onclick = () => { if (!L || !L.hub || !P || P.dead) return; const left = (G.tpAt || 0) + TP_WAIT - Date.now(); if (left > 0 && !isFull()) return notice('Işınlanma', `${Math.ceil(left / 1000)} saniye sonra tekrar ışınlanabilirsin.`); G.tpPick = true; openMap(); };
 $('admBtn').onclick = () => { if (pAdm.hidden) openAdm(); else closeAdm(); };
 $('admX').onclick = closeAdm;
 $('admDay').onclick = () => { if (admSend('time', { msg: 'day' })) admNote('Gündüz başladı (herkeste).', true); };
