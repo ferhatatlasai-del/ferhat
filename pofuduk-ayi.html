@@ -216,6 +216,8 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 #admBtn[hidden], #chatBtn[hidden] { display: none; }
 #fsBtn { position: fixed; z-index: 5; top: calc(40% - 52px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-size: 1.25rem; cursor: pointer; }
+#forestBtn { position: fixed; z-index: 5; top: calc(40% + 104px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); height: 42px; padding: 0 12px; border-radius: 12px; border: 3px solid var(--bark); background: #d9f2c9; color: var(--bark); font-family: var(--display); font-size: 0.95rem; cursor: pointer; }
+#forestBtn[hidden] { display: none; }
 #fsBtn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
 #chatBtn { position: fixed; z-index: 5; top: calc(40% + 52px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: #d9ecff; color: var(--bark); font-size: 1.15rem; cursor: pointer; }
@@ -338,6 +340,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 <button id="pauseBtn" type="button" aria-label="Duraklat" hidden>II</button>
 <div id="chatBar" hidden><input id="chatIn" maxlength="80" placeholder="Mesaj yaz, Enter ile gönder" aria-label="Sohbet mesajı" autocomplete="off"></div>
 <button id="chatBtn" type="button" aria-label="Sohbet (Enter)" hidden>&#128172;&#xFE0E;</button>
+<button id="forestBtn" type="button" hidden></button>
 <button id="fsBtn" type="button" aria-label="Tam ekran (L)">&#9974;&#xFE0E;</button>
 <button id="admBtn" type="button" aria-label="Yönetici paneli (J)" hidden>&#128737;&#xFE0E;</button>
 <button id="setBtn" type="button" aria-label="Ayarlar">&#9881;&#xFE0E;</button>
@@ -526,7 +529,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <div class="fr2"><input id="admDur" type="number" min="1" max="99999" value="30" aria-label="Süre"><select id="admUnit" aria-label="Süre birimi"><option value="1000">saniye</option><option value="60000" selected>dakika</option><option value="3600000">saat</option><option value="86400000">gün</option></select></div>
         <p class="small">Süreli kilit, sayaçlı ceza, susturma ve hediye için yukarıdaki süreyi kullanır (saniye, dakika, saat, gün).</p>
         <div class="fr2"><button class="btn" id="admGift" type="button">Herkese sınırsız para + bal ver</button><button class="btn alt" id="admGiftEnd" type="button">Hediyeyi bitir</button></div>
-        <div class="fr2"><button class="btn" id="admSay" type="button">Herkese duyuru</button><button class="btn" id="admScareAll" type="button">Herkese korku</button><button class="btn alt" id="admClose" type="button">Lobiyi kapat</button></div>
+        <div class="fr2"><button class="btn" id="admDay" type="button">Gündüzü başlat</button><button class="btn" id="admNight" type="button">Geceyi başlat</button><button class="btn" id="admSay" type="button">Herkese duyuru</button><button class="btn" id="admScareAll" type="button">Herkese korku</button><button class="btn alt" id="admClose" type="button">Lobiyi kapat</button></div>
       </div>
       <div class="box"><h3>Lobideki oyuncular</h3><div id="admPlayers" class="net"></div></div>
       <div class="box"><h3>Banlılar ve susturulanlar</h3><div id="admBans" class="net"></div></div>
@@ -556,6 +559,9 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
       <label for="setSfxVol"><span>Efekt sesleri <span class="val" id="vSfx"></span></span><input type="range" id="setSfxVol" min="0" max="100" step="5"></label>
       <label for="setView"><span>Görüş uzaklığı <span class="val" id="vView"></span></span><input type="range" id="setView" min="50" max="250" step="10"></label>
       <label for="setQual"><span>Grafik kalitesi</span><select id="setQual"><option value="auto">Otomatik</option><option value="low">Düşük</option><option value="med">Orta</option><option value="high">Yüksek</option></select></label>
+      <label for="setInvis" id="setInvisRow" hidden><span>Görünmezlik (yönetici)</span><select id="setInvis"><option value="0">Kapalı</option><option value="1">Açık: kimse seni görmez</option></select></label>
+      <label for="setGod" id="setGodRow" hidden><span>Tam yetki modu (yönetici)</span><select id="setGod"><option value="0">Kapalı</option><option value="1">Açık: duvarlardan geç, tek vuruşta öldür</option></select></label>
+      <div id="setHomeRow" hidden><button class="btn" id="setHomeBack" type="button">Evimi köye geri taşı</button></div>
       <label for="setFly" id="setFlyRow" hidden><span>Uçma (yönetici)</span><select id="setFly"><option value="0">Kapalı</option><option value="1">Açık: Boşluk yukarı, Shift aşağı</option></select></label>
       <label for="setCam"><span>Kamera dönüş hızı <span class="val" id="vCam"></span></span><input type="range" id="setCam" min="30" max="200" step="10"></label>
     </div>
@@ -1206,6 +1212,7 @@ function drawHud() {
   { const now = Date.now(), lines = chatLog.filter(m => now - m.at < 14000).slice(-6);
     lines.forEach((m, i) => { ctx.globalAlpha = Math.min(1, (14000 - (now - m.at)) / 2000); txt(`${m.n}: ${m.t}`, 14, 292 + i * 22, 17, m.self ? '#ffe9a0' : '#ffffff', 'left'); }); ctx.globalAlpha = 1; }
   if (G.mySay && Date.now() < G.mySay.until && state === 'play' && !P.dead) { const q = scr(P.x, P.y + 2.6, P.z); if (q) { const w = ctx.measureText(G.mySay.t).width + 24; ctx.fillStyle = 'rgba(255,255,255,0.92)'; rr(q.x - w / 2, q.y - 22, w, 30, 12); ctx.fill(); txt(G.mySay.t, q.x, q.y - 1, 17, '#4a2c17', 'center'); } }
+  if (G.admin && save.invis) txt('👻 Görünmezsin', VW / 2, 62, 20, '#cfd8ff', 'center');
   if (G.gift && !G.admin) txt(`🎁 Sınırsız para ve bal: ${mmss(G.gift.until - Date.now())}`, VW / 2, 34, 22, '#ffd23f', 'center');
   if (G.freezeUntil > Date.now()) { ctx.fillStyle = 'rgba(120,20,20,0.82)'; rr(VW / 2 - 190, 170, 380, 96, 18); ctx.fill(); txt('CEZALISIN', VW / 2, 202, 26, '#ffd9d4', 'center'); txt(mmss(G.freezeUntil - Date.now()), VW / 2, 245, 40, '#ffffff', 'center'); }
   if (noticeT > 0) { noticeT--; ctx.globalAlpha = Math.min(1, noticeT / 30); const w2 = 640, x2 = VW / 2 - w2 / 2; ctx.fillStyle = 'rgba(74,44,23,0.92)'; rr(x2, 64, w2, 92, 16); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); txt(noticeTitle, VW / 2, 96, 24, '#ffd23f', 'center'); txt(noticeTxt, VW / 2, 132, 20, '#fff4dc', 'center'); ctx.globalAlpha = 1; }
@@ -1346,7 +1353,7 @@ function mergeStatic(root, keep) { // everything under `root` except the things 
 }
 function mergeHub() {
   if (window.NOMERGE) return;
-  const keep = new Set([G.forestGroup, G.sunMesh, G.doorGlow, G.blob, G.marker, G.trail, G.stars, G.homeMark].filter(Boolean));
+  const keep = new Set([G.forestGroup, G.moonMesh, G.moonHalo, G.sunMesh, G.doorGlow, G.blob, G.marker, G.trail, G.stars, G.homeMark].filter(Boolean));
   for (const c of G.clouds || []) keep.add(c);
   for (const it of L.items || []) if (it.mesh) keep.add(it.mesh);
   for (const o of [...(L.portals || []).map(q => q.disc), ...(L.mts || []).map(q => q.glow), ...(L.parks || []).map(q => q.glow), ...(L.turtles || []).map(q => q.mesh), ...(L.rabbits || []).map(q => q.mesh), ...(L.babies || []).map(q => q.mesh), L.burrow && L.burrow.mesh, ...(L.stores || []).map(q => q.keeper)]) if (o) keep.add(o);
@@ -2385,7 +2392,10 @@ function buildHub() {
   // your own home becomes a big mansion: built where you chose (or as close as there is room), clearing small houses in the way
   let mansion = null;
   const mine = houses[save.home];
-  if (mine) {
+  if (save.homeFree) { // the house stands in the forest, where its owner built it
+    const hx = Math.max(-215, Math.min(215, +save.homeFree[0] || 0)), hz = Math.max(-215, Math.min(215, +save.homeFree[1] || 0)), hdr = ((Math.round(+save.homeFree[2] || 0) % 4) + 4) % 4;
+    mansion = { x: hx, z: hz, dir: hdr, yaw: hdr * Math.PI / 2, big: true }; bigs.push({ x: hx, z: hz, rad: Math.hypot(MAN.hw, MAN.hd) + 1 });
+  } else if (mine) {
     const rad = Math.hypot(MAN.hw, MAN.hd) + 1, sd = (x, z, pa) => { const dx = pa.x1 - pa.x0, dz = pa.z1 - pa.z0, t = Math.max(0, Math.min(1, ((x - pa.x0) * dx + (z - pa.z0) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - pa.x0 - dx * t, z - pa.z0 - dz * t); };
     let best = null;
     for (let r = 0; r <= 22; r += 1.5) {
@@ -2465,10 +2475,11 @@ function buildHub() {
   solidTrees(trees, boxes, hitems, HUB, true);
   let forestInfo = null;
   { // a huge forest all around the village: thousands of trees (drawn in merged chunks) and a wall of boxes so nobody walks through it
-    const fr = rng(31337), FR = 230, step = 4.4, pts = [];
+    const fr = rng(31337), FR = 230, step = 4.4, pts = [], clearings = [mansion].concat(remotes).filter(Boolean);
     for (let gx = -FR + 4; gx < FR - 3; gx += step) for (let gz = -FR + 4; gz < FR - 3; gz += step) {
       const x = gx + (fr() - 0.5) * 3.6, z = gz + (fr() - 0.5) * 3.6, e = Math.max(Math.abs(x), Math.abs(z));
       if (e < R - FB + 2 || e > FR - 3) continue;
+      if (clearings.some(o => Math.hypot(x - o.x, z - o.z) < 17)) continue; // a clearing round every forest house
       pts.push([x, z, 1.25 + fr() * 1.15, fr() * 6.283, 0.82 + fr() * 0.32]);
     }
     forestInfo = { pts, FR };
@@ -2547,6 +2558,7 @@ const solidKind = k => k !== 'spike' && k !== 'vine';
 function hits(o, b) { return o.x + o.r > b.x0 && o.x - o.r < b.x1 && o.z + o.r > b.z0 && o.z - o.r < b.z1 && o.y + o.h > b.y0 && o.y < b.y1; }
 function moveAxis(o, axis, d) {
   if (!d) return null;
+  if (o === P && axis !== 'y' && G.admin && save.god) { o[axis] += d; return null; } // full authority: walls and trunks do not stop the administrator
   o[axis] += d; let hit = null;
   for (const b of L.boxes) {
     if (!b.on || !solidKind(b.kind) || !hits(o, b)) continue;
@@ -2865,6 +2877,22 @@ function vineStep(wx, wz) {
 }
 
 /* ---------- hub ---------- */
+function forestHomeSync() { // the button shows only deep in the forest
+  const b = $('forestBtn'); if (!L || !L.hub || !P || P.dead || state !== 'play') { b.hidden = true; return; }
+  const e = Math.max(Math.abs(P.x), Math.abs(P.z)), ok = e >= 132 && e <= L.RB - 16;
+  if (b.hidden === ok) { b.hidden = !ok; if (ok) b.textContent = `🏠 Burada ev kur (${save.homeFree ? 20 : 100} bal)`; }
+}
+function buildForestHome() {
+  const price = save.homeFree ? 20 : 100; if (!L.hub) return;
+  const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), cx = P.x + fx * 13, cz = P.z + fz * 13, ce = Math.max(Math.abs(cx), Math.abs(cz));
+  if (ce < 132 || ce > L.RB - 14) return notice('Buraya sığmıyor', 'Evi ormanın içine, köyden uzağa bakarak kur.');
+  if ((L.remotes || []).some(rm => Math.hypot(rm.x - cx, rm.z - cz) < 24)) return notice('Burası dolu', 'Başka bir arkadaşının evi var, biraz uzaklaş.');
+  if (!G.admin && (save.bal || 0) < price) return notice('Yeterli balın yok', `Orman evi ${price} bal.`);
+  if (!G.admin) save.bal -= price;
+  const dir = ((Math.round((P.yaw + Math.PI) / (Math.PI / 2)) % 4) + 4) % 4; // the door faces you
+  save.homeFree = [Math.round(cx * 10) / 10, Math.round(cz * 10) / 10, dir]; saveGame(); rebuildHub(); sfx.win();
+  notice('Orman evin kuruldu!', 'Önündeki konak senin. Köye dönmek için Ayarlar > "Evimi köye geri taşı".');
+}
 function rugStep() {
   if (!P || P.dead) return;
   for (const m of [L.mansion].concat(L.remotes || [])) {
@@ -2895,7 +2923,8 @@ function turtleStep() {
     else { t.x = nx; t.z = nz; }
   }
 }
-function forestPush(P) { // the trunks of the forest are solid; the edge of the world stops you
+function forestPush(P) {
+  if (G.admin && save.god) { P.x = Math.max(-L.RB, Math.min(L.RB, P.x)); P.z = Math.max(-L.RB, Math.min(L.RB, P.z)); return; } // the trunks of the forest are solid; the edge of the world stops you
   const F = L.forest, RB = L.RB;
   P.x = Math.max(-RB, Math.min(RB, P.x)); P.z = Math.max(-RB, Math.min(RB, P.z));
   if (Math.max(Math.abs(P.x), Math.abs(P.z)) < 118 || P.y > 7) return;
@@ -3106,7 +3135,7 @@ function hubStep() {
   if (net.homesDirty) { rebuildHub(); return; }
   if (activeId && !G.nextTry) G.nextTry = Date.now() + 1500;
   if (activeId && !net.on && !G.lobbyBusy && !G.noAuto && Date.now() > (G.nextTry || 0) && !(G.leaveUntil > Date.now())) { G.nextTry = Date.now() + 6000; goLobby(); } // the lobby is compulsory
-  turtleStep(); rabbitStep(); wolfStep(); sleepStep(); doorStep(); rugStep();
+  turtleStep(); rabbitStep(); wolfStep(); sleepStep(); doorStep(); rugStep(); forestHomeSync();
   save.peaks = save.peaks || {};
   for (const m of L.mts) {
     const ch = m.chest;
@@ -3189,7 +3218,7 @@ function takeHit(txt) {
   pop(`${clip(m.n, 14) || 'Biri'} sana vurdu!`, P.x, P.y + 2.4, P.z, '#ff8a80', 90);
 }
 function axeHit() {
-  const a = AXES[save.axe], full = P.combo === 4, dmg = (P.combo === 3 ? 2 : 1) + (a.dmg || 0);
+  const a = AXES[save.axe], full = P.combo === 4, dmg = G.admin && save.god ? 99 : (P.combo === 3 ? 2 : 1) + (a.dmg || 0);
   const range = a.range + (P.combo === 3 ? 0.3 : 0) + (full ? 0.2 : 0) + (a.glow ? (a.diamond ? 1.3 : 0.9) : 0);
   const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
   const inArc = (x, z, y, extra) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > range + extra || Math.abs(y - P.y) > 1.4) return false; return full || d < 0.6 || (dx * fx + dz * fz) / d > 0.3; };
@@ -3605,6 +3634,16 @@ function buildScene() {
     G.sunMesh = null;
   } else {
     G.sunMesh = mk('sph', th.sun, [7, 7, 7], [0, 0, 0], W, { emissive: th.sun, fog: false }); G.sunMesh.castShadow = false;
+    G.moonMesh = null; G.moonHalo = null;
+    if (L.hub) { // the moon: a big pale ball with craters and a soft glow, seen only at night
+      const mt = canvasTex(256, 256, (c, w, hh) => {
+        c.fillStyle = '#f2efe0'; c.fillRect(0, 0, w, hh); const gr = c.createRadialGradient(w * 0.4, hh * 0.4, 10, w / 2, hh / 2, w * 0.7); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(150,146,125,0.4)'); c.fillStyle = gr; c.fillRect(0, 0, w, hh);
+        for (const [x, y, r] of [[90, 80, 26], [160, 120, 18], [110, 170, 22], [190, 60, 12], [60, 150, 14], [150, 190, 10], [200, 160, 9], [80, 40, 9], [30, 90, 8], [225, 110, 7]]) { c.fillStyle = 'rgba(105,102,84,0.8)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,240,0.55)'; c.beginPath(); c.arc(x - r * 0.25, y - r * 0.25, r * 0.7, 0, 7); c.fill(); }
+      });
+      G.moonMesh = new THREE.Mesh(new THREE.SphereGeometry(8, 28, 20), new THREE.MeshBasicMaterial({ map: mt, transparent: true, opacity: 0, fog: false, depthWrite: false })); G.moonMesh.rotation.y = -0.6; G.moonMesh.visible = false; W.add(G.moonMesh);
+      const ht = canvasTex(128, 128, (c, w, hh) => { const g2 = c.createRadialGradient(w / 2, hh / 2, 6, w / 2, hh / 2, w / 2); g2.addColorStop(0, 'rgba(210,225,255,0.85)'); g2.addColorStop(0.35, 'rgba(170,195,255,0.3)'); g2.addColorStop(1, 'rgba(120,150,255,0)'); c.fillStyle = g2; c.fillRect(0, 0, w, hh); });
+      G.moonHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ht, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); G.moonHalo.scale.set(40, 40, 1); G.moonHalo.visible = false; W.add(G.moonHalo);
+    }
     for (let i = 0; i < 26; i++) {
       const c = grp(W, mx + (rnd() - 0.5) * 120, ymax + 8 + rnd() * 10, z0 - 30 + rnd() * (z1 - z0 + 60));
       for (let k = 0; k < 3; k++) mk('sph', th.weather === 'ember' ? '#ffd9b0' : th.night ? '#3a4a7a' : '#ffffff', [2 + rnd(), 1.3 + rnd() * 0.6, 1.6], [k * 2.1 - 2.1, k === 1 ? 0.7 : 0, 0], c).castShadow = false;
@@ -3808,8 +3847,9 @@ function applyNight(n) {
   G.sun.intensity = d.sun * (1 - 0.7 * q); G.sun.color.copy(lerp(d.sunC, '#9fb4ff'));
   G.scene.fog.color.copy(lerp(d.fog, '#1b2448'));
   if (G.skyCv) { const c = G.skyCv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, lerp(d.sky0, '#070b22').getStyle()); gr.addColorStop(1, lerp(d.sky1, '#2a3566').getStyle()); c.fillStyle = gr; c.fillRect(0, 0, 4, 256); G.scene.background.needsUpdate = true; }
-  if (G.sunMesh) { const s = new THREE.Color(HUB.sun); G.sunMesh.material.color.copy(lerp(s, '#eef2ff')); G.sunMesh.material.emissive.copy(lerp(s, '#c9d6ff')); }
+  if (G.sunMesh) { const s = new THREE.Color(HUB.sun); G.sunMesh.material.color.copy(lerp(s, '#eef2ff')); G.sunMesh.material.emissive.copy(lerp(s, '#c9d6ff')); if (G.moonMesh) G.sunMesh.visible = q < 0.45; } // at night the moon takes the sun's place
   if (G.stars) { G.stars.visible = q > 0; G.stars.material.opacity = q; }
+  if (G.moonMesh) { G.moonMesh.visible = G.moonHalo.visible = q > 0.04; G.moonMesh.material.opacity = Math.min(1, q * 1.5); G.moonHalo.material.opacity = Math.min(1, q * 1.2); }
 }
 function drawWolves() {
   if (!L.wolves) return;
@@ -3871,6 +3911,7 @@ function render3D(alpha = 1, dtMs = 16.667) {
   const snap = v => Math.round(v * 25) / 25, lx = snap(G.ct.x), ly = snap(G.ct.y), lz = snap(G.ct.z); // keeps shadows from shimmering
   G.sun.position.set(lx - 9, ly + 16, lz + 7); G.sun.target.position.set(lx, ly, lz);
   if (G.sunMesh) G.sunMesh.position.set(G.ct.x - 50, G.ct.y + 40, G.ct.z - 110);
+  if (G.moonMesh) { G.moonMesh.position.set(G.ct.x + 62, G.ct.y + 66, G.ct.z - 128); G.moonHalo.position.copy(G.moonMesh.position); }
   for (const c of G.clouds) c.position.x += 0.006;
   for (const [b, m] of G.boxMeshes) {
     if (b.mv) m.position.z = (b.z0 + b.z1) / 2;
@@ -4376,15 +4417,16 @@ const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^
 let lastFullState = 0;
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
-  if (save.homePos && now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; if (G.admin && net.myId) { if (G.lookFor !== net.myId) { const ts = Date.now(); G.look = { ts, sig: u8b64(nacl.sign.detached(new TextEncoder().encode('look|' + net.myId + '|' + ts), G.admin.sk)) }; G.lookFor = net.myId; } st.as = G.look; } st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); }
+  if (save.homePos && now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; if (G.admin && net.myId) st.as = adminLookProof(); st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); }
   return st;
 }
+function adminLookProof() { if (G.lookFor !== net.myId) { const ts = Date.now(); G.look = { ts, sig: u8b64(nacl.sign.detached(new TextEncoder().encode('look|' + net.myId + '|' + ts), G.admin.sk)) }; G.lookFor = net.myId; } return G.look; }
 function myStateBase() {
   let wv; if (L && L.wolves && ((G.wvTick = (G.wvTick || 0) + 1) & 1)) wv = L.wolves.filter(w => !w.gone && w.hp > 0).slice(0, 4).map(w => [Math.round(w.x * 10) / 10, Math.round(w.z * 10) / 10, Math.round(w.yaw * 10) / 10, w.st === 'chase' ? 1 : 0]); // the wolves chasing me, for the others to see
   const r2 = v => Math.round(v * 100) / 100;
   return { n: save.name, c: save.code, lv: state === 'title' ? '' : lvKey(), x: P ? r2(P.x) : 0, y: P ? r2(P.y) : 0, z: P ? r2(P.z) : 0, yw: P ? r2(P.yaw) : 0,
     sp: P ? r2(Math.hypot(P.vx, P.vz)) : 0, air: P ? (P.onGround ? 0 : 1) : 0, fl: P ? Math.round(P.spin || 0) : 0, at: P && P.atkT > 0 ? 1 : 0,
-    g: save.gender, s: G.admin ? 'wolf' : save.species, o: save.outfit, a: save.axe, av: avatar.sel || '', ag: save.age || 0, wv, ck: net.host ? Math.round((save.clock || 0) * 10) / 10 : undefined };
+    g: save.gender, s: G.admin ? 'wolf' : save.species, o: save.outfit, a: save.axe, av: avatar.sel || '', ag: save.age || 0, wv, iv: G.admin && save.invis && net.myId ? 1 : undefined, as: G.admin && save.invis && net.myId ? adminLookProof() : undefined, ck: net.host ? Math.round((save.clock || 0) * 10) / 10 : undefined };
 }
 // remote players: keep only well-formed values
 function takePlayer(id, st) {
@@ -4393,6 +4435,7 @@ function takePlayer(id, st) {
   const p = Object.assign(old, { n: clip(st.n, 14) || 'Ayı', c: clip(st.c, 6).toUpperCase(), lv: clip(st.lv, 8), x: num(st.x), y: num(st.y), z: num(st.z), yw: num(st.yw, 100),
     sp: num(st.sp, 40), air: !!st.air, fl: num(st.fl, 60), at: !!st.at, g: st.g === 'girl' ? 'girl' : 'boy', s: clip(st.s, 12), o: clip(st.o, 12), av: clip(st.av, 4), ag: Math.max(0, Math.min(99, Math.round(num(st.ag, 99)))), a: Math.max(0, Math.min(AXES.length - 1, Math.round(num(st.a, 9)))), seen: Date.now() });
   p.h = st.h ? 1 : 0; if (st.pk) p.pk = clip(st.pk, 44);
+  p.iv = !!st.iv;
   if (Array.isArray(st.wv)) { p.wv = st.wv.slice(0, 4).filter(a => Array.isArray(a)).map(a => [num(a[0], 400), num(a[1], 400), num(a[2], 100), a[3] ? 1 : 0]); p.wvT = Date.now(); }
   { const now = Date.now(); if (pt0 && px0 !== undefined) { const dt = (now - pt0) / 1000; if (dt > 0.01 && dt < 0.6) { p.vx = Math.max(-30, Math.min(30, (p.x - px0) / dt)); p.vz = Math.max(-30, Math.min(30, (p.z - pz0) / dt)); } } p.tt = now; }
   if (p.h && Number.isFinite(+st.ck) && +st.ck >= 0 && +st.ck < CYC + 1) net.hostClock = { ck: +st.ck, t: Date.now(), id }; // the founder's time of day
@@ -4540,6 +4583,8 @@ function admApply(o, mine) {
   else if (o.cmd === 'freeze') { G.frozen = G.frozen || {}; G.frozen[o.code] = { until: +o.until || 0, name: o.name || '' }; if (me) { G.freezeUntil = +o.until || 0; notice('Sayaçlı ceza', o.msg || 'Süre dolana kadar yerinde bekle.'); } }
   else if (o.cmd === 'revoke') { delete G.mods[o.code]; G.revoked.add(o.code); if (me && G.mod) { G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin alındı', 'Artık moderatör değilsin.'); } }
   else if (o.cmd === 'scare') { if (me) { G.scareUntil = Date.now() + 8000; try { sfx.howl(); } catch (e) {} } }
+  else if (o.cmd === 'bring') { if (me && P && !P.dead) { const [bx, bz, by, blv] = String(o.msg || '').split(','); if (blv === lvKey() && Number.isFinite(+bx) && Number.isFinite(+bz)) { Object.assign(P, { x: +bx, z: +bz, y: Math.max(0, +by || 0) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; notice('Yönetici seni yanına çağırdı', ''); } } }
+  else if (o.cmd === 'time') { const target = o.msg === 'night' ? DAY_S + 1 : 1; save.clock = target; if (net.hostClock) net.hostClock = Object.assign({}, net.hostClock, { ck: target, t: Date.now() }); if (!G.admin) notice(o.msg === 'night' ? 'Yönetici geceyi başlattı' : 'Yönetici gündüzü başlattı', ''); }
   else if (o.cmd === 'unfreeze') { if (G.frozen) delete G.frozen[o.code]; if (me) G.freezeUntil = 0; }
   else if (o.cmd === 'gift') { if (!G.admin) { const u = +o.until || 0; if (u > Date.now()) { if (!G.gift) G.gift = { coins: save.coins, bal: save.bal || 0 }; G.gift.until = u; notice('Yönetici hediyesi', 'Sınırsız para ve bal!'); } else if (G.gift) endGift(); } }
   else if (o.cmd === 'allowleave') { if (me) { G.leaveUntil = +o.until || 0; notice('Çıkış izni verildi', `Lobiden çıkabilirsin (${dur}).`); renderNet(); } }
@@ -4577,7 +4622,7 @@ function holdBeacon() {
   try { const b = new window.Peer('pofuduk-kapali', window.PEER_OPTS || {}); G.beacon = b; b.on('connection', c => c.on('open', () => setTimeout(() => { try { c.close(); } catch (e) {} }, 300))); b.on('error', () => {}); } catch (e) {}
 }
 const dropBeacon = () => { try { if (G.beacon) G.beacon.destroy(); } catch (e) {} G.beacon = null; };
-function admSetup() { $('admBtn').hidden = false; $('setFlyRow').hidden = false; $('setFly').value = save.fly ? '1' : '0'; if (save.lobbyClosedByMe) { holdBeacon(); G.noAuto = true; } }
+function admSetup() { $('admBtn').hidden = false; $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = false; $('setInvis').value = save.invis ? '1' : '0'; $('setGod').value = save.god ? '1' : '0'; $('setFly').value = save.fly ? '1' : '0'; if (save.lobbyClosedByMe) { holdBeacon(); G.noAuto = true; } }
 function toggleFullscreen() { // L, or the button: works on computers, tablets and Android phones; iPhone cannot do it, so it gets a hint
   const d = document, el = d.documentElement, on = d.fullscreenElement || d.webkitFullscreenElement;
   try {
@@ -4588,6 +4633,7 @@ function toggleFullscreen() { // L, or the button: works on computers, tablets a
   } catch (e) { notice('Tam ekran', 'Tam ekran açılamadı.'); }
 }
 $('fsBtn').onclick = toggleFullscreen;
+$('forestBtn').onclick = buildForestHome;
 const pAdm = $('pAdm'); let admPaused = false, admTimer = 0;
 function openAdm() {
   if (!G.admin && !G.mod) return; audio(); unlockMouse();
@@ -4604,7 +4650,7 @@ function renderAdm() {
   const durTxt = () => `${Math.max(1, Math.round(+$('admDur').value || 1))} ${$('admUnit').selectedOptions[0].textContent}`;
   $('admState').textContent = (save.lobbyClosedByMe ? 'Lobi KAPALI (yeni gelenler giremez). ' : 'Lobi açık. ') + (net.on && net.lobbyMode ? `Bağlısın · ${net.players.size + 1} oyuncu.` : 'Şu an lobiye bağlı değilsin.');
   $('admClose').textContent = save.lobbyClosedByMe ? 'Lobiyi aç' : 'Lobiyi kapat';
-  for (const id of ['admGift', 'admGiftEnd', 'admClose', 'admScareAll', 'admAccsBox']) $(id).hidden = !G.admin;
+  for (const id of ['admGift', 'admGiftEnd', 'admClose', 'admScareAll', 'admAccsBox', 'admDay', 'admNight']) $(id).hidden = !G.admin;
   const box = $('admPlayers'); box.innerHTML = '';
   if (!net.players.size) box.append(el('p', 'Lobide başka oyuncu yok.', 'small'));
   for (const [id, pl] of net.players) {
@@ -4619,6 +4665,8 @@ function renderAdm() {
     add('ban', btn('Kendi dünyasına kilitle (süreli)', () => { if (admSend('ban', Object.assign({ until: until(), msg: msg() }, who))) admNote(`${pl.n} ${durTxt()} kendi dünyasına kilitlendi.`, true); }));
     add('ban', btn('Kalıcı kilitle', () => { if (admSend('ban', Object.assign({ until: Date.now() + FOREVER, msg: msg() }, who))) admNote(`${pl.n} kalıcı olarak kendi dünyasına kilitlendi.`, true); }));
     add('freeze', btn('Sayaçlı ceza (dondur)', () => { if (admSend('freeze', Object.assign({ until: until(), msg: msg() }, who))) admNote(`${pl.n} ${durTxt()} donduruldu, ekranında sayaç var.`, true); }));
+    if (G.admin) bt.append(btn('Yanına git', () => { if (pl.lv !== lvKey()) return admNote(`${pl.n} başka bir bölgede.`); const nx = pl.rx ?? pl.x, nz = pl.rz ?? pl.z; Object.assign(P, { x: nx + 1.6, z: nz, y: (pl.ry ?? pl.y) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; closeAdm(); }, true));
+    add('bring', btn('Buraya getir', () => { if (admSend('bring', Object.assign({ msg: `${P.x.toFixed(1)},${P.z.toFixed(1)},${P.y.toFixed(1)},${lvKey()}` }, who))) admNote(`${pl.n} yanına çağrıldı.`, true); }, true));
     add('scare', btn('Korkut (8 sn)', () => { if (admSend('scare', Object.assign({ msg: '' }, who))) admNote(`${pl.n} korkutuldu: 5 sn karanlık, 3 sn şaka yazısı.`, true); }));
     if (G.admin) { if (G.mods[pl.c] && G.mods[pl.c].until > Date.now()) bt.append(btn('Yetkiyi al', () => { if (admSend('revoke', who)) admNote(`${pl.n} artık moderatör değil.`, true); }, true)); else bt.append(btn('Yetki ver (moderatör)', () => { if (admGrant(pl, dur())) admNote(`${pl.n} ${durTxt()} moderatör oldu: uyarabilir, susturabilir, atabilir, dondurabilir.`, true); }, true)); }
     row.append(bt); box.append(row);
@@ -4638,6 +4686,8 @@ function renderAdm() {
 pAdm.querySelectorAll('input, select').forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closeAdm(); if (e.key === 'Enter' && i.id === 'admMsg') $('admSay').click(); }));
 $('admBtn').onclick = () => { if (pAdm.hidden) openAdm(); else closeAdm(); };
 $('admX').onclick = closeAdm;
+$('admDay').onclick = () => { if (admSend('time', { msg: 'day' })) admNote('Gündüz başladı (herkeste).', true); };
+$('admNight').onclick = () => { if (admSend('time', { msg: 'night' })) admNote('Gece başladı (herkeste), kurtlar geliyor.', true); };
 $('admScareAll').onclick = () => { if (admSend('scare', { code: '*', msg: '' })) admNote('Herkes korkutuldu: 5 saniye karanlık, 3 saniye şaka yazısı, sonra oyun.', true); };
 $('admGift').onclick = () => { const ms = Math.max(1, Math.min(99999, Math.round(+$('admDur').value || 1))) * (+$('admUnit').value || 6e4); if (admSend('gift', { until: Date.now() + ms })) admNote(`Herkes ${$('admDur').value} ${$('admUnit').selectedOptions[0].textContent} boyunca sınırsız para ve bala sahip.`, true); };
 $('admGiftEnd').onclick = () => { if (admSend('gift', { until: 0 })) admNote('Hediye bitirildi.', true); };
@@ -4846,6 +4896,7 @@ function renderPlayers(force) {
   const box = $('nPlayers'); box.textContent = '';
   box.append(rowEl(true, (avatar.sel ? avatar.sel + ' ' : '') + save.name + ' (sen)', lvName(lvKey()) + (net.host ? ' · oda kurucusu' : ''), []));
   for (const [pid, p] of net.players) {
+    if (p.iv && p.adminOk && !G.admin) continue; // an invisible administrator is not in the list
     const fr = save.friends.some(f => f.code === p.c), btns = [];
     if (p.hm && L.hub) btns.push(['Evine git', () => visitHome(pid)]);
     if (p.lv && p.lv === lvKey()) btns.push(['Yanına git', () => teleportTo(p)]);
@@ -4922,7 +4973,7 @@ function drawRemote(dtMs) {
   if (!net.players.size) return;
   const here = lvKey(), k = 1 - Math.pow(0.75, (dtMs || 16.7) / 16.667);
   for (const p of net.players.values()) {
-    const show = net.on && p.lv === here && state !== 'title';
+    const show = net.on && p.lv === here && state !== 'title' && !(p.iv && p.adminOk); // an invisible administrator is not drawn
     ghostWolves(p, show, k);
     const lk = p.g + p.s + p.o + p.a;
     if (show && (!p.mesh || p.lk !== lk)) { if (p.mesh) G.scene.remove(p.mesh); p.mesh = bearModel({ girl: p.g === 'girl', species: p.s, outfit: p.o, axe: p.a }); p.lk = lk; G.scene.add(p.mesh); }
@@ -4987,7 +5038,7 @@ function syncSettings() {
   $('setMusicVol').value = Math.round((save.musicVol ?? 1) * 100); $('vMusic').textContent = $('setMusicVol').value + '%';
   $('setSfxVol').value = Math.round((save.sfxVol ?? 1) * 100); $('vSfx').textContent = $('setSfxVol').value + '%';
   $('setView').value = Math.round((save.viewDist || 1) * 100); $('vView').textContent = viewWord(save.viewDist || 1) + ' · ' + $('setView').value + '%';
-  $('setQual').value = save.quality || 'high'; $('setAge').value = save.age || ''; $('vAge').textContent = save.age ? `· boy ${heightCm(save.age)} cm` : '';
+  $('setHomeRow').hidden = !save.homeFree; $('setQual').value = save.quality || 'high'; $('setAge').value = save.age || ''; $('vAge').textContent = save.age ? `· boy ${heightCm(save.age)} cm` : '';
   $('setCam').value = Math.round((save.camSens || 1) * 100); $('vCam').textContent = $('setCam').value + '%';
 }
 function openSettings() {
@@ -5016,6 +5067,9 @@ $('setAge').oninput = e => {
   if (activeId) { const accs = readAccounts(); if (accs[activeId]) { accs[activeId].age = a; writeAccounts(accs); } }
   saveGame();
 };
+$('setInvis').onchange = e => { save.invis = e.target.value === '1'; saveGame(); };
+$('setGod').onchange = e => { save.god = e.target.value === '1'; saveGame(); };
+$('setHomeBack').onclick = () => { save.homeFree = null; saveGame(); $('setHomeRow').hidden = true; if (L && L.hub) rebuildHub(); notice('Evin köye döndü', 'Konağın yine köydeki evinde.'); };
 $('setFly').onchange = e => { save.fly = e.target.value === '1'; saveGame(); };
 $('setQual').onchange = e => { save.quality = e.target.value; G.autoQ = null; perfSlow = 0; applyQuality(); saveGame(); };
 $('setCam').oninput = e => { save.camSens = e.target.value / 100; $('vCam').textContent = e.target.value + '%'; };
