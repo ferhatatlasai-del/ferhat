@@ -4588,7 +4588,7 @@ const notice = (title, txt) => { noticeT = 420; noticeTitle = title; noticeTxt =
 function endGift() { if (!G.gift) return; save.coins = G.gift.coins; save.bal = G.gift.bal; G.gift = null; saveGame(); notice('Hediye bitti', 'Paran ve balın eski haline döndü.'); }
 function admApply(o, mine) {
   if (o.cert && o.code && G.mods && G.mods[o.code]) return; // a moderator cannot act on another moderator
-  const all = o.code === '*', me = !isFull() && !mine && (all || (o.code && o.code === save.code) || (!o.code && o.name && slug(o.name) === slug(save.name)));
+  const all = o.code === '*', me = !G.admin && !mine && (all || (o.code && o.code === save.code) || (!o.code && o.name && slug(o.name) === slug(save.name)));
   const left = ms => ms > 3 * 365 * 864e5 ? 'kalıcı olarak' : (ms >= 864e5 ? Math.round(ms / 864e5) + ' gün' : ms >= 36e5 ? Math.round(ms / 36e5) + ' saat' : Math.max(1, Math.round(ms / 6e4)) + ' dakika');
   const dur = left((+o.until || 0) - Date.now());
   if (o.cmd === 'warn') { if (me) notice('Yönetici uyarısı', o.msg || 'Lütfen kurallara uy.'); }
