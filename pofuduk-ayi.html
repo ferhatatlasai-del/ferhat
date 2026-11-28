@@ -2631,7 +2631,7 @@ function ambient() {
 /* ---------- update ---------- */
 function update() {
   if (isFull() && save.axe < AXES.length - 1) save.axe = AXES.length - 1; // the administrator always has the diamond axe
-  if (G.mod && G.mod.cert.until < Date.now()) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin bitti', 'Moderatör süren doldu.'); }
+  if (G.mod && G.mod.exp < Date.now()) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin bitti', 'Moderatör süren doldu.'); }
   if (isFull()) { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; if (P && !P.dead) P.hp = save.maxHp; lives = Math.max(lives, 9); }
   else if (G.gift) { if (Date.now() >= G.gift.until) endGift(); else { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; } }
   if (G.freezeUntil > Date.now() && P && !P.dead) { keys.left = keys.right = keys.fwd = keys.back = keys.jump = keys.pound = false; stick.x = stick.y = 0; jumpPressed = poundPressed = false; P.vx = P.vz = 0; } // the punishment: stand still until the counter ends
@@ -4426,9 +4426,10 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
+const GAME_VER = 'v97'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
-  if (save.homePos && now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; if (G.admin && net.myId) st.as = adminLookProof(); st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); }
+  if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
   return st;
 }
 function lookProof() {
@@ -4449,7 +4450,7 @@ function takePlayer(id, st) {
   const old = net.players.get(id) || { id }, px0 = old.x, pz0 = old.z, pt0 = old.tt;
   const p = Object.assign(old, { n: clip(st.n, 14) || 'Ayı', c: clip(st.c, 6).toUpperCase(), lv: clip(st.lv, 8), x: num(st.x), y: num(st.y), z: num(st.z), yw: num(st.yw, 100),
     sp: num(st.sp, 40), air: !!st.air, fl: num(st.fl, 60), at: !!st.at, g: st.g === 'girl' ? 'girl' : 'boy', s: clip(st.s, 12), o: clip(st.o, 12), av: clip(st.av, 4), ag: Math.max(0, Math.min(99, Math.round(num(st.ag, 99)))), a: Math.max(0, Math.min(AXES.length - 1, Math.round(num(st.a, 9)))), seen: Date.now() });
-  p.h = st.h ? 1 : 0; if (st.pk) p.pk = clip(st.pk, 44);
+  p.h = st.h ? 1 : 0; if (st.pk) p.pk = clip(st.pk, 44); if (st.v) p.v = clip(st.v, 8);
   p.iv = !!st.iv;
   if (Array.isArray(st.wv)) { p.wv = st.wv.slice(0, 4).filter(a => Array.isArray(a)).map(a => [num(a[0], 400), num(a[1], 400), num(a[2], 100), a[3] ? 1 : 0]); p.wvT = Date.now(); }
   { const now = Date.now(); if (pt0 && px0 !== undefined) { const dt = (now - pt0) / 1000; if (dt > 0.01 && dt < 0.6) { p.vx = Math.max(-30, Math.min(30, (p.x - px0) / dt)); p.vz = Math.max(-30, Math.min(30, (p.z - pz0) / dt)); } } p.tt = now; }
@@ -4519,11 +4520,11 @@ G.mods = {}; G.mod = null; G.revoked = new Set(); // moderators: people the admi
 const myKp = window.nacl ? nacl.sign.keyPair() : null, MY_PK = myKp ? u8b64(myKp.publicKey) : '';
 const MOD_PERMS = 'warn,say,mute,unmute,kick,freeze,unfreeze';
 const certText = c => ['grant', c.code, c.pk, c.perms, c.until, c.ts, c.nonce].map(String).join('|');
-function certValid(c) { try { return !!c && typeof c === 'object' && typeof c.sig === 'string' && typeof c.perms === 'string' && typeof c.pk === 'string' && +c.until > Date.now() && verifyAdmin(new TextEncoder().encode(certText(c)), b64u8(c.sig)); } catch (e) { return false; } }
-const modCan = cmd => !!(G.mod && G.mod.cert.until > Date.now() && G.mod.cert.perms.split(',').includes(cmd));
+function certValid(c) { try { return !!c && typeof c === 'object' && typeof c.sig === 'string' && typeof c.perms === 'string' && typeof c.pk === 'string' && +c.until > +c.ts && Date.now() < +c.until + 6 * 3600 * 1000 && Date.now() > +c.ts - 6 * 3600 * 1000 && verifyAdmin(new TextEncoder().encode(certText(c)), b64u8(c.sig)); } catch (e) { return false; } }
+const modCan = cmd => !!(G.mod && G.mod.exp > Date.now() && G.mod.cert.perms.split(',').includes(cmd));
 const admCan = cmd => !!G.admin || modCan(cmd);
 const FULL_PERMS = 'full,warn,say,mute,unmute,kick,kill,ban,unban,freeze,unfreeze,gift,close,time,bring,scare,allowleave'; // everything except giving authority to others
-const isFull = () => !!G.admin || !!(G.mod && G.mod.cert.until > Date.now() && G.mod.cert.perms.split(',').includes('full'));
+const isFull = () => !!G.admin || !!(G.mod && G.mod.exp > Date.now() && G.mod.cert.perms.split(',').includes('full'));
 function fullStart() { // somebody else got full authority: the same powers, nothing of it is saved
   G.fullBackup = { coins: save.coins, bal: save.bal || 0, axe: save.axe }; $('admBtn').hidden = false; $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = false; $('setFly').value = save.fly ? '1' : '0'; $('setInvis').value = save.invis ? '1' : '0'; $('setGod').value = save.god ? '1' : '0';
 }
@@ -4531,9 +4532,10 @@ function fullEnd() { // the authority ended: money, honey and axe are as they we
   if (G.fullBackup) { save.coins = G.fullBackup.coins; save.bal = G.fullBackup.bal; save.axe = G.fullBackup.axe; G.fullBackup = null; saveGame(); }
   if (!G.admin) $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = true;
 }
+function sendAck(full) { if (!net.on || !net.mqTopic) return; const base = net.mqTopic.slice(0, net.mqTopic.lastIndexOf('/')), body = JSON.stringify({ c: save.code, full: !!full }); for (const cl of net.mqs) if (cl.connected) cl.publish(base + '/ack', body); }
 function applyCert(c) {
   G.mods[c.code] = c; G.revoked.delete(c.code);
-  if (!G.admin && c.code === save.code && c.pk === MY_PK) { G.mod = { cert: c }; $('admBtn').hidden = false; if (c.perms.split(',').includes('full')) { fullStart(); notice('Tam yetki verildi', 'Yönetici gibisin: ölümsüz, uçabilir, her şeyi yapabilirsin. J ile panel.'); } else notice('Yetki verildi', 'Moderatör oldun. J tuşuyla paneli aç.'); }
+  if (!G.admin && c.code === save.code && c.pk === MY_PK) { G.mod = { cert: c, exp: Date.now() + (+c.until - +c.ts) }; $('admBtn').hidden = false; sendAck(c.perms.split(',').includes('full')); if (c.perms.split(',').includes('full')) { fullStart(); notice('Tam yetki verildi', 'Yönetici gibisin: ölümsüz, uçabilir, her şeyi yapabilirsin. J ile panel.'); } else notice('Yetki verildi', 'Moderatör oldun. J tuşuyla paneli aç.'); }
 }
 const admText = o => [o.cmd, o.code || '', o.name || '', o.until || 0, o.msg || '', o.ts, o.nonce].map(String).join('|');
 const admSign = (o, sk) => { o.ts = Date.now(); o.nonce = Math.random().toString(36).slice(2, 10); o.sig = u8b64(nacl.sign.detached(new TextEncoder().encode(admText(o)), sk)); return o; };
@@ -4628,7 +4630,10 @@ function admGrant(pl, ms, full) {
   if (!net.on || !net.mqTopic) { admNote('Önce lobiye bağlan.'); return false; }
   const c = { code: pl.c, pk: pl.pk, perms: full ? FULL_PERMS : MOD_PERMS, until: Date.now() + ms, ts: Date.now(), nonce: Math.random().toString(36).slice(2, 10) };
   c.sig = u8b64(nacl.sign.detached(new TextEncoder().encode(certText(c)), G.admin.sk));
-  admBroadcast({ cmd: 'grant', cert: c }); applyCert(c); return true;
+  admBroadcast({ cmd: 'grant', cert: c }); applyCert(c);
+  if (G.pending) clearTimeout(G.pending.t);
+  G.pending = { code: pl.c, name: pl.n, t: setTimeout(() => { if (G.pending && G.pending.code === pl.c) { G.pending = null; admNote(`✗ ${pl.n} yetkiyi almadı. Oyunu ESKİ sürüm olabilir (panelde 'ESKİ SÜRÜM' yazar): ona yeni dosyayı ya da linki açtır.`); } }, 8000) };
+  return true;
 }
 // while the lobby is closed the administrator's browser answers at a special address; everyone else checks it before joining
 async function lobbyClosed(opts) {
@@ -4715,7 +4720,7 @@ function renderAdm() {
   const box = $('admPlayers'); box.innerHTML = '';
   if (!net.players.size) box.append(el('p', 'Lobide başka oyuncu yok.', 'small'));
   for (const [id, pl] of net.players) {
-    const row = el('div', null, 'admrow'); row.append(el('b', `${pl.av ? pl.av + ' ' : ''}${pl.n}`), el('span', `${pl.ag ? pl.ag + ' yaş' : 'yaş ?'} · kod ${pl.c} · ${lvName(pl.lv)}`, 'small'));
+    const row = el('div', null, 'admrow'); row.append(el('b', `${pl.av ? pl.av + ' ' : ''}${pl.n}`), el('span', `${pl.ag ? pl.ag + ' yaş' : 'yaş ?'} · kod ${pl.c} · ${lvName(pl.lv)} · ${pl.v ? 'sürüm ' + pl.v : 'ESKİ SÜRÜM (yetki alamaz)'}`, 'small'));
     const bt = el('div', null, 'bt'), who = { code: pl.c, name: pl.n };
     const add = (cmd, b) => { if (admCan(cmd)) bt.append(b); };
     add('allowleave', btn('Çıkış izni ver', () => { if (admSend('allowleave', Object.assign({ until: until(), msg: msg() }, who))) admNote(`${pl.n} ${durTxt()} lobiden çıkabilir.`, true); }, true));
@@ -4729,8 +4734,8 @@ function renderAdm() {
     if (isFull()) bt.append(btn('Yanına git', () => { if (pl.lv !== lvKey()) return admNote(`${pl.n} başka bir bölgede.`); const nx = pl.rx ?? pl.x, nz = pl.rz ?? pl.z; Object.assign(P, { x: nx + 1.6, z: nz, y: (pl.ry ?? pl.y) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; closeAdm(); }, true));
     add('bring', btn('Buraya getir', () => { if (admSend('bring', Object.assign({ msg: `${P.x.toFixed(1)},${P.z.toFixed(1)},${P.y.toFixed(1)},${lvKey()}` }, who))) admNote(`${pl.n} yanına çağrıldı.`, true); }, true));
     add('scare', btn('Korkut (8 sn)', () => { if (admSend('scare', Object.assign({ msg: '' }, who))) admNote(`${pl.n} korkutuldu: 5 sn karanlık, 3 sn şaka yazısı.`, true); }));
-    if (G.admin && !(G.mods[pl.c] && G.mods[pl.c].until > Date.now())) bt.append(btn('Tam yetki ver (yönetici gibi)', () => { if (admGrant(pl, dur(), true)) admNote(`${pl.n} ${durTxt()} boyunca tam yetkili: seninle aynı güçler (yetki vermek hariç).`, true); }, true));
-    if (G.admin) { if (G.mods[pl.c] && G.mods[pl.c].until > Date.now()) bt.append(btn('Yetkiyi al', () => { if (admSend('revoke', who)) admNote(`${pl.n} artık moderatör değil.`, true); }, true)); else bt.append(btn('Yetki ver (moderatör)', () => { if (admGrant(pl, dur())) admNote(`${pl.n} ${durTxt()} moderatör oldu: uyarabilir, susturabilir, atabilir, dondurabilir.`, true); }, true)); }
+    if (G.admin && !(G.mods[pl.c] && G.mods[pl.c].until > Date.now() - 6 * 3600 * 1000)) bt.append(btn('Tam yetki ver (yönetici gibi)', () => { if (admGrant(pl, dur(), true)) admNote(`${pl.n} için ${durTxt()} tam yetki gönderildi, onay bekleniyor...`, true); }, true));
+    if (G.admin) { if (G.mods[pl.c] && G.mods[pl.c].until > Date.now() - 6 * 3600 * 1000) bt.append(btn('Yetkiyi al', () => { if (admSend('revoke', who)) admNote(`${pl.n} artık moderatör değil.`, true); }, true)); else bt.append(btn('Yetki ver (moderatör)', () => { if (admGrant(pl, dur())) admNote(`${pl.n} için ${durTxt()} moderatör yetkisi gönderildi, onay bekleniyor...`, true); }, true)); }
     row.append(bt); box.append(row);
   }
   const bb = $('admBans'); bb.innerHTML = ''; const frozen = Object.entries(G.frozen || {}).filter(([c, v]) => v.until > Date.now()); const bans = readList(BAN_KEY).map(b => Object.assign({ kind: 'ban' }, b)).concat(readList(MUTE_KEY).map(b => Object.assign({ kind: 'mute' }, b)));
@@ -4873,6 +4878,7 @@ async function goRelay(roomTxt, pass, create) { // a room without any outside se
     const id = clip(topic.slice(base.length + 1), 24); if (!id || id === me) return;
     const txt = String(payload);
     if (id === 'chat') { takeChat(txt); return; }
+    if (id === 'ack') { try { const m = JSON.parse(txt); if (G.admin && G.pending && G.pending.code === String(m.c)) { clearTimeout(G.pending.t); admNote(`✓ ${G.pending.name} ${m.full ? 'tam yetkiyi' : 'moderatör yetkisini'} aldı.`, true); G.pending = null; } } catch (e) {} return; }
     if (id === 'hit') { takeHit(txt); return; }
     if (id === 'adm') { let o; try { o = JSON.parse(txt); } catch (e) { return; } if (o && o.cmd === 'grant') { if (certValid(o.cert)) applyCert(o.cert); return; } if (admVerify(o)) admApply(o); return; }
     if (txt === 'bye') { if (net.players.has(id)) { const pl = net.players.get(id); if (net.on && P && L) pop(`${pl.n} odadan çıktı`, P.x, P.y + 2.4, P.z, '#ffffff', 100); } dropPlayer(id); return; }
