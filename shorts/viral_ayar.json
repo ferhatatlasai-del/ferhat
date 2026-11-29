@@ -57,6 +57,10 @@
     {
       "konu": "PETG neden ipliklenir, nasıl azaltılır?",
       "ipucu": "Yeni başlayanlara sade anlat; nem, sıcaklık, geri çekme ve hızın etkisini genel aralıklarla ver; kesin sayı/vaat verme; görselde PETG stringing örneği ile ayar mantığını eşleştir."
+    },
+    {
+      "konu": "ABS/ASA baskıda warping neden olur, nasıl azalır?",
+      "ipucu": "Yeni başlayan diliyle anlat; kapalı kabin, sıcak tabla, brim ve köşe kalkması ilişkisini sade ver; kesin vaat ve marka/fiyat yok."
     }
   ]
 }
