@@ -1,187 +1,181 @@
 {
-  "tarih": "2026-11-22T20:52:15Z",
+  "tarih": "2026-11-29T15:00:18Z",
   "gun": 7,
   "hikaye": {
-    "olusturulan": 60,
+    "olusturulan": 37,
     "durumlar": {
-      "planli": 8,
-      "yayinda": 52
+      "yayinda": 34,
+      "planli": 3
     },
     "kaynaklar": {
-      "uretim": 47,
-      "yayin": 11,
-      "foto": 1,
-      "video": 1
+      "uretim": 33,
+      "yayin": 4
     },
-    "ort_kontrol_puani": 8.89,
+    "ort_kontrol_puani": 8.76,
     "ort_deneme": 1.06,
-    "referansli": 43,
-    "trend_kaynakli": 32,
-    "muzikli": 45,
+    "referansli": 33,
+    "trend_kaynakli": 30,
+    "muzikli": 33,
     "yayin_gunluk": {
-      "2026-11-17": 3,
-      "2026-11-18": 6,
-      "2026-11-19": 7,
-      "2026-11-20": 8,
-      "2026-11-21": 20,
-      "2026-11-22": 8
+      "2026-11-22": 1,
+      "2026-11-23": 6,
+      "2026-11-24": 6,
+      "2026-11-25": 6,
+      "2026-11-26": 6,
+      "2026-11-27": 6,
+      "2026-11-28": 6,
+      "2026-11-29": 5
     }
   },
   "olaylar": {
     "olaylar": {
-      "denetim": 90,
-      "uretildi": 59,
-      "referans_yok": 5
+      "denetim": 68,
+      "gorsel_hatasi": 1,
+      "uretildi": 34,
+      "referans_yok": 4
     },
-    "denetim_deneme": 90,
-    "denetim_gecen": 59,
-    "denetim_gecme_orani": 0.66,
+    "denetim_deneme": 68,
+    "denetim_gecen": 34,
+    "denetim_gecme_orani": 0.5,
     "en_sik_denetim_sorunlari": [
       [
-        "üzerinde okunabilir marka/yazı var.",
-        2
-      ],
-      [
-        "referans görselde colgate marka yazısı ve logo var",
+        "üretilen görselde bisiklet duvar askısı yerine tek parçalı halka/klips benzeri f",
         1
       ],
       [
-        "i̇kinci görselde marka/ürün ambalajı görünüyor",
+        "referanstaki bisiklet askı sistemi çoklu bisiklet taşıyan düzenek; üretilen nesn",
         1
       ],
       [
-        "ön görselde nesne tek başına, arka plan daha temiz ve stilize",
+        "görselde yazı/logolar var: bisiklet ve lastik markaları okunuyor.",
         1
       ],
       [
-        "referansta colgate marka tüp görünüyor, logo/marka var",
+        "birinci görselde yazı/işaret yok ama referansta marka/etiket var gibi görünüyor.",
         1
       ],
       [
-        "üretim görseli referansla uyumlu genel formda",
+        "üretilen görselde yalnızca taşıyıcı braket var; referanstaki şişe ve bisiklet üz",
+        1
+      ],
+      [
+        "parça düzeni ve oranlar referans montajla tam aynı değil.",
         1
       ]
     ],
     "elenen_lisanslar": {},
     "referans_sorunlari": {
-      "uygun değil": 5
+      "uygun değil": 2,
+      "alınamadı": 2
     },
-    "gorsel_hatalari": 0
+    "gorsel_hatalari": 1
   },
   "elenenler": {
-    "uretildi": 69,
-    "atlandi": 33,
-    "lisans_uygun_degil": 16,
-    "referans_uygun_degil": 1
+    "uretildi": 39,
+    "atlandi": 29,
+    "referans_uygun_degil": 3
   },
   "harcama": {
     "gunluk_gorsel": {
-      "2026-11-17": 6,
-      "2026-11-18": 20,
-      "2026-11-19": 13,
-      "2026-11-20": 18,
-      "2026-11-21": 40,
-      "2026-11-22": 11
+      "2026-11-23": 9,
+      "2026-11-24": 11,
+      "2026-11-25": 11,
+      "2026-11-26": 11,
+      "2026-11-27": 6,
+      "2026-11-28": 10,
+      "2026-11-29": 10
     },
-    "bu_ay": 108,
-    "son_7_gun_toplam": 108
+    "bu_ay": 176,
+    "son_7_gun_toplam": 68
   },
   "zincir": {
-    "kayit": 31,
+    "kayit": 13,
     "formatlar": {
-      "reels": 30,
-      "carousel": 1
+      "reels": 13
     },
-    "ort_elestiri_puani": 6.0,
-    "tekrarlanan_konu_sayisi": 4
+    "ort_elestiri_puani": null,
+    "tekrarlanan_konu_sayisi": 6
   },
   "trend": {
-    "tarih": "2026-11-19T12:02:48Z",
+    "tarih": "2026-11-26T13:02:51Z",
     "oneri": 11,
-    "dogrulanan": 11,
+    "dogrulanan": 0,
     "kategori_sayisi": 8,
     "en_cok_kategori": [
-      "araç/bisiklet",
+      "bahçe/balkon",
       2
     ]
   },
   "calismalar": {
     "Akademi ajanı (haftalık rapor ve ders önerileri)": {
-      "calisma": 5,
+      "calisma": 1,
       "basarisiz": 0,
       "iptal": 0,
-      "zamanlayici": 1,
-      "elle": 4
+      "zamanlayici": 0,
+      "elle": 1
+    },
+    "Yorum ajanı (Instagram yorumlarına nazik yanıt taslağı; onaylananları gönderir)": {
+      "calisma": 94,
+      "basarisiz": 0,
+      "iptal": 0,
+      "zamanlayici": 0,
+      "elle": 94
+    },
+    "İstatistikçi ajan (izlenme raporu ve bildirim)": {
+      "calisma": 15,
+      "basarisiz": 0,
+      "iptal": 0,
+      "zamanlayici": 0,
+      "elle": 15
+    },
+    "Hikaye ajanı (yayınla)": {
+      "calisma": 143,
+      "basarisiz": 7,
+      "iptal": 0,
+      "zamanlayici": 3,
+      "elle": 140
     },
     "Hikaye ajanı (yapay zekâ görseli üret)": {
-      "calisma": 11,
+      "calisma": 13,
       "basarisiz": 0,
       "iptal": 0,
       "zamanlayici": 3,
-      "elle": 8
-    },
-    "Hikaye ajanı (yayınla)": {
-      "calisma": 145,
-      "basarisiz": 4,
-      "iptal": 3,
-      "zamanlayici": 4,
-      "elle": 141
-    },
-    "Yorum ajanı (Instagram yorumlarına nazik yanıt taslağı; onaylananları gönderir)": {
-      "calisma": 72,
-      "basarisiz": 0,
-      "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 72
-    },
-    "Viral video üretici (3D animasyonlu Türkçe Shorts/Reels taslağı; yayınlamaz)": {
-      "calisma": 7,
-      "basarisiz": 0,
-      "iptal": 1,
-      "zamanlayici": 0,
-      "elle": 7
-    },
-    "İstatistikçi ajan (izlenme raporu ve bildirim)": {
-      "calisma": 19,
-      "basarisiz": 0,
-      "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 19
-    },
-    "YouTube'a yükle (Shorts)": {
-      "calisma": 6,
-      "basarisiz": 0,
-      "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 6
-    },
-    "Instagram'a yayınla (Reels)": {
-      "calisma": 6,
-      "basarisiz": 0,
-      "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 6
+      "elle": 10
     },
     "Nöbetçi (anahtar ve servis sağlığı)": {
       "calisma": 18,
-      "basarisiz": 11,
+      "basarisiz": 17,
       "iptal": 0,
       "zamanlayici": 2,
       "elle": 16
     },
-    "Ajan Ofisi'ni Fly'a yükle": {
-      "calisma": 9,
+    "Otomatik üretim ve yayın (yönetici ajan Kademe 3: üret, yönetici izler, 4 platforma yayınla)": {
+      "calisma": 10,
+      "basarisiz": 4,
+      "iptal": 0,
+      "zamanlayici": 0,
+      "elle": 10
+    },
+    "Yönetici ajan (sistemi izler, kademeye göre ajanlara talimat verir, günde 2 rapor yazar)": {
+      "calisma": 4,
       "basarisiz": 0,
       "iptal": 0,
       "zamanlayici": 0,
-      "elle": 9
+      "elle": 4
     },
     "Günlük içerik taslağı": {
-      "calisma": 2,
+      "calisma": 1,
       "basarisiz": 0,
       "iptal": 0,
-      "zamanlayici": 2,
+      "zamanlayici": 1,
       "elle": 0
+    },
+    "Viral video üretici (3D animasyonlu Türkçe Shorts/Reels taslağı; yayınlamaz)": {
+      "calisma": 1,
+      "basarisiz": 0,
+      "iptal": 0,
+      "zamanlayici": 0,
+      "elle": 1
     }
   }
 }
