@@ -1,27 +1,6 @@
 {
   "raporlar": [
     {
-      "zaman": "2026-11-23 00:46",
-      "kademe": 2,
-      "model": "OpenAI (gpt-5.4-mini)",
-      "rapor": [
-        "Senin sistemde sağlık iyi görünüyor: Instagram, YouTube, OpenAI ve ofis sunucusu çalışıyor; acil bir bağlantı sorunu yok.",
-        "Hikâye kuyruğunda 9 planlı içerik var; günlük 6 hikâye ayarı bütçe ve hedefle uyumlu, şu an değiştirmedim.",
-        "Onay bekleyen tek taslak için daha önce onay önerisi verilmiş: s20261122-185523, başlık kanal çizgisine uygun görünüyor.",
-        "Öncelikli konu listesinde hâlâ A1 odaklı 5 konu var; çeşitlilik için yeni konu eklemek mümkün ama bekleyen öncelikli konu sayısı 3’ten fazla olduğu için ekleme yapmadım.",
-        "İstatistikte en çok izlenen içerikler ilk katman, kablo düzeni, ipliklenme ve nem gibi yeni başlayan sorunları; bu kalıp kanalın çizgisine uyuyor.",
-        "Yorum modunda otomatik sistem açık; şu an bekleyen yorum yok, bu yüzden yorum ajanını çalıştırmadım."
-      ],
-      "oneriler": [
-        "Bu akşam için A1 odaklı ama tekrar etmeyen bir video planla; örneğin ilk katman yerine filament değişimi veya bakım tarafına kay.",
-        "Hikâye akışını koru; günlük 6 hedefi şu an yeterli görünüyor.",
-        "Bekleyen öncelikli konu sayısı 3’ün altına düşerse, en çok izlenen kalıba yakın ama yeni bir konu ekleyebilirsin.",
-        "Yeni taslaklarda başlık kadar sahne çeşitliliğini de artır; aynı görsel dili üst üste kullanma."
-      ],
-      "uyarilar": [],
-      "eylem_sayisi": 1
-    },
-    {
       "zaman": "2026-11-23 00:47",
       "kademe": 3,
       "model": "OpenAI (gpt-5.4-mini)",
@@ -690,6 +669,29 @@
         "Son 24 saatte Nöbetçi 3 kez başarısız görünüyor; anahtarlar şu an iyi görünse de altta yatan servis sorunu olabilir."
       ],
       "eylem_sayisi": 2
+    },
+    {
+      "zaman": "2026-11-29 08:30",
+      "kademe": 3,
+      "model": "OpenAI (gpt-5.4)",
+      "rapor": [
+        "Acil: otomatik hat açık ama son 5 turda 4 aksaklık var; 2 video reddedilmiş, 2 üretim hata vermiş. Modu ben değiştiremem, senin panelden bakman iyi olur.",
+        "Hikâye tarafında kuyruk düşük: 4 planlı hikâye kaldı, günlük hedef 6. Hikâye ajanı iyi görünüyor ama yayın tarafında son 24 saatte 1 başarısız iş akışı var.",
+        "Sağlıkta ana servisler iyi görünüyor; Instagram, YouTube, OpenAI ve ofis sunucusunda şu an ek bir arıza bilgisi yok.",
+        "Yorumlarda onay bekleyen yanıt yok; otomatik mod çalışmış ve 7 yanıt gönderilmiş, bu turda işlem yapmadım.",
+        "Konu çeşitliliği için yeni öncelik eklenebilir; bekleyen öncelikli konu sayısı düşük ve en çok izlenen kalıp ilk katman/yapışma sorunlarına yakın.",
+        "Nöbetçi son iki günde birkaç kez tetiklenmiş ama hata akışı sürdüğü için bir kez daha kontrol amaçlı tetiklemeyi önerdim."
+      ],
+      "oneriler": [
+        "Otomatik hat açıkken art arda ret ve üretim hatası olduğu için bugün 10:05 turunu özellikle izle; aynı sorun sürerse panelden modu denemeye almayı sen değerlendirebilirsin.",
+        "Hikâye kuyruğu düşük kaldığı için gün içinde hikâye üretim/yayın akışını kontrol et; sayı şimdilik 6 kalsın, veri yokken değiştirmedim.",
+        "Reddedilen iki video konusu zaten son video noktalarında çok yakın görünüyor; aynı başlık ailesini kısa süre üst üste zorlamamak iyi olabilir."
+      ],
+      "uyarilar": [
+        "Otomatik hat son 5 turda istikrarsız: 2026-11-27 20:06, 2026-11-28 15:10 ve 20:06 üretim hataları; 2026-11-28 10:11 ve 10:17 reddedilen videolar var.",
+        "Hikâye kuyruğu günlük hedefin altında: 4 planlı hikâye kaldı, hedef 6."
+      ],
+      "eylem_sayisi": 1
     }
   ],
   "defter": [
@@ -1036,6 +1038,29 @@
       "neden": "En çok izlenenlerde ipliklenme ve nem teması çalışmış; mevcut öncelikli konu sayısı düşük ve bu konu başarılı kalıba yakın ama yeni.",
       "durum": "yapildi",
       "ayrinti": "PETG neden ipliklenir, nasıl azaltılır?"
+    },
+    {
+      "zaman": "2026-11-29 08:30",
+      "kademe": 3,
+      "eylem": "workflow_tetikle",
+      "params": {
+        "akis": "nobetci.yml"
+      },
+      "neden": "art arda üretim/hat hataları var; servis ve bağlantı kontrolü gerekli",
+      "durum": "yapildi",
+      "ayrinti": "nobetci.yml tetiklendi"
+    },
+    {
+      "zaman": "2026-11-29 08:30",
+      "kademe": 3,
+      "eylem": "konu_oncelik_ekle",
+      "params": {
+        "konu": "İlk katman neden fazla yassı ya da fazla yüksek görünür?",
+        "ipucu": "Yeni başlayanlara sade anlat; çok yakın çekimde ilk çizgi farkı, nozul-yatak mesafesi, yassı ve havada kalan çizgi karşılaştırması, kısa kontrol listesi. Kesin vaat ve marka detayı verme."
+      },
+      "neden": "başarılı ilk katman temasına yakın, bekleyen öncelik az, tekrar riski düşük",
+      "durum": "reddedildi",
+      "ayrinti": "bu konu zaten sırada"
     }
   ]
 }
