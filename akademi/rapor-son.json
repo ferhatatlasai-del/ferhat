@@ -1,15 +1,15 @@
 {
-  "tarih": "2026-11-29T15:00:18Z",
+  "tarih": "2026-11-29T21:57:40Z",
   "gun": 7,
   "hikaye": {
-    "olusturulan": 37,
+    "olusturulan": 36,
     "durumlar": {
-      "yayinda": 34,
-      "planli": 3
+      "planli": 2,
+      "yayinda": 34
     },
     "kaynaklar": {
       "uretim": 33,
-      "yayin": 4
+      "yayin": 3
     },
     "ort_kontrol_puani": 8.76,
     "ort_deneme": 1.06,
@@ -17,14 +17,13 @@
     "trend_kaynakli": 30,
     "muzikli": 33,
     "yayin_gunluk": {
-      "2026-11-22": 1,
       "2026-11-23": 6,
       "2026-11-24": 6,
       "2026-11-25": 6,
       "2026-11-26": 6,
       "2026-11-27": 6,
       "2026-11-28": 6,
-      "2026-11-29": 5
+      "2026-11-29": 6
     }
   },
   "olaylar": {
@@ -71,9 +70,9 @@
     "gorsel_hatalari": 1
   },
   "elenenler": {
-    "uretildi": 39,
-    "atlandi": 29,
-    "referans_uygun_degil": 3
+    "uretildi": 34,
+    "atlandi": 21,
+    "referans_uygun_degil": 2
   },
   "harcama": {
     "gunluk_gorsel": {
@@ -89,12 +88,12 @@
     "son_7_gun_toplam": 68
   },
   "zincir": {
-    "kayit": 13,
+    "kayit": 11,
     "formatlar": {
-      "reels": 13
+      "reels": 11
     },
     "ort_elestiri_puani": null,
-    "tekrarlanan_konu_sayisi": 6
+    "tekrarlanan_konu_sayisi": 5
   },
   "trend": {
     "tarih": "2026-11-26T13:02:51Z",
@@ -108,74 +107,67 @@
   },
   "calismalar": {
     "Akademi ajanı (haftalık rapor ve ders önerileri)": {
-      "calisma": 1,
+      "calisma": 3,
       "basarisiz": 0,
       "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 1
-    },
-    "Yorum ajanı (Instagram yorumlarına nazik yanıt taslağı; onaylananları gönderir)": {
-      "calisma": 94,
-      "basarisiz": 0,
-      "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 94
-    },
-    "İstatistikçi ajan (izlenme raporu ve bildirim)": {
-      "calisma": 15,
-      "basarisiz": 0,
-      "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 15
+      "zamanlayici": 1,
+      "elle": 2
     },
     "Hikaye ajanı (yayınla)": {
-      "calisma": 143,
-      "basarisiz": 7,
+      "calisma": 142,
+      "basarisiz": 5,
       "iptal": 0,
-      "zamanlayici": 3,
-      "elle": 140
+      "zamanlayici": 4,
+      "elle": 138
     },
-    "Hikaye ajanı (yapay zekâ görseli üret)": {
-      "calisma": 13,
+    "Yorum ajanı (Instagram yorumlarına nazik yanıt taslağı; onaylananları gönderir)": {
+      "calisma": 92,
       "basarisiz": 0,
       "iptal": 0,
-      "zamanlayici": 3,
-      "elle": 10
+      "zamanlayici": 0,
+      "elle": 92
+    },
+    "İstatistikçi ajan (izlenme raporu ve bildirim)": {
+      "calisma": 14,
+      "basarisiz": 0,
+      "iptal": 0,
+      "zamanlayici": 0,
+      "elle": 14
     },
     "Nöbetçi (anahtar ve servis sağlığı)": {
-      "calisma": 18,
-      "basarisiz": 17,
+      "calisma": 20,
+      "basarisiz": 19,
       "iptal": 0,
       "zamanlayici": 2,
-      "elle": 16
+      "elle": 18
     },
     "Otomatik üretim ve yayın (yönetici ajan Kademe 3: üret, yönetici izler, 4 platforma yayınla)": {
       "calisma": 10,
-      "basarisiz": 4,
+      "basarisiz": 5,
       "iptal": 0,
       "zamanlayici": 0,
       "elle": 10
     },
     "Yönetici ajan (sistemi izler, kademeye göre ajanlara talimat verir, günde 2 rapor yazar)": {
-      "calisma": 4,
+      "calisma": 6,
       "basarisiz": 0,
       "iptal": 0,
       "zamanlayici": 0,
-      "elle": 4
+      "elle": 6
     },
     "Günlük içerik taslağı": {
-      "calisma": 1,
+      "calisma": 2,
       "basarisiz": 0,
       "iptal": 0,
-      "zamanlayici": 1,
+      "zamanlayici": 2,
       "elle": 0
     },
-    "Viral video üretici (3D animasyonlu Türkçe Shorts/Reels taslağı; yayınlamaz)": {
-      "calisma": 1,
+    "Hikaye ajanı (yapay zekâ görseli üret)": {
+      "calisma": 11,
       "basarisiz": 0,
       "iptal": 0,
-      "zamanlayici": 0,
-      "elle": 1
+      "zamanlayici": 3,
+      "elle": 8
     }
   }
 }

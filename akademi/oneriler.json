@@ -179,6 +179,36 @@
       "id": "o20261129-3",
       "tarih": "2026-11-29T15:00:26Z",
       "durum": "onay_bekliyor"
+    },
+    {
+      "ajan": "hikaye",
+      "baslik": "Referanssız üretimi kes",
+      "ders": "Referansı olmayan isteği üretmeden durdur.",
+      "kanit": "referans_yok 4",
+      "onem": 1,
+      "id": "o20261130-1",
+      "tarih": "2026-11-29T21:57:47Z",
+      "durum": "onay_bekliyor"
+    },
+    {
+      "ajan": "hikaye",
+      "baslik": "Denetim eşiğini yükselt",
+      "ders": "Denetim puanı 9 altındaysa yayına alma.",
+      "kanit": "ort_kontrol_puani 8.76",
+      "onem": 1,
+      "id": "o20261130-2",
+      "tarih": "2026-11-29T21:57:47Z",
+      "durum": "onay_bekliyor"
+    },
+    {
+      "ajan": "sistem",
+      "baslik": "Denetim sonrası otomatik geri besleme ekle",
+      "ders": "Her başarısız denetimde sorunu etikete bağlayıp tekrar üretim kuyruğuna al.",
+      "kanit": "denetim_gecme_orani 0.5",
+      "onem": 1,
+      "id": "o20261130-3",
+      "tarih": "2026-11-29T21:57:47Z",
+      "durum": "onay_bekliyor"
     }
   ]
 }
