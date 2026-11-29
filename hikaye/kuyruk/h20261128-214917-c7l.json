@@ -1,7 +1,7 @@
 {
   "id": "h20261128-214917-c7l",
   "kaynak": "uretim",
-  "durum": "yayinlaniyor",
+  "durum": "yayinda",
   "olusturma": "2026-11-28T21:49:17.000Z",
   "gorsel": "hikaye/gorseller/h20261128-214917-c7l.mp4",
   "baslik": "Plastic Rivet Pusher Tool",
@@ -25,7 +25,9 @@
     ]
   },
   "yayin": {
-    "tarih": "2026-11-29T12:05:12Z"
+    "tarih": "2026-11-29T12:06:42Z",
+    "medya_kimligi": "18646690069033361",
+    "link": "https://www.instagram.com/stories/gurtechs3d/4041077220439652912"
   },
   "hata": "",
   "deneme": 0,
