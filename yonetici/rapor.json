@@ -1,26 +1,6 @@
 {
   "raporlar": [
     {
-      "zaman": "2026-11-23 00:47",
-      "kademe": 3,
-      "model": "OpenAI (gpt-5.4-mini)",
-      "rapor": [
-        "Acil bir sorun görünmüyor; sistem sağlığı iyi, Instagram/YouTube/OpenAI anahtarları çalışıyor.",
-        "Bekleyen tek video taslağı yeni başlayan odağına uyuyor; içerik detayını görmeden kesin onay vermiyorum.",
-        "Hikâye kuyruğunda 9 planlı içerik var; günlük 6 hedefiyle uyumlu görünüyor, şu an artırma gereği yok.",
-        "Öncelikli konu listesinde A1/AMS lite ve bakım odaklı başlıklar var; bunlar kanal çizgisine uygun ve tekrar riski düşük.",
-        "Yorum tarafında bekleyen yok; otomatik mod açık ama riskli yorumları yine onaylamamalısın.",
-        "Bugün kalan işlem hakkın yeterli; gereksiz workflow çalıştırmadım, bütçe kontrolü için beklemede kaldım."
-      ],
-      "oneriler": [
-        "Bu taslağın içeriği gelirse ilk katman/ilk baskı örnekleriyle sade ve kısa tutulmasını öneririm.",
-        "A1/AMS lite serisinde konu çeşitliliğini koru; aynı problemi art arda işlememeye dikkat et.",
-        "Hikâye sayısını şimdilik değiştirme; mevcut kuyruk ve günlük hedef yeterli görünüyor."
-      ],
-      "uyarilar": [],
-      "eylem_sayisi": 1
-    },
-    {
       "zaman": "2026-11-23 01:53",
       "kademe": 3,
       "model": "OpenAI (gpt-5.4-mini)",
@@ -692,6 +672,29 @@
         "Hikâye kuyruğu günlük hedefin altında: 4 planlı hikâye kaldı, hedef 6."
       ],
       "eylem_sayisi": 1
+    },
+    {
+      "zaman": "2026-11-29 08:31",
+      "kademe": 3,
+      "model": "OpenAI (gpt-5.4)",
+      "rapor": [
+        "Acil: otomatik hat açık ama son 5 turda 3 üretim hatası ve 2 ret var; bugün 10:05 turu öncesi bunu izlemek gerekiyor.",
+        "Hikâye tarafında kuyruk düşük: 4 planlı hikâye kaldı, günlük hedef 6; hikâye ajanı iyi görünüyor ama yetişmeme riski var.",
+        "Sağlıkta ana servisler iyi görünüyor; yine de son 24 saatte Nöbetçi 2 kez, Hikâye ajanı 1 kez başarısız olmuş.",
+        "Video tarafında son reddedilen iki konu, son video noktalarıyla çok yakın; tekrar riski belirgin.",
+        "Yorumlarda onay bekleyen yanıt yok; bu turda yorum onayı gerekmiyor.",
+        "Bütçe tarafında ek risk sinyali yok; gereksiz akış tetiklemeden yalnızca sağlık kontrolü için Nöbetçi çalıştırmayı uygun gördüm."
+      ],
+      "oneriler": [
+        "10:05 otomatik hat turu da hata verirse panelde modu değiştirmeden üretim günlüklerini kontrol etmeni öneririm.",
+        "Hikâye kuyruğu bugün tekrar azalırsa günlük sayıyı düşürmek yerine önce Hikâye ajanı hatasının nedenine bakmak daha güvenli olur.",
+        "Video seçiminde ilk katman, yapışma ve stringing etrafında dönüyoruz; bir süre mekanik/filament türü/warping gibi komşu konularla çeşitlilik artırılabilir."
+      ],
+      "uyarilar": [
+        "Otomatik hat modunu ben değiştiremem; art arda hata/ret sürerse manuel inceleme gerekebilir.",
+        "'video üretilemedi (çıkış kodu 0)' kaydı şüpheli; veri var ama neden yok, bu yüzden kesin sebep söyleyemem."
+      ],
+      "eylem_sayisi": 2
     }
   ],
   "defter": [
@@ -1061,6 +1064,29 @@
       "neden": "başarılı ilk katman temasına yakın, bekleyen öncelik az, tekrar riski düşük",
       "durum": "reddedildi",
       "ayrinti": "bu konu zaten sırada"
+    },
+    {
+      "zaman": "2026-11-29 08:31",
+      "kademe": 3,
+      "eylem": "workflow_tetikle",
+      "params": {
+        "akis": "nobetci.yml"
+      },
+      "neden": "art arda üretim hataları ve son 24 saatte başarısız iş akışı var; servis/bağlantı kontrolü gerekli",
+      "durum": "yapildi",
+      "ayrinti": "nobetci.yml tetiklendi"
+    },
+    {
+      "zaman": "2026-11-29 08:31",
+      "kademe": 3,
+      "eylem": "konu_oncelik_ekle",
+      "params": {
+        "konu": "ABS/ASA baskıda warping neden olur, nasıl azalır?",
+        "ipucu": "Yeni başlayan diliyle anlat; kapalı kabin, sıcak tabla, brim ve köşe kalkması ilişkisini sade ver; kesin vaat ve marka/fiyat yok."
+      },
+      "neden": "başarılı içerik kalıbına yakın ama mevcut son konulardan daha farklı ve tekrar riskini azaltır",
+      "durum": "yapildi",
+      "ayrinti": "ABS/ASA baskıda warping neden olur, nasıl azalır?"
     }
   ]
 }
