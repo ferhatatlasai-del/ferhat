@@ -1,28 +1,6 @@
 {
   "raporlar": [
     {
-      "zaman": "2026-11-23 01:54",
-      "kademe": 3,
-      "model": "OpenAI (gpt-5.4)",
-      "rapor": [
-        "Acil: otomatik yayın hattında son 24 saatte .github/workflows/otomatik-yayin.yml için 11 başarısız akış görünüyor; mod açık ama bugünkü tur kaydı yok, bu yüzden hattı yakından kontrol etmen iyi olur.",
-        "Sağlık tarafında Instagram, YouTube, OpenAI, sunucu, hikâye kuyruğu ve hikâye ajanı iyi görünüyor; şu an ana bağlantı sorunu işareti yok.",
-        "İki onay bekleyen taslak var; içeriklerini göremediğim için onay öneremem. Ayrıca s20261122-185523 için daha önce zaten not düşülmüş, tekrar işlem yapmadım.",
-        "s20261122-215123 taslağı, son videodaki konuya çok benziyor: ikisi de Bambu Lab A1 Combo / AMS lite filament akışı-değişim sorunları etrafında dönüyor; tekrar riski nedeniyle inceleme notu bıraktım.",
-        "Yorum tarafında bekleyen yanıt yok; bu turda yorum onayı gerekmedi.",
-        "Hikâye sayısı 6 ve hedefinle uyumlu; bütçe kontrolü için değiştirmedim."
-      ],
-      "oneriler": [
-        "Otomatik-yayın başarısızlıklarının nedenini panel/log tarafında kontrol et; mod açıkken bugünkü tur görünmemesi aksaklık işareti olabilir.",
-        "Bambu Lab odaklı içeriklerde açıklamaya bağımsızlık notu eklenip eklenmediğini kontrol et; marka bağlantısı izlenimi riskini azaltır.",
-        "Sıradaki öncelikli konularda AMS lite tekrarına girmeden 'filament nemi ve kurutma' veya 'yeni başlayanların 5 hatası' gibi daha farklı başlıklara ağırlık verebilirsin."
-      ],
-      "uyarilar": [
-        "Son karar kayıtlarında s20261122-185523 için birden fazla kez 'onayla önerisi' görünüyor; bu eylem izinli değil ve tekrar kayıt anomalisine işaret ediyor."
-      ],
-      "eylem_sayisi": 1
-    },
-    {
       "zaman": "2026-11-23 08:30",
       "kademe": 3,
       "model": "OpenAI (gpt-5.4)",
@@ -697,6 +675,30 @@
         "Nöbetçi'nin kendisinin de son 24 saatte başarısız kayıtları var; sağlık raporuna tamamen güvenmemek gerekir."
       ],
       "eylem_sayisi": 1
+    },
+    {
+      "zaman": "2026-11-29 18:31",
+      "kademe": 3,
+      "model": "OpenAI (gpt-5.4)",
+      "rapor": [
+        "Acil: otomatik hat bugün 10:06 ve 15:06 turlarında video üretemedi; mod açık ama bunu ben değiştiremiyorum.",
+        "Son 5 turda 4 üretim hatası ve 1 ret var; bu tekrar eden bir sistem sorunu izlenimi veriyor, içerik kalitesinden çok akış tarafını kontrol etmek gerekiyor.",
+        "Sağlıkta anahtarlar iyi görünüyor ama son 24 saatte Nöbetçi 3 kez başarısız olmuş; bu yüzden servis/iş akışı tarafında tutarsızlık olabilir.",
+        "Hikâye kuyruğu düşük: 4 planlı hikâye kaldı, günlük hedef 6. Hikâye ajanı iyi görünüyor ama yayın tarafında 1 başarısız iş akışı var.",
+        "Yorum tarafında onay bekleyen risksiz yanıt yok; bu turda yorum onayı yapmadım.",
+        "Yeni konu eklemedim; öncelikli sırada zaten 2 uygun konu var ve tekrar riskine girmek istemedim."
+      ],
+      "oneriler": [
+        "Panelden otomatik hat loglarını özellikle 'çıkış kodu 0' üretim hatası için kontrol et; sessiz başarısızlık olabilir.",
+        "20:05 turu da hata verirse otomatik hattı panelden deneme moduna almayı değerlendir; ben mod değiştiremiyorum.",
+        "Hikâye kuyruğu 4'e düştüğü için yarın sabaha kalmadan hikâye üretim/yayın zincirini kontrol etmen iyi olur.",
+        "Yeni video konusu gerekirse mevcut başarılı kalıba yakın olarak daha sonra 'PETG neden ipliklenir, nasıl azaltılır?' benzeri ama tekrar etmeyen bir başlık seçilebilir."
+      ],
+      "uyarilar": [
+        "Otomatik hat açıkken bugün şu ana kadar 2/3 tur başarısız; 20:05 turu da kaçarsa günlük video yayını aksayacak.",
+        "Son 24 saatte Nöbetçi iş akışının 3 kez başarısız görünmesi, sağlık ekranı iyi olsa da altta yatan bir otomasyon sorunu olabileceğini düşündürüyor."
+      ],
+      "eylem_sayisi": 1
     }
   ],
   "defter": [
@@ -1098,6 +1100,17 @@
         "akis": "nobetci.yml"
       },
       "neden": "Art arda video üretim hataları ve Nöbetçi başarısızlıkları var; servis/bağlantı kontrolü gerekli.",
+      "durum": "yapildi",
+      "ayrinti": "nobetci.yml tetiklendi"
+    },
+    {
+      "zaman": "2026-11-29 18:31",
+      "kademe": 3,
+      "eylem": "workflow_tetikle",
+      "params": {
+        "akis": "nobetci.yml"
+      },
+      "neden": "Otomatik hat ve Nöbetçi tarafında art arda hata var; servis sağlığını yeniden yoklamak gerekli.",
       "durum": "yapildi",
       "ayrinti": "nobetci.yml tetiklendi"
     }
