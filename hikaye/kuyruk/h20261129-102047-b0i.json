@@ -1,0 +1,31 @@
+{
+  "id": "h20261129-102047-b0i",
+  "kaynak": "uretim",
+  "durum": "planli",
+  "olusturma": "2026-11-29T10:20:48.000Z",
+  "gorsel": "hikaye/gorseller/h20261129-102047-b0i.mp4",
+  "baslik": "Drippy Bucket",
+  "atif": {
+    "ad": "Drippy Bucket",
+    "tasarimci": "davemoneysign",
+    "lisans": "CC BY",
+    "url": "https://www.printables.com/model/73118-drippy-bucket",
+    "site": "printables.com",
+    "lisans_teyit": true,
+    "referansli": true
+  },
+  "trend": "",
+  "kontrol": {
+    "puan": 9.0,
+    "deneme": 1,
+    "sorunlar": []
+  },
+  "yayin": null,
+  "hata": "",
+  "deneme": 0,
+  "tur": "video",
+  "muzik": "Sentezlenmiş müzik: Keçe piyano (telifsiz, kodla üretildi)",
+  "muzik_sira": 84,
+  "muzik_stil": "Keçe piyano",
+  "muzik_ton": 4
+}

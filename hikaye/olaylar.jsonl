@@ -256,3 +256,6 @@
 {"t": "2026-11-29T05:21:37Z", "tur": "denetim", "gecti": false, "deneme": 2, "puan": 9.0, "site": "printables.com", "sorunlar": ["Görünen yazı var: \"Radius 1-20 mm\"", "Hafif bulanıklık dışında belirgin sorun yok"]}
 {"t": "2026-11-29T05:21:48Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 8.0, "site": "printables.com", "sorunlar": ["Nesne referansa genel olarak çok benziyor.", "İlk görselde sadece elde tutulma yerine masa üzerinde sergilenmiş.", "Arka plan ve çekim açısı farklı, ancak ana yapı korunmuş."]}
 {"t": "2026-11-29T05:21:54Z", "tur": "uretildi", "site": "printables.com", "trend": false, "deneme": 1, "puan": 8.0}
+{"t": "2026-11-29T10:20:35Z", "tur": "referans_yok", "site": "printables.com", "uygunsuz": 0, "neden": "alınamadı (dosya çok büyük)"}
+{"t": "2026-11-29T10:20:47Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 9.0, "site": "printables.com"}
+{"t": "2026-11-29T10:20:58Z", "tur": "uretildi", "site": "printables.com", "trend": false, "deneme": 1, "puan": 9.0}
