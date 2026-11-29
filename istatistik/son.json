@@ -1,17 +1,17 @@
 {
- "tarih": "2026-11-29T06:00:38Z",
- "tr_saat": "29.11.2026 09:00",
+ "tarih": "2026-11-29T09:00:10Z",
+ "tr_saat": "29.11.2026 12:00",
  "toplam": {
-  "reels": 20961,
+  "reels": 20968,
   "gonderi": 0,
-  "short": 12089,
+  "short": 12090,
   "youtube_video": 0,
-  "hikaye": 1859,
-  "toplam": 34909,
+  "hikaye": 1860,
+  "toplam": 34918,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 157,
+ "fark": 9,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -70,7 +70,7 @@
     "begeni": 5,
     "yorum": 2,
     "link": "https://www.instagram.com/reel/DgDWYKBE8DF/",
-    "izlenme": 1435,
+    "izlenme": 1436,
     "erisim": 1273
    },
    {
@@ -147,8 +147,8 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4458,
-    "erisim": 3968
+    "izlenme": 4464,
+    "erisim": 3975
    },
    {
     "id": "18289759651292671",
@@ -363,6 +363,14 @@
  "hikaye_izin": true,
  "hikayeler": [
   {
+   "id": "18148240600887165",
+   "tarih": "2026-11-29T07:27:06Z",
+   "baslik": "Plastic rivet remover thimble",
+   "izlenme": 0,
+   "erisim": 0,
+   "okundu": false
+  },
+  {
    "id": "18148587727610223",
    "tarih": "2026-11-29T05:06:55Z",
    "baslik": "Plastic Rivet for Car Remix",
@@ -401,8 +409,8 @@
    "id": "18402276619202230",
    "tarih": "2026-11-28T09:47:25Z",
    "baslik": "WuuYA Tree - Molds for vertical planters",
-   "izlenme": 20,
-   "erisim": 17,
+   "izlenme": 21,
+   "erisim": 18,
    "okundu": true,
    "yanit": 0
   },
@@ -711,15 +719,6 @@
    "erisim": 19,
    "okundu": true,
    "yanit": 0
-  },
-  {
-   "id": "18352225648254861",
-   "tarih": "2026-11-22T12:07:24Z",
-   "baslik": "Shopping Bags Hook - Gancho para bolsas de la compra",
-   "izlenme": 26,
-   "erisim": 23,
-   "okundu": true,
-   "yanit": 0
   }
  ],
  "youtube": {
@@ -761,7 +760,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 259,
+    "izlenme": 260,
     "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -931,7 +930,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 09:00",
-  "govde": "Toplam 34.909 (+157) · Reels 20.961 · Short 12.089 · Hikaye 1.859 (1 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.458"
+  "baslik": "📊 İzlenme raporu 12:00",
+  "govde": "Toplam 34.918 (+9) · Reels 20.968 · Short 12.090 · Hikaye 1.860 (2 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.464"
  }
 }
