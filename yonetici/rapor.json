@@ -1,28 +1,6 @@
 {
   "raporlar": [
     {
-      "zaman": "2026-11-23 01:53",
-      "kademe": 3,
-      "model": "OpenAI (gpt-5.4-mini)",
-      "rapor": [
-        "Senin otomatik hat bugün henüz video üretmemiş görünüyor; mod açık ama bugünkü tur listesi boş.",
-        "Onay bekleyen iki taslak var; içerik başlıkları önceki konulara yakın ama aynı değil, bu yüzden içerik görmeden kesin karar vermiyorum.",
-        "Son 24 saatte otomatik-yayın iş akışı 9 kez başarısız olmuş; bu acil bir sistem sorunu gibi duruyor.",
-        "Yorum tarafında bekleyen iş yok; otomatik modda 5 yorum gönderilmiş, 1 atlanmış.",
-        "Hikâye kuyruğu dolu görünüyor ve günlük sayı 6; bütçe tavanın değişmiyor, gereksiz çalışma yapmıyorum.",
-        "Emin olmadığım için taslaklara şimdi not düşmüyorum; önce iş akışı hatasını çözmek daha öncelikli."
-      ],
-      "oneriler": [
-        "Önce Nöbetçi ile otomatik-yayın hata nedenini bul; tekrar eden hata varsa yayın hattını geçici durdurmayı düşün.",
-        "İki onay bekleyen taslak için içerik önizlemesi olmadan karar verme; gerekirse bir sonraki turda inceleme iste.",
-        "Aynı gün içinde tekrar eden başarısız akışlar sürerse rapora açıkça yaz; bu, yayın güvenilirliğini etkiler."
-      ],
-      "uyarilar": [
-        "otomatik-yayin.yml için art arda başarısızlık var; bu acil incelenmeli."
-      ],
-      "eylem_sayisi": 1
-    },
-    {
       "zaman": "2026-11-23 01:54",
       "kademe": 3,
       "model": "OpenAI (gpt-5.4)",
@@ -695,6 +673,30 @@
         "'video üretilemedi (çıkış kodu 0)' kaydı şüpheli; veri var ama neden yok, bu yüzden kesin sebep söyleyemem."
       ],
       "eylem_sayisi": 2
+    },
+    {
+      "zaman": "2026-11-29 18:30",
+      "kademe": 3,
+      "model": "OpenAI (gpt-5.4)",
+      "rapor": [
+        "Acil: otomatik hat bugün 10:06 ve 15:06 turlarında yine üretim hatası vermiş; mod açık ama bunu ben değiştiremiyorum.",
+        "Son 5 kayıtta 1 ret + 4 üretim hatası var; bu art arda aksama sistem sağlığı açısından normal değil.",
+        "Sağlıkta anahtarlar iyi görünüyor ama Nöbetçi son 24 saatte 3 kez başarısız olmuş; bu yüzden servis tarafını tekrar kontrol ettiriyorum.",
+        "Hikâye kuyruğu düşük: 4 planlı hikâye kaldı, günlük hedef 6. Günlük sayıyı şimdilik değiştirmedim; önce kuyruğun neden azaldığını netleştirmek daha doğru.",
+        "Yorum tarafında onay bekleyen yanıt yok; bu turda yorum onayı gerekmiyor.",
+        "Yeni öncelikli konu eklemedim; sırada zaten 2 uygun konu var ve tekrar riskine girmek istemedim."
+      ],
+      "oneriler": [
+        "Panelden otomatik hattın hata günlüklerini kontrol et; 'çıkış kodu 0 → hata' normal görünmüyor, üretim adımı sessizce düşüyor olabilir.",
+        "20:05 turu da hata verirse otomatik hattı panelden deneme moduna almayı değerlendir; ben mod değiştiremiyorum.",
+        "Hikâye kuyruğu neden 4'e düştü diye ajan logunu kontrol et; yayınla adımındaki son başarısız iş akışı kuyruğu beslemeyi kesmiş olabilir.",
+        "Yarın için yeni konu gerekirse, mevcut başarılı kalıba yakın olarak 'PETG neden ipliklenir, nasıl azaltılır?' benzeri tekrar etmeyen kısa sorun-çözüm konuları seç."
+      ],
+      "uyarilar": [
+        "Otomatik hat bugün şu ana kadar 2/3 turda başarısız; 20:05 turu da kaçarsa günlük video yayını tamamen aksayabilir.",
+        "Nöbetçi'nin kendisinin de son 24 saatte başarısız kayıtları var; sağlık raporuna tamamen güvenmemek gerekir."
+      ],
+      "eylem_sayisi": 1
     }
   ],
   "defter": [
@@ -1087,6 +1089,17 @@
       "neden": "başarılı içerik kalıbına yakın ama mevcut son konulardan daha farklı ve tekrar riskini azaltır",
       "durum": "yapildi",
       "ayrinti": "ABS/ASA baskıda warping neden olur, nasıl azalır?"
+    },
+    {
+      "zaman": "2026-11-29 18:30",
+      "kademe": 3,
+      "eylem": "workflow_tetikle",
+      "params": {
+        "akis": "nobetci.yml"
+      },
+      "neden": "Art arda video üretim hataları ve Nöbetçi başarısızlıkları var; servis/bağlantı kontrolü gerekli.",
+      "durum": "yapildi",
+      "ayrinti": "nobetci.yml tetiklendi"
     }
   ]
 }
