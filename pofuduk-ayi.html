@@ -4713,7 +4713,7 @@ function playerTeleport(x, z) {
   G.tpAt = Date.now(); doTeleport(x, z);
 }
 function tpBtnSync() {
-  const b = $('tpBtn'), show = !!(L && L.hub && P && !P.dead && state === 'play'); if (b.hidden === show) b.hidden = !show; if (!show) return;
+  const b = $('tpBtn'), show = !!(isFull() && L && L.hub && P && !P.dead && state === 'play'); // only the administrator and those with full authority teleport if (b.hidden === show) b.hidden = !show; if (!show) return;
   const left = isFull() ? 0 : (G.tpAt || 0) + TP_WAIT - Date.now(), t = left > 0 ? `🌀 ${Math.ceil(left / 1000)} sn` : '🌀 Işınlan'; if (b.textContent !== t) b.textContent = t;
 }
 const pAdm = $('pAdm'); let admPaused = false, admTimer = 0;
@@ -4789,7 +4789,7 @@ $('mapCv').addEventListener('click', ev => { // tap the map and be there: the ad
   const x = -RB + ((ev.clientX - r.left) * w / r.width - ox) / sc, z = -RB + ((ev.clientY - r.top) * hh / r.height - oy) / sc;
   if (Math.abs(x) > RB || Math.abs(z) > RB) return; const who = G.tpWho; closeMap(); if (isFull()) { if (who) { const pl = [...net.players.values()].find(q => q.c === who); if (pl && admSend('bring', { code: pl.c, name: pl.n, msg: `${x.toFixed(1)},${z.toFixed(1)},0,${pl.lv}` })) notice('Oyuncu ışınlandı', `${pl.n} → X ${Math.round(x)} · Z ${Math.round(z)}`); } else adminTeleport(x, z); } else playerTeleport(x, z);
 });
-$('tpBtn').onclick = () => { if (!L || !L.hub || !P || P.dead) return; const left = (G.tpAt || 0) + TP_WAIT - Date.now(); if (left > 0 && !isFull()) return notice('Işınlanma', `${Math.ceil(left / 1000)} saniye sonra tekrar ışınlanabilirsin.`); G.tpPick = true; openMap(); };
+$('tpBtn').onclick = () => { if (!isFull() || !L || !L.hub || !P || P.dead) return; const left = (G.tpAt || 0) + TP_WAIT - Date.now(); if (left > 0 && !isFull()) return notice('Işınlanma', `${Math.ceil(left / 1000)} saniye sonra tekrar ışınlanabilirsin.`); G.tpPick = true; openMap(); };
 $('admBtn').onclick = () => { if (pAdm.hidden) openAdm(); else closeAdm(); };
 $('admX').onclick = closeAdm;
 $('admDay').onclick = () => { if (admSend('time', { msg: 'day' })) admNote('Gündüz başladı (herkeste).', true); };
