@@ -248,3 +248,11 @@
 {"t": "2026-11-28T21:49:44Z", "tur": "denetim", "gecti": false, "deneme": 2, "puan": 3.0, "site": "printables.com", "sorunlar": ["Görselde 'JME' yazısı var.", "Nesne plastik rivet tool yerine numaralı küp gibi görünüyor.", "Referanstaki parça formu ve işlevsel detaylar eşleşmiyor."]}
 {"t": "2026-11-28T21:49:55Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 9.0, "site": "printables.com"}
 {"t": "2026-11-28T21:50:01Z", "tur": "uretildi", "site": "printables.com", "trend": true, "deneme": 1, "puan": 9.0}
+{"t": "2026-11-29T05:20:58Z", "tur": "referans_yok", "site": "printables.com", "uygunsuz": 3, "neden": "uygun değil (Ana nesne kadrajda kısmen görünmüyor ve görüntüde baskın bir arayüz yok; ancak fotoğraf ürünün tamamını net göstermediği için u"}
+{"t": "2026-11-29T05:20:59Z", "tur": "referans_yok", "site": "printables.com", "uygunsuz": 0, "neden": "alınamadı (dosya çok büyük)"}
+{"t": "2026-11-29T05:21:12Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 9.0, "site": "printables.com"}
+{"t": "2026-11-29T05:21:18Z", "tur": "uretildi", "site": "printables.com", "trend": false, "deneme": 1, "puan": 9.0}
+{"t": "2026-11-29T05:21:29Z", "tur": "denetim", "gecti": false, "deneme": 1, "puan": 8.0, "site": "printables.com", "sorunlar": ["Üzerinde yazı var.", "Görsel bir ürün fotoğrafı tarzında, tam izole değil."]}
+{"t": "2026-11-29T05:21:37Z", "tur": "denetim", "gecti": false, "deneme": 2, "puan": 9.0, "site": "printables.com", "sorunlar": ["Görünen yazı var: \"Radius 1-20 mm\"", "Hafif bulanıklık dışında belirgin sorun yok"]}
+{"t": "2026-11-29T05:21:48Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 8.0, "site": "printables.com", "sorunlar": ["Nesne referansa genel olarak çok benziyor.", "İlk görselde sadece elde tutulma yerine masa üzerinde sergilenmiş.", "Arka plan ve çekim açısı farklı, ancak ana yapı korunmuş."]}
+{"t": "2026-11-29T05:21:54Z", "tur": "uretildi", "site": "printables.com", "trend": false, "deneme": 1, "puan": 8.0}
