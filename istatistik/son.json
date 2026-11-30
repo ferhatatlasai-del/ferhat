@@ -1,17 +1,17 @@
 {
- "tarih": "2026-11-30T12:39:28Z",
- "tr_saat": "30.11.2026 15:39",
+ "tarih": "2026-11-30T15:00:21Z",
+ "tr_saat": "30.11.2026 18:00",
  "toplam": {
   "reels": 21013,
   "gonderi": 0,
-  "short": 12122,
+  "short": 12130,
   "youtube_video": 0,
-  "hikaye": 1979,
-  "toplam": 35114,
+  "hikaye": 2005,
+  "toplam": 35148,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 14,
+ "fark": 34,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -363,27 +363,37 @@
  "hikaye_izin": true,
  "hikayeler": [
   {
-   "id": "18136204717753182",
-   "tarih": "2026-11-30T12:07:03Z",
-   "baslik": "Tablet Dock for Magnetic Cable",
+   "id": "17908964190355906",
+   "tarih": "2026-11-30T14:27:23Z",
+   "baslik": "fidget star",
    "izlenme": 0,
    "erisim": 0,
    "okundu": false
+  },
+  {
+   "id": "18136204717753182",
+   "tarih": "2026-11-30T12:07:03Z",
+   "baslik": "Tablet Dock for Magnetic Cable",
+   "izlenme": 8,
+   "erisim": 7,
+   "okundu": true,
+   "yanit": 0
   },
   {
    "id": "18101398448552687",
    "tarih": "2026-11-30T09:47:01Z",
    "baslik": "Magnetic Cable Clamp Dock",
-   "izlenme": 0,
-   "erisim": 0,
-   "okundu": false
+   "izlenme": 10,
+   "erisim": 8,
+   "okundu": true,
+   "yanit": 0
   },
   {
    "id": "18211002820375145",
    "tarih": "2026-11-30T07:26:27Z",
    "baslik": "Drippy Bucket",
-   "izlenme": 10,
-   "erisim": 9,
+   "izlenme": 12,
+   "erisim": 11,
    "okundu": true,
    "yanit": 0
   },
@@ -391,8 +401,8 @@
    "id": "17982953490137905",
    "tarih": "2026-11-30T05:07:46Z",
    "baslik": "Toroidal Rotor 4 Strong Flying Propeller",
-   "izlenme": 11,
-   "erisim": 9,
+   "izlenme": 13,
+   "erisim": 12,
    "okundu": true,
    "yanit": 0
   },
@@ -400,8 +410,8 @@
    "id": "18079352243757436",
    "tarih": "2026-11-29T16:47:00Z",
    "baslik": "Trivenger Boomerang",
-   "izlenme": 17,
-   "erisim": 16,
+   "izlenme": 21,
+   "erisim": 19,
    "okundu": true,
    "yanit": 0
   },
@@ -710,15 +720,6 @@
    "erisim": 29,
    "okundu": true,
    "yanit": 0
-  },
-  {
-   "id": "18133075576842209",
-   "tarih": "2026-11-24T05:06:41Z",
-   "baslik": "Wider 20mm Micro Swiss Direct Drive Cable Management (Ender ",
-   "izlenme": 19,
-   "erisim": 17,
-   "okundu": true,
-   "yanit": 0
   }
  ],
  "youtube": {
@@ -740,7 +741,7 @@
     "tur": "Short",
     "tarih": "2026-11-25T08:52:19",
     "baslik": "Nozzle tıkanmadan temizle: 3 kısa işaret",
-    "izlenme": 66,
+    "izlenme": 67,
     "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=YBNIDKMia3Y"
@@ -780,7 +781,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T10:33:51",
     "baslik": "Baskısı en kolay filamentler: 5'ten 1'e",
-    "izlenme": 407,
+    "izlenme": 410,
     "begeni": 4,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=czKPQgTqQrw"
@@ -790,7 +791,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T23:29:15",
     "baslik": "3D baskıda katman kayması neden olur?",
-    "izlenme": 6,
+    "izlenme": 8,
     "begeni": 1,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=bkae5x7GNp4"
@@ -840,7 +841,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T23:23:12",
     "baslik": "İlk katman neden bozuluyor? 5 hızlı kontrol",
-    "izlenme": 1143,
+    "izlenme": 1144,
     "begeni": 11,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=JFRO2uhYfwQ"
@@ -850,7 +851,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1299,
+    "izlenme": 1300,
     "begeni": 19,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -930,7 +931,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 15:39",
-  "govde": "Toplam 35.114 (+14) · Reels 21.013 · Short 12.122 · Hikaye 1.979 (4 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
+  "baslik": "📊 İzlenme raporu 18:00",
+  "govde": "Toplam 35.148 (+34) · Reels 21.013 · Short 12.130 · Hikaye 2.005 (5 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
  }
 }
