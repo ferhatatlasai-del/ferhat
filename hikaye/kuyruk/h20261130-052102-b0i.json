@@ -1,0 +1,34 @@
+{
+  "id": "h20261130-052102-b0i",
+  "kaynak": "uretim",
+  "durum": "planli",
+  "olusturma": "2026-11-30T05:21:02.000Z",
+  "gorsel": "hikaye/gorseller/h20261130-052102-b0i.mp4",
+  "baslik": "Magnetic Cable Clamp Dock",
+  "atif": {
+    "ad": "Magnetic Cable Clamp Dock",
+    "tasarimci": "povsky",
+    "lisans": "CC BY",
+    "url": "https://www.printables.com/model/30385-magnetic-cable-clamp-dock",
+    "site": "printables.com",
+    "lisans_teyit": true,
+    "referansli": true
+  },
+  "trend": "Manyetik kablo ucu park istasyonu",
+  "kontrol": {
+    "puan": 8.0,
+    "deneme": 1,
+    "sorunlar": [
+      "Görsel biraz odak dışı ve arka plan bulanık.",
+      "İki parçalı tasarım net ancak referans fotoğrafla açı farkı var."
+    ]
+  },
+  "yayin": null,
+  "hata": "",
+  "deneme": 0,
+  "tur": "video",
+  "muzik": "Sentezlenmiş müzik: Kalimba sabahı (telifsiz, kodla üretildi)",
+  "muzik_sira": 85,
+  "muzik_stil": "Kalimba sabahı",
+  "muzik_ton": 4
+}

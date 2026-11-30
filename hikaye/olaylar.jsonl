@@ -259,3 +259,9 @@
 {"t": "2026-11-29T10:20:35Z", "tur": "referans_yok", "site": "printables.com", "uygunsuz": 0, "neden": "alınamadı (dosya çok büyük)"}
 {"t": "2026-11-29T10:20:47Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 9.0, "site": "printables.com"}
 {"t": "2026-11-29T10:20:58Z", "tur": "uretildi", "site": "printables.com", "trend": false, "deneme": 1, "puan": 9.0}
+{"t": "2026-11-30T05:21:02Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 8.0, "site": "printables.com", "sorunlar": ["Görsel biraz odak dışı ve arka plan bulanık.", "İki parçalı tasarım net ancak referans fotoğrafla açı farkı var."]}
+{"t": "2026-11-30T05:21:12Z", "tur": "uretildi", "site": "printables.com", "trend": true, "deneme": 1, "puan": 8.0}
+{"t": "2026-11-30T05:21:21Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 9.0, "site": "printables.com"}
+{"t": "2026-11-30T05:21:30Z", "tur": "uretildi", "site": "printables.com", "trend": true, "deneme": 1, "puan": 9.0}
+{"t": "2026-11-30T05:21:41Z", "tur": "denetim", "gecti": true, "deneme": 1, "puan": 9.0, "site": "printables.com"}
+{"t": "2026-11-30T05:21:51Z", "tur": "uretildi", "site": "printables.com", "trend": false, "deneme": 1, "puan": 9.0}
