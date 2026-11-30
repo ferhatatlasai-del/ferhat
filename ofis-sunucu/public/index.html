@@ -284,6 +284,10 @@ body.tam .hint{display:none}
     </div>
     <div class="next" id="next">Sonraki otomatik çalışma: <b id="nextT">…</b></div>
   </header>
+  <div id="durdurBant" style="margin:0 0 10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <span id="durdurMetin" style="flex:1;min-width:180px;font-size:14px">💸 Yapay zekâ harcaması: …</span>
+    <button type="button" id="durdurDugme" style="font-weight:700">…</button>
+  </div>
   <nav class="nav" id="nav" aria-label="Bölümler">
     <button type="button" data-v="ofis"><span class="ik">🏠</span><span class="et">Ana ekran</span><span class="rz" hidden></span></button>
     <button type="button" data-v="yayin"><span class="ik">📤</span><span class="et">Yayın</span><span class="rz" hidden></span></button>
@@ -1165,7 +1169,7 @@ function chk(r){return r.json().then(function(j){ if(!r.ok){ if(r.status===401){
 function apiGet(u){return fetch(u,{headers:{'X-Sifre':SIF}}).then(chk);}
 function apiIcerikUret(metin){var f=$('#zFormat'); return fetch('/api/icerik-uret',{method:'POST',headers:{'X-Sifre':SIF,'Content-Type':'application/json'},body:JSON.stringify({metin:metin||'',format:f?f.value:'reels'})}).then(chk);}
 function apiPost(metin){return fetch('/api/direktif',{method:'POST',headers:{'X-Sifre':SIF,'Content-Type':'application/json'},body:JSON.stringify({metin:metin})}).then(chk);}
-fetch('/api/ping').then(function(r){return r.json();}).then(function(j){ if(j&&j.ok){ MOD=j.hazir?'sunucu':'demo'; if(j.oturum&&!SIF) SIF='oturum';   /* geçerli oturum çerezi var: sunucu çerezle tanır, şifre tekrar istenmez */ setTimeout(function(){ try{modellerCek();}catch(e){} },0); if(selId==='icerik') renderInfo(); if(typeof pSifreHazirla==='function') pSifreHazirla(true); } }).catch(function(){});
+fetch('/api/ping').then(function(r){return r.json();}).then(function(j){ if(j&&j.ok){ durdurCiz(!!j.durdur); MOD=j.hazir?'sunucu':'demo'; if(j.oturum&&!SIF) SIF='oturum';   /* geçerli oturum çerezi var: sunucu çerezle tanır, şifre tekrar istenmez */ setTimeout(function(){ try{modellerCek();}catch(e){} },0); if(selId==='icerik') renderInfo(); if(typeof pSifreHazirla==='function') pSifreHazirla(true); } }).catch(function(){});
 
 var ADIMLAR=['İstek iletildi','Trend kontrolü','İçerik ajanı','Video paketi','Hazır'];
 function adimlar(n,msg,hata){
@@ -1806,6 +1810,23 @@ function paketCiz(p,kayit){
   var tb=dom('button','mini','Tüm paketi kopyala'); tb.type='button'; tb.addEventListener('click',function(){kopyala(kayit.konu+'\n\n'+tum.join('\n\n'),tb);}); kap.appendChild(tb);
   return kap;
 }
+var DURDUR=false, durdurOnay=false;
+function durdurCiz(d){
+  DURDUR=!!d; var b=$('#durdurBant'), m=$('#durdurMetin'), t=$('#durdurDugme'); if(!b) return;
+  b.style.borderColor=d?'var(--err)':'var(--line)'; b.style.background=d?'rgba(220,38,38,.12)':'';
+  m.textContent=d?'🛑 Yapay zekâ harcaması DURDURULDU: hiçbir ajan OpenAI’yi çağırmıyor (yayınlar ve yayın kuyruğu sürer, bedava).':'💸 Yapay zekâ harcaması açık: ajanlar OpenAI kullanabilir.';
+  t.textContent=d?'▶ Harcamayı yeniden aç':'🛑 TÜM harcamayı durdur';
+}
+function durdurDegistir(yeni){
+  var t=$('#durdurDugme'); t.disabled=true;
+  hPost('/api/harcama-durdur',{durdur:yeni}).then(function(j){ durdurCiz(j.durdur); t.disabled=false; toastGoster(j.durdur?'Harcama durduruldu. Yeni iş başlamaz; çalışan iş bitebilir.':'Harcama yeniden açıldı.'); }).catch(function(e){ t.disabled=false; toastGoster(String(e.message||e)); });
+}
+$('#durdurDugme').addEventListener('click',function(){
+  if(!hSifreKontrol()) return;
+  if(!DURDUR){ durdurDegistir(true); return; }   // durdurmak tek dokunuş
+  var t=this; if(!durdurOnay){ durdurOnay=true; t.textContent='Emin misin? Evet, harcamayı aç'; setTimeout(function(){ durdurOnay=false; durdurCiz(DURDUR); },6000); return; }
+  durdurOnay=false; durdurDegistir(false);
+});
 var MODELLER=[];
 function modellerCek(){ if(!SIF) return; fetch('/api/modeller',{headers:{'X-Sifre':SIF}}).then(function(r){return r.ok?r.json():null;}).then(function(j){ MODELLER=(j&&j.modeller)||[]; var l=$('#mdListe'); if(l){ l.textContent=MODELLER.length?('Yüklü modeller: '+MODELLER.map(function(m){return m.ad;}).join(', ')):'Henüz model yüklenmedi.'; } if(ZINCIR) zincirCiz(ZINCIR); }).catch(function(){}); }
 function zincirCiz(z){
