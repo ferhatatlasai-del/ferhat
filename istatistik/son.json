@@ -1,17 +1,17 @@
 {
- "tarih": "2026-11-30T15:00:21Z",
- "tr_saat": "30.11.2026 18:00",
+ "tarih": "2026-11-30T18:00:25Z",
+ "tr_saat": "30.11.2026 21:00",
  "toplam": {
   "reels": 21013,
   "gonderi": 0,
-  "short": 12130,
+  "short": 12137,
   "youtube_video": 0,
-  "hikaye": 2005,
-  "toplam": 35148,
+  "hikaye": 2009,
+  "toplam": 35159,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 34,
+ "fark": 11,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -363,6 +363,14 @@
  "hikaye_izin": true,
  "hikayeler": [
   {
+   "id": "17881477656633953",
+   "tarih": "2026-11-30T16:47:02Z",
+   "baslik": "Toothbrush Travel Case",
+   "izlenme": 0,
+   "erisim": 0,
+   "okundu": false
+  },
+  {
    "id": "17908964190355906",
    "tarih": "2026-11-30T14:27:23Z",
    "baslik": "fidget star",
@@ -374,8 +382,8 @@
    "id": "18136204717753182",
    "tarih": "2026-11-30T12:07:03Z",
    "baslik": "Tablet Dock for Magnetic Cable",
-   "izlenme": 8,
-   "erisim": 7,
+   "izlenme": 9,
+   "erisim": 8,
    "okundu": true,
    "yanit": 0
   },
@@ -392,8 +400,8 @@
    "id": "18211002820375145",
    "tarih": "2026-11-30T07:26:27Z",
    "baslik": "Drippy Bucket",
-   "izlenme": 12,
-   "erisim": 11,
+   "izlenme": 13,
+   "erisim": 12,
    "okundu": true,
    "yanit": 0
   },
@@ -401,8 +409,8 @@
    "id": "17982953490137905",
    "tarih": "2026-11-30T05:07:46Z",
    "baslik": "Toroidal Rotor 4 Strong Flying Propeller",
-   "izlenme": 13,
-   "erisim": 12,
+   "izlenme": 15,
+   "erisim": 14,
    "okundu": true,
    "yanit": 0
   },
@@ -711,15 +719,6 @@
    "erisim": 23,
    "okundu": true,
    "yanit": 0
-  },
-  {
-   "id": "18643388155010027",
-   "tarih": "2026-11-24T09:26:45Z",
-   "baslik": "Cable Winder Tower",
-   "izlenme": 35,
-   "erisim": 29,
-   "okundu": true,
-   "yanit": 0
   }
  ],
  "youtube": {
@@ -741,7 +740,7 @@
     "tur": "Short",
     "tarih": "2026-11-25T08:52:19",
     "baslik": "Nozzle tıkanmadan temizle: 3 kısa işaret",
-    "izlenme": 67,
+    "izlenme": 68,
     "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=YBNIDKMia3Y"
@@ -761,7 +760,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 269,
+    "izlenme": 270,
     "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -801,7 +800,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T19:16:49",
     "baslik": "3D baskıda katman kayması neden olur?",
-    "izlenme": 1212,
+    "izlenme": 1213,
     "begeni": 6,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=yGVzYJN-m6o"
@@ -811,7 +810,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T15:26:52",
     "baslik": "Isıya en dayanıklı 5 filament | 3D baskı",
-    "izlenme": 392,
+    "izlenme": 393,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=TXcpwaFMx1U"
@@ -851,7 +850,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1300,
+    "izlenme": 1303,
     "begeni": 19,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -931,7 +930,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.148 (+34) · Reels 21.013 · Short 12.130 · Hikaye 2.005 (5 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 35.159 (+11) · Reels 21.013 · Short 12.137 · Hikaye 2.009 (6 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
  }
 }
