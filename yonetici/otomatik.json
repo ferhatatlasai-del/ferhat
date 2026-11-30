@@ -280,6 +280,11 @@
       "zaman": "2026-11-29 20:06",
       "durum": "hata",
       "ayrinti": "video üretilemedi (çıkış kodu 0)"
+    },
+    {
+      "zaman": "2026-11-30 10:06",
+      "durum": "hata",
+      "ayrinti": "video üretilemedi (çıkış kodu 0)"
     }
   ]
 }
