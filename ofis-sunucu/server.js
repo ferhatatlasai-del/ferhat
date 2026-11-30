@@ -75,6 +75,15 @@ function oturumGecerli(req) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// Genel harcama anahtarı: yapay_zeka/ayar.json → durdur. Açıkken OpenAI kullanan hiçbir iş (zamanlayıcı ya da elle) başlatılmaz.
+let durdurOnbellek = { t: 0, v: false };
+async function harcamaDurduruldu() {
+  if (Date.now() - durdurOnbellek.t < 15e3) return durdurOnbellek.v;
+  try { const k = TOKEN ? await depoOku('yapay_zeka/ayar.json') : null; durdurOnbellek = { t: Date.now(), v: !!(k && JSON.parse(k.metin).durdur) }; } catch (e) { durdurOnbellek.t = Date.now() - 10e3; }
+  return durdurOnbellek.v;
+}
+const HARCAMA_YOLLARI = new Set(['/api/viral-calistir', '/api/uretim-calistir', '/api/trend-calistir', '/api/yonetici-calistir', '/api/akademi-calistir', '/api/yorum-calistir', '/api/direktif', '/api/icerik-uret']);
+
 // Çok basit hız sınırı: yanlış şifre ve direktif için IP başına
 const yanlis = new Map(), direktifler = [], yayinlar = [], linkler = new Map();
 const videoIzi = new Map();      // yüklenen video yolu -> içerik özeti (aynı videonun iki kez yayınlanmasını önler)
@@ -351,7 +360,7 @@ async function ajanDurumlari() {
 }
 
 async function api(req, res, url) {
-  if (url.pathname === '/api/ping') return json(res, 200, { ok: true, hazir: !!(TOKEN && SIFRE), bildirim: BILDIRIM_ACIK, oturum: oturumGecerli(req) });
+  if (url.pathname === '/api/ping') return json(res, 200, { ok: true, hazir: !!(TOKEN && SIFRE), bildirim: BILDIRIM_ACIK, oturum: oturumGecerli(req), durdur: await harcamaDurduruldu() });
   if (url.pathname === '/api/zamanlayici') return json(res, 200, { acik: !ZAM_KAPALI && !!TOKEN, son: zamSon });
   if (url.pathname === '/api/kuru-kayit' && BILDIRIM_KURU) return json(res, 200, kuruKayit);
   if (url.pathname === '/api/vapid') return json(res, 200, { acik: BILDIRIM_ACIK, anahtar: BILDIRIM_ACIK ? VAPID_PUB : null });
@@ -451,6 +460,15 @@ async function api(req, res, url) {
   if (!sifreOk && !oturumGecerli(req)) { yanlisKaydet(req); return json(res, 401, { hata: 'Şifre yanlış.' }); }
   if (sifreOk) res.setHeader('Set-Cookie', oturumCerez(req));   // şifre az önce doğrulandı: oturumu yenile (30 gün)
 
+  if (url.pathname === '/api/harcama-durdur' && req.method === 'POST') {
+    let b; try { b = await govde(req); } catch (e) { return json(res, 400, { hata: 'Geçersiz istek.' }); }
+    if (typeof b.durdur !== 'boolean') return json(res, 400, { hata: 'durdur true ya da false olmalı.' });
+    const ok = await jsonGuncelle('yapay_zeka/ayar.json', v => { v.durdur = b.durdur; }, 'Panel: ' + (b.durdur ? 'TÜM yapay zekâ harcaması DURDURULDU' : 'yapay zekâ harcaması yeniden açıldı'), { roller: {} });
+    if (!ok) return json(res, 502, { hata: 'Kaydedilemedi.' });
+    durdurOnbellek = { t: Date.now(), v: b.durdur };
+    return json(res, 200, { ok: true, durdur: b.durdur });
+  }
+  if (req.method === 'POST' && HARCAMA_YOLLARI.has(url.pathname) && await harcamaDurduruldu()) return json(res, 423, { hata: '🛑 Harcama durduruldu: yapay zekâ kullanan işler kapalı. Başlamak için sayfanın üstündeki Harcama anahtarından yeniden aç.' });
   if (url.pathname === '/api/abone' && req.method === 'POST') {
     if (!BILDIRIM_ACIK) return json(res, 503, { hata: 'Bildirim kapalı (VAPID anahtarları ya da BILDIRIM_SIRRI eksik).' });
     let b; try { b = await govde(req); } catch (e) { return json(res, 400, { hata: 'Geçersiz istek.' }); }
@@ -1095,6 +1113,7 @@ const zamSon = { otomatik: null, yonetici: null, yorum: null, yayin: null, ureti
 const zamYapilan = new Set();
 function zamSimdiTR() { const z = process.env.ZAM_ZAMAN ? new Date(process.env.ZAM_ZAMAN) : new Date(); return new Date(z.getTime() + 3 * 3600e3); }
 async function zamTetikle(akis, girdi, ad) {
+  if (new Set([AKIS_URETIM, 'trend.yml', AKIS_VIRAL, AKIS_OTOMATIK, AKIS_YONETICI, AKIS_AKADEMI, AKIS_YORUM]).has(akis) && await harcamaDurduruldu()) { console.log('Zamanlayıcı atladı (harcama durduruldu): ' + akis); return false; }
   try {
     const dal = await varsayilanDal();
     const r = await gh(`/repos/${REPO}/actions/workflows/${akis}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: dal, inputs: girdi || {} }) });

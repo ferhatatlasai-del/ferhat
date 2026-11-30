@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import re
+import sys
 
 KOK = pathlib.Path(__file__).resolve().parent.parent
 DOSYA = KOK / "yapay_zeka" / "ayar.json"
@@ -19,6 +20,21 @@ def ayar_oku():
         return json.loads(DOSYA.read_text(encoding="utf-8")).get("roller") or {}
     except Exception:
         return {}
+
+
+def durdurulmus():
+    """Panelden 'Tüm harcamayı durdur' açıksa True (yapay_zeka/ayar.json → durdur)."""
+    try:
+        return bool(json.loads(DOSYA.read_text(encoding="utf-8")).get("durdur"))
+    except Exception:
+        return False
+
+
+# GENEL ANAHTAR: OpenAI kullanan her ajan bu modülü içe aktarır; durdur=true ise hiçbiri API çağrısı yapmadan çıkar (cron, sunucu zamanlayıcısı ve elle çalıştırma dahil).
+# İstisna: yorum ajanının "yalnızca onaylıları gönder" turu OpenAI kullanmaz.
+if durdurulmus() and "--sadece-gonder" not in sys.argv and not os.environ.get("YZ_DURDUR_YOKSAY"):
+    print("🛑 Yapay zekâ harcaması panelden DURDURULDU (yapay_zeka/ayar.json: durdur=true). Bu çalışma OpenAI'yi çağırmadan çıkıyor; yeniden açmak için panelde Harcama anahtarını kullan.")
+    sys.exit(0)
 
 
 def model(rol="genel", varsayilan="gpt-5.4-mini"):
