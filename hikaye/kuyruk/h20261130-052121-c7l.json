@@ -1,7 +1,7 @@
 {
   "id": "h20261130-052121-c7l",
   "kaynak": "uretim",
-  "durum": "yayinlaniyor",
+  "durum": "yayinda",
   "olusturma": "2026-11-30T05:21:21.000Z",
   "gorsel": "hikaye/gorseller/h20261130-052121-c7l.mp4",
   "baslik": "Tablet Dock for Magnetic Cable",
@@ -21,7 +21,9 @@
     "sorunlar": []
   },
   "yayin": {
-    "tarih": "2026-11-30T12:05:15Z"
+    "tarih": "2026-11-30T12:07:03Z",
+    "medya_kimligi": "18136204717753182",
+    "link": "https://www.instagram.com/stories/gurtechs3d/4041802156577450769"
   },
   "hata": "",
   "deneme": 0,
