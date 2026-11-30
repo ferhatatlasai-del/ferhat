@@ -1,17 +1,17 @@
 {
- "tarih": "2026-11-30T09:00:12Z",
- "tr_saat": "30.11.2026 12:00",
+ "tarih": "2026-11-30T12:00:17Z",
+ "tr_saat": "30.11.2026 15:00",
  "toplam": {
-  "reels": 21012,
+  "reels": 21013,
   "gonderi": 0,
   "short": 12116,
   "youtube_video": 0,
-  "hikaye": 1958,
-  "toplam": 35086,
+  "hikaye": 1971,
+  "toplam": 35100,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 25,
+ "fark": 14,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -26,7 +26,7 @@
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.instagram.com/reel/DgPFB_CMKqM/",
-    "izlenme": 615,
+    "izlenme": 616,
     "erisim": 559
    },
    {
@@ -363,19 +363,28 @@
  "hikaye_izin": true,
  "hikayeler": [
   {
-   "id": "18211002820375145",
-   "tarih": "2026-11-30T07:26:27Z",
-   "baslik": "Drippy Bucket",
+   "id": "18101398448552687",
+   "tarih": "2026-11-30T09:47:01Z",
+   "baslik": "Magnetic Cable Clamp Dock",
    "izlenme": 0,
    "erisim": 0,
    "okundu": false
   },
   {
+   "id": "18211002820375145",
+   "tarih": "2026-11-30T07:26:27Z",
+   "baslik": "Drippy Bucket",
+   "izlenme": 8,
+   "erisim": 7,
+   "okundu": true,
+   "yanit": 0
+  },
+  {
    "id": "17982953490137905",
    "tarih": "2026-11-30T05:07:46Z",
    "baslik": "Toroidal Rotor 4 Strong Flying Propeller",
-   "izlenme": 7,
-   "erisim": 5,
+   "izlenme": 9,
+   "erisim": 8,
    "okundu": true,
    "yanit": 0
   },
@@ -383,8 +392,8 @@
    "id": "18079352243757436",
    "tarih": "2026-11-29T16:47:00Z",
    "baslik": "Trivenger Boomerang",
-   "izlenme": 14,
-   "erisim": 13,
+   "izlenme": 15,
+   "erisim": 14,
    "okundu": true,
    "yanit": 0
   },
@@ -392,8 +401,8 @@
    "id": "18237172966326242",
    "tarih": "2026-11-29T14:26:43Z",
    "baslik": "double bag holder for car headrest/seat",
-   "izlenme": 15,
-   "erisim": 15,
+   "izlenme": 16,
+   "erisim": 16,
    "okundu": true,
    "yanit": 0
   },
@@ -401,8 +410,8 @@
    "id": "18646690069033361",
    "tarih": "2026-11-29T12:06:42Z",
    "baslik": "Plastic Rivet Pusher Tool",
-   "izlenme": 17,
-   "erisim": 17,
+   "izlenme": 18,
+   "erisim": 18,
    "okundu": true,
    "yanit": 0
   },
@@ -711,15 +720,6 @@
    "erisim": 17,
    "okundu": true,
    "yanit": 0
-  },
-  {
-   "id": "18381292288242586",
-   "tarih": "2026-11-23T14:30:40Z",
-   "baslik": "Cable Winder",
-   "izlenme": 24,
-   "erisim": 22,
-   "okundu": true,
-   "yanit": 0
   }
  ],
  "youtube": {
@@ -931,7 +931,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 12:00",
-  "govde": "Toplam 35.086 (+25) · Reels 21.012 · Short 12.116 · Hikaye 1.958 (2 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
+  "baslik": "📊 İzlenme raporu 15:00",
+  "govde": "Toplam 35.100 (+14) · Reels 21.013 · Short 12.116 · Hikaye 1.971 (3 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
  }
 }
