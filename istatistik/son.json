@@ -1,17 +1,17 @@
 {
- "tarih": "2026-11-30T06:00:33Z",
- "tr_saat": "30.11.2026 09:00",
+ "tarih": "2026-11-30T09:00:12Z",
+ "tr_saat": "30.11.2026 12:00",
  "toplam": {
   "reels": 21012,
   "gonderi": 0,
-  "short": 12113,
+  "short": 12116,
   "youtube_video": 0,
-  "hikaye": 1936,
-  "toplam": 35061,
+  "hikaye": 1958,
+  "toplam": 35086,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 62,
+ "fark": 25,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -27,7 +27,7 @@
     "yorum": 0,
     "link": "https://www.instagram.com/reel/DgPFB_CMKqM/",
     "izlenme": 615,
-    "erisim": 558
+    "erisim": 559
    },
    {
     "id": "17914671000663787",
@@ -363,19 +363,28 @@
  "hikaye_izin": true,
  "hikayeler": [
   {
-   "id": "17982953490137905",
-   "tarih": "2026-11-30T05:07:46Z",
-   "baslik": "Toroidal Rotor 4 Strong Flying Propeller",
+   "id": "18211002820375145",
+   "tarih": "2026-11-30T07:26:27Z",
+   "baslik": "Drippy Bucket",
    "izlenme": 0,
    "erisim": 0,
    "okundu": false
   },
   {
+   "id": "17982953490137905",
+   "tarih": "2026-11-30T05:07:46Z",
+   "baslik": "Toroidal Rotor 4 Strong Flying Propeller",
+   "izlenme": 7,
+   "erisim": 5,
+   "okundu": true,
+   "yanit": 0
+  },
+  {
    "id": "18079352243757436",
    "tarih": "2026-11-29T16:47:00Z",
    "baslik": "Trivenger Boomerang",
-   "izlenme": 10,
-   "erisim": 10,
+   "izlenme": 14,
+   "erisim": 13,
    "okundu": true,
    "yanit": 0
   },
@@ -383,8 +392,8 @@
    "id": "18237172966326242",
    "tarih": "2026-11-29T14:26:43Z",
    "baslik": "double bag holder for car headrest/seat",
-   "izlenme": 12,
-   "erisim": 12,
+   "izlenme": 15,
+   "erisim": 15,
    "okundu": true,
    "yanit": 0
   },
@@ -392,8 +401,8 @@
    "id": "18646690069033361",
    "tarih": "2026-11-29T12:06:42Z",
    "baslik": "Plastic Rivet Pusher Tool",
-   "izlenme": 14,
-   "erisim": 14,
+   "izlenme": 17,
+   "erisim": 17,
    "okundu": true,
    "yanit": 0
   },
@@ -401,8 +410,8 @@
    "id": "18017012237994480",
    "tarih": "2026-11-29T09:46:45Z",
    "baslik": "Plastic Rivet M4",
-   "izlenme": 14,
-   "erisim": 14,
+   "izlenme": 19,
+   "erisim": 17,
    "okundu": true,
    "yanit": 0
   },
@@ -711,15 +720,6 @@
    "erisim": 22,
    "okundu": true,
    "yanit": 0
-  },
-  {
-   "id": "17916673161282657",
-   "tarih": "2026-11-23T12:08:04Z",
-   "baslik": "Bar handle hook",
-   "izlenme": 26,
-   "erisim": 21,
-   "okundu": true,
-   "yanit": 0
   }
  ],
  "youtube": {
@@ -761,7 +761,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 267,
+    "izlenme": 268,
     "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -791,7 +791,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T23:29:15",
     "baslik": "3D baskıda katman kayması neden olur?",
-    "izlenme": 5,
+    "izlenme": 6,
     "begeni": 1,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=bkae5x7GNp4"
@@ -811,7 +811,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T15:26:52",
     "baslik": "Isıya en dayanıklı 5 filament | 3D baskı",
-    "izlenme": 389,
+    "izlenme": 390,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=TXcpwaFMx1U"
@@ -931,7 +931,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 09:00",
-  "govde": "Toplam 35.061 (+62) · Reels 21.012 · Short 12.113 · Hikaye 1.936 (1 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
+  "baslik": "📊 İzlenme raporu 12:00",
+  "govde": "Toplam 35.086 (+25) · Reels 21.012 · Short 12.116 · Hikaye 1.958 (2 bugün) · Takipçi 432 · En iyi Reels: Baskın tabladan kalkı 4.501"
  }
 }
