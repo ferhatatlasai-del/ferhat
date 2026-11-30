@@ -1,28 +1,6 @@
 {
   "raporlar": [
     {
-      "zaman": "2026-11-23 08:31",
-      "kademe": 3,
-      "model": "OpenAI (gpt-5.4)",
-      "rapor": [
-        "Acil: son 24 saatte otomatik-yayın iş akışı 13 kez başarısız görünüyor; otomatik hat deneme modunda olsa da bu tekrar sistem sağlığı açısından izlenmeli.",
-        "Nöbetçi daha önce bugün bir kez tetiklenmiş; sağlık kalemleri şu an iyi görünüyor, bu yüzden gereksiz ek tetikleme yapmadım.",
-        "Onay bekleyen tek taslak s20261122-185523; bu taslağa daha önce zaten not düşülmüş görünüyor, aynı taslağa tekrar not yazmadım.",
-        "Yorum tarafında onay bekleyen yanıt yok; bu yüzden yorum onayı yapmadım.",
-        "Hikâye akışı aktif, günlük sayı 6 ve kuyrukta 7 planlı hikâye var; hedefinle uyumlu, değişiklik önermedim.",
-        "Öncelikli konu listesi zaten 4 adet ve sınırın üstünde; bu yüzden yeni konu eklemedim."
-      ],
-      "oneriler": [
-        "otomatik-yayin.yml için hata nedenini panel/log tarafında kontrol et; art arda 13 başarısızlık varsa içerik üretim hattında sessiz bir kırılma olabilir.",
-        "s20261122-185523 taslağındaki önceki 'onayla' notları süreç kuralına aykırı görünüyor; not geçmişini temizleyemem ama bundan sonra bu taslak için sahibi olarak senin manuel incelemen daha güvenli olur.",
-        "Bambu Lab odaklı içeriklerde açıklamaya bağımsızlık notu eklenip eklenmediğini kontrol et; marka bağlantısı izlenimi riskini azaltır."
-      ],
-      "uyarilar": [
-        "Aynı taslağa birden fazla kez 'onayla' önerisi kaydı var; benim kurallarıma göre taslaklarda yalnızca somut gerekçeyle 'incele' veya 'reddet' notu düşülmeli."
-      ],
-      "eylem_sayisi": 0
-    },
-    {
       "zaman": "2026-11-23 09:35",
       "kademe": 3,
       "model": "OpenAI (gpt-5.4)",
@@ -698,6 +676,30 @@
         "Hikâye kuyruğu günlük hedefe göre kritik düşük seviyede."
       ],
       "eylem_sayisi": 2
+    },
+    {
+      "zaman": "2026-11-30 08:31",
+      "kademe": 3,
+      "model": "OpenAI (gpt-5.4)",
+      "rapor": [
+        "Acil: otomatik hat açık ama son 5 turun 5’i de video üretememiş; bugün de henüz tur görünmüyor. Bu yayın akışını doğrudan riske sokuyor.",
+        "Sağlıkta ana servisler iyi görünüyor; Instagram, YouTube, OpenAI ve ofis sunucusu çalışıyor.",
+        "Hikâye tarafında kuyruk zayıf: yalnızca 1 planlı hikâye kalmış, günlük hedef 6. Hikâye ajanı iyi görünüyor ama kuyruk sorunu sürüyor.",
+        "Video taslağı şu an yok; bu yüzden içerik inceleme/not düşme yapmadım.",
+        "Yorum onayı bekleyen yanıt yok; bu turda yorum onayı işlemi gerekmedi.",
+        "Son 24 saatte Nöbetçi 2 kez başarısız olmuş görünüyor; sistem sağlığı için yeniden kontrol istemek mantıklı."
+      ],
+      "oneriler": [
+        "Panelden otomatik hat loglarını özellikle 2026-11-28 15:10 sonrası için kontrol et; 'çıkış kodu 0 ama hata' anormal görünüyor.",
+        "Hikâye kuyruğu bugün içinde toparlanmazsa, hikâye üretim zincirinde ayrı bir darboğaz olabilir; panelden ajan çıktısını kontrol et.",
+        "Yeni konu eklemedim; öncelikli sırada zaten 3 konu var ve tekrar riskine girmek istemedim.",
+        "Nöbetçi yine başarısız dönerse otomatik hattı ben kapatamam; senin panelden müdahale edip üretim hatasını incelemen gerekir."
+      ],
+      "uyarilar": [
+        "Otomatik yayın hattı açıkken art arda üretim hatası var; bugün 10:05 turu da etkilenebilir.",
+        "Hikâye kuyruğunda yalnızca 1 planlı içerik kalmış; günlük 6 hedefi için yetersiz."
+      ],
+      "eylem_sayisi": 1
     }
   ],
   "defter": [
@@ -1135,6 +1137,17 @@
       "neden": "Öncelikli konu sayısı 3'ten az; mevcut başarılı sorun-çözüm kalıbına uygun ve son videoları tekrar etmiyor.",
       "durum": "yapildi",
       "ayrinti": "TPU neden zor beslenir, nasıl daha sorunsuz basılır?"
+    },
+    {
+      "zaman": "2026-11-30 08:31",
+      "kademe": 3,
+      "eylem": "workflow_tetikle",
+      "params": {
+        "akis": "nobetci.yml"
+      },
+      "neden": "Otomatik hat art arda hata veriyor; servis/anahtar tarafını yeniden doğrulamak gerekiyor.",
+      "durum": "yapildi",
+      "ayrinti": "nobetci.yml tetiklendi"
     }
   ]
 }
