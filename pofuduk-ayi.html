@@ -820,7 +820,7 @@ const QUESTS = [
   { id: 'home', name: 'Yuvam Yuvam', desc: "Bal Köyü'nde bir evin içine gir ve onu kendi evin yap", stat: 'home', goal: 1, reward: 15 },
   { id: 'wolf', name: 'Kurt Kovucu', desc: "Geceleri Bal Köyü'ne gelen kurtlardan 5 tanesini yen", stat: 'wolf', goal: 5, reward: 40 },
   { id: 'decor', name: 'Konak Süsleyici', desc: "Bal Dükkânı'ndan konağın için 3 eşya al", stat: 'decor', goal: 3, reward: 40 },
-  { id: 'fauna', name: 'Orman Dostu', desc: 'Ormandaki 9 hayvanın (geyik ve tilki) yanına git ve onlarla tanış', stat: 'fauna', goal: 9, reward: 40 },
+  { id: 'fauna', name: 'Orman Dostu', desc: 'Ormandaki 12 hayvanın (geyik, tilki, kirpi, sincap) yanına git ve onlarla tanış', stat: 'fauna', goal: 12, reward: 50 },
   { id: 'boss', name: 'Kahraman', desc: '2 boss yen', stat: 'boss', goal: 2, reward: 50 },
   { id: 'cloud', name: 'Bulut Tırmanıcısı', desc: "Bal Köyü'ndeki bir bulut parkurunun tepesindeki sandığa ulaş", stat: 'cloud', goal: 1, reward: 30 },
   { id: 'diamond', name: 'Elmas Usta', desc: "Demirciden Elmas Balta'yı al", stat: 'diamond', goal: 1, reward: 40 },
@@ -3795,7 +3795,7 @@ function buildScene() {
       pk.glow = mk('torus', '#fff27a', [1.3, 1.3, 1.3], [0, 0.05, 0], c, { emissive: '#8a7a20' }); pk.glow.rotation.x = Math.PI / 2; pk.glow.castShadow = false; }
     for (const t of L.turtles) { t.mesh = turtleModel(t.hue); t.mesh.scale.setScalar(t.s); W.add(t.mesh); }
     for (const r of L.rabbits) { r.mesh = rabbitModel(r.fur); r.mesh.scale.setScalar(r.s); W.add(r.mesh); }
-    L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = a.kind === 'fox' ? foxModel() : deerModel(); W.add(a.mesh); }
+    L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
     { const n = 420, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, e = 0.08 + Math.random() * 1.4; pos.set([Math.cos(a) * Math.cos(e) * 150, Math.sin(e) * 150, Math.sin(a) * Math.cos(e) * 150], k * 3); }
       const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       G.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); G.stars.visible = false; W.add(G.stars); }
@@ -4961,25 +4961,61 @@ $('mgJoin').onclick = () => { const g = G.mg; if (!g || g.me) return; g.me = tru
 $('mgClose').onclick = () => { const g = G.mg; if (!g) return $('mgBox').hidden = true; if (g.mine && g.stage !== 'done') sendGame({ k: 'end', id: g.id, win: [], names: {}, r: g.r, x: 1 }); mgEnd(0); };
 
 /* ---------- forest animals ---------- */
-function deerModel() {
-  const g = new THREE.Group(), b = grp(g), fur = '#a9744a', legs = [];
-  mk('box', fur, [0.5, 0.5, 1.1], [0, 1.0, 0], b); mk('box', '#f0e0c8', [0.4, 0.18, 0.9], [0, 0.78, 0], b); mk('box', '#ffffff', [0.14, 0.16, 0.08], [0, 1.1, -0.58], b);
-  for (const sx of [-0.17, 0.17]) for (const sz of [-0.4, 0.4]) legs.push(mk('box', '#7d5230', [0.12, 0.8, 0.12], [sx, 0.4, sz], b));
-  mk('box', fur, [0.18, 0.5, 0.2], [0, 1.4, 0.5], b).rotation.x = -0.35;
-  const head = grp(b, 0, 1.7, 0.66); mk('box', fur, [0.24, 0.22, 0.38], [0, 0, 0.08], head); mk('box', '#2b1a0e', [0.1, 0.09, 0.06], [0, -0.03, 0.29], head);
-  for (const sx of [-1, 1]) { mk('box', '#2b1a0e', [0.04, 0.05, 0.04], [sx * 0.1, 0.05, 0.2], head); mk('box', fur, [0.05, 0.16, 0.1], [sx * 0.14, 0.14, -0.02], head).rotation.z = -sx * 0.4;
-    mk('box', '#e8d8b0', [0.04, 0.4, 0.04], [sx * 0.12, 0.36, -0.04], head).rotation.z = -sx * 0.25; mk('box', '#e8d8b0', [0.04, 0.2, 0.04], [sx * 0.2, 0.5, -0.04], head).rotation.z = sx * 0.4; }
-  g.userData = { legs, head }; return g;
+function leg(par, x, y, z, len, th, col, hoof) { // a leg that swings from the hip
+  const g = grp(par, x, y, z); mk('box', col, [th, len, th], [0, -len / 2, 0], g); if (hoof) mk('box', hoof, [th * 1.15, len * 0.14, th * 1.15], [0, -len + len * 0.07, 0.01], g); return g;
+}
+function eyes(head, sx, y, z, r) { for (const s of [-1, 1]) { mk('sph', '#ffffff', [r * 1.5, r * 1.5, r * 0.6], [s * sx, y, z], head); mk('sph', '#14100c', [r, r * 1.2, r * 0.7], [s * sx, y, z + r * 0.15], head); } }
+function deerModel(a) {
+  const g = new THREE.Group(), b = grp(g), fur = '#a9744a', dark = '#7d5230', light = '#f2e3c9', buck = !a || a.id % 2 === 0, legs = [];
+  mk('sph', fur, [0.58, 0.5, 1.2], [0, 1.02, 0], b); mk('sph', light, [0.46, 0.26, 0.95], [0, 0.82, 0.02], b); mk('sph', fur, [0.5, 0.46, 0.5], [0, 1.04, -0.42], b); mk('sph', '#ffffff', [0.3, 0.28, 0.12], [0, 1.06, -0.72], b); mk('sph', '#ffffff', [0.12, 0.1, 0.1], [0, 0.98, -0.78], b);
+  mk('sph', light, [0.34, 0.4, 0.3], [0, 1.0, 0.56], b); // chest tuft
+  if (!buck) for (const [x, z, y] of [[-0.14, -0.2, 1.3], [0.12, 0.05, 1.31], [-0.1, 0.3, 1.28], [0.16, -0.3, 1.28], [0, 0.55, 1.2], [-0.2, 0.1, 1.27]]) mk('sph', '#ffffff', [0.08, 0.04, 0.08], [x, y, z], b); // fawn spots
+  for (const [sx, sz] of [[-0.18, 0.42], [0.18, 0.42], [-0.18, -0.46], [0.18, -0.46]]) legs.push(leg(b, sx, 0.84, sz, 0.84, 0.12, dark, '#2b1a0e'));
+  mk('sph', fur, [0.2, 0.62, 0.22], [0, 1.4, 0.6], b).rotation.x = -0.45; // neck
+  const head = grp(b, 0, 1.78, 0.78);
+  mk('sph', fur, [0.26, 0.26, 0.36], [0, 0, 0.04], head); mk('sph', light, [0.17, 0.15, 0.24], [0, -0.07, 0.24], head); mk('sph', '#1a110a', [0.09, 0.07, 0.07], [0, -0.03, 0.37], head);
+  eyes(head, 0.11, 0.06, 0.2, 0.035);
+  for (const s of [-1, 1]) {
+    const ear = grp(head, s * 0.16, 0.13, -0.06); ear.rotation.z = -s * 0.7; mk('sph', fur, [0.09, 0.22, 0.06], [0, 0.06, 0], ear); mk('sph', '#ffb3c6', [0.05, 0.15, 0.03], [0, 0.06, 0.02], ear);
+    if (buck) { const an = grp(head, s * 0.09, 0.15, -0.05); an.rotation.z = -s * 0.2; mk('box', '#e8d8b0', [0.04, 0.5, 0.04], [0, 0.25, 0], an); for (const [y, l, tilt] of [[0.12, 0.2, 0.9], [0.26, 0.22, 0.8], [0.4, 0.18, 0.7]]) { const t = mk('box', '#e8d8b0', [0.035, l, 0.035], [s * 0.04, y, 0.0], an); t.rotation.z = -s * tilt; t.position.x = s * (0.04 + l * 0.3); } }
+  }
+  const tail = grp(b, 0, 1.12, -0.74); mk('sph', '#ffffff', [0.12, 0.16, 0.1], [0, 0, 0], tail); tail.rotation.x = 0.5;
+  g.userData = { legs, head, tail }; return g;
 }
 function foxModel() {
   const g = new THREE.Group(), b = grp(g), fur = '#e0742a', legs = [];
-  mk('box', fur, [0.32, 0.3, 0.72], [0, 0.45, 0], b); mk('box', '#fff3e0', [0.26, 0.12, 0.5], [0, 0.34, 0.05], b);
-  for (const sx of [-0.1, 0.1]) for (const sz of [-0.25, 0.25]) legs.push(mk('box', '#3a2a22', [0.08, 0.3, 0.08], [sx, 0.15, sz], b));
-  const head = grp(b, 0, 0.6, 0.45); mk('box', fur, [0.26, 0.24, 0.26], [0, 0, 0.05], head); mk('box', '#fff3e0', [0.14, 0.12, 0.2], [0, -0.04, 0.22], head); mk('box', '#22160c', [0.05, 0.05, 0.04], [0, 0, 0.33], head);
-  for (const sx of [-1, 1]) { mk('cone', '#c4501a', [0.1, 0.2, 0.08], [sx * 0.09, 0.2, 0], head); mk('box', '#22160c', [0.035, 0.04, 0.03], [sx * 0.08, 0.05, 0.18], head); }
-  const tail = grp(b, 0, 0.5, -0.4); tail.rotation.x = 0.6; mk('box', fur, [0.18, 0.18, 0.5], [0, 0, -0.2], tail); mk('box', '#ffffff', [0.19, 0.19, 0.16], [0, 0, -0.5], tail);
+  mk('sph', fur, [0.36, 0.34, 0.86], [0, 0.5, 0], b); mk('sph', '#fff3e0', [0.28, 0.16, 0.6], [0, 0.38, 0.06], b); mk('sph', '#fff3e0', [0.22, 0.26, 0.2], [0, 0.46, 0.38], b); mk('sph', '#c4501a', [0.34, 0.32, 0.34], [0, 0.52, -0.3], b);
+  for (const [sx, sz] of [[-0.1, 0.28], [0.1, 0.28], [-0.1, -0.3], [0.1, -0.3]]) { const l = leg(b, sx, 0.4, sz, 0.4, 0.09, fur); mk('box', '#2a1d18', [0.1, 0.17, 0.11], [0, -0.32, 0.01], l); legs.push(l); }
+  const head = grp(b, 0, 0.66, 0.5);
+  mk('sph', fur, [0.3, 0.26, 0.28], [0, 0, 0.02], head); mk('sph', '#fff3e0', [0.2, 0.14, 0.18], [0, -0.04, 0.12], head); mk('sph', '#fff3e0', [0.1, 0.1, 0.08], [0.12, -0.04, 0.05], head); mk('sph', '#fff3e0', [0.1, 0.1, 0.08], [-0.12, -0.04, 0.05], head);
+  const sn = mk('cone', '#e8913f', [0.12, 0.26, 0.12], [0, -0.02, 0.28], head); sn.rotation.x = Math.PI / 2; mk('sph', '#14100c', [0.06, 0.05, 0.05], [0, 0.0, 0.42], head);
+  eyes(head, 0.09, 0.06, 0.15, 0.03);
+  for (const s of [-1, 1]) { const ear = grp(head, s * 0.1, 0.17, -0.02); ear.rotation.z = -s * 0.15; mk('cone', fur, [0.11, 0.24, 0.07], [0, 0.1, 0], ear); mk('cone', '#14100c', [0.07, 0.12, 0.05], [0, 0.2, 0], ear); mk('cone', '#fff3e0', [0.06, 0.16, 0.03], [0, 0.08, 0.03], ear); }
+  const tail = grp(b, 0, 0.55, -0.42); tail.rotation.x = 0.7;
+  mk('sph', fur, [0.2, 0.2, 0.42], [0, 0, -0.14], tail); mk('sph', '#e8913f', [0.24, 0.24, 0.4], [0, 0, -0.38], tail); mk('sph', '#ffffff', [0.2, 0.2, 0.26], [0, 0, -0.62], tail);
   g.userData = { legs, head, tail }; return g;
 }
+function hedgehogModel() {
+  const g = new THREE.Group(), b = grp(g), legs = [], r = rng(5);
+  mk('sph', '#6b5a48', [0.5, 0.4, 0.66], [0, 0.26, -0.04], b); mk('sph', '#d9c3a0', [0.3, 0.22, 0.34], [0, 0.18, 0.18], b);
+  for (let i = 0, n = 0; n < 90 && i < 900; i++) { const dx = r() * 2 - 1, dy = r() * 1.2 - 0.2, dz = r() * 2 - 1, l = Math.hypot(dx, dy, dz); if (l < 0.3 || l > 1) continue; const nx = dx / l, ny = dy / l, nz = dz / l; if (nz > 0.5) continue; n++; const s = mk('cone', n % 3 ? '#5a4632' : '#b39b78', [0.1, 0.34, 0.1], [nx * 0.5 * 0.97, 0.26 + ny * 0.4 * 0.97, -0.04 + nz * 0.66 * 0.97], b); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, ny * 0.8 + 0.2, nz).normalize()); }
+  const head = grp(b, 0, 0.17, 0.36); mk('sph', '#d9c3a0', [0.2, 0.18, 0.22], [0, 0.02, 0.0], head); const sn = mk('cone', '#d9c3a0', [0.11, 0.18, 0.11], [0, -0.02, 0.15], head); sn.rotation.x = Math.PI / 2; mk('sph', '#14100c', [0.05, 0.05, 0.05], [0, -0.01, 0.25], head); eyes(head, 0.07, 0.07, 0.1, 0.025);
+  for (const s of [-1, 1]) mk('sph', '#6b5a48', [0.07, 0.07, 0.04], [s * 0.1, 0.1, -0.03], head);
+  for (const [sx, sz] of [[-0.12, 0.2], [0.12, 0.2], [-0.12, -0.2], [0.12, -0.2]]) legs.push(leg(b, sx, 0.1, sz, 0.1, 0.06, '#d9c3a0'));
+  b.position.y = 0.2; g.scale.setScalar(0.55); g.userData = { legs, head }; return g;
+}
+function squirrelModel() {
+  const g = new THREE.Group(), b = grp(g), fur = '#b5651d', legs = [];
+  mk('sph', fur, [0.26, 0.34, 0.3], [0, 0.36, 0], b); mk('sph', '#f3e0c0', [0.18, 0.24, 0.12], [0, 0.34, 0.12], b); mk('sph', fur, [0.2, 0.2, 0.3], [0, 0.18, -0.08], b);
+  for (const s of [-1, 1]) { legs.push(leg(b, s * 0.09, 0.14, 0.1, 0.14, 0.06, '#8a4a14')); mk('box', '#8a4a14', [0.05, 0.05, 0.15], [s * 0.1, 0.34, 0.22], b); }
+  mk('sph', '#6b4423', [0.1, 0.1, 0.1], [0, 0.34, 0.3], b); mk('sph', '#3a2412', [0.09, 0.05, 0.09], [0, 0.4, 0.3], b); // acorn in the paws
+  const head = grp(b, 0, 0.62, 0.1); mk('sph', fur, [0.22, 0.2, 0.22], [0, 0, 0], head); mk('sph', '#f3e0c0', [0.12, 0.09, 0.1], [0, -0.05, 0.1], head); mk('sph', '#14100c', [0.04, 0.035, 0.035], [0, -0.01, 0.16], head); eyes(head, 0.08, 0.04, 0.09, 0.028);
+  for (const s of [-1, 1]) { mk('cone', fur, [0.07, 0.14, 0.05], [s * 0.08, 0.14, -0.01], head); mk('cone', '#3a2412', [0.03, 0.08, 0.03], [s * 0.08, 0.22, -0.01], head); }
+  const tail = grp(b, 0, 0.22, -0.2); mk('sph', fur, [0.2, 0.28, 0.2], [0, 0.1, -0.1], tail); mk('sph', '#c97a2e', [0.26, 0.34, 0.24], [0, 0.34, -0.12], tail); mk('sph', '#e8b36a', [0.2, 0.3, 0.2], [0, 0.6, -0.04], tail); tail.rotation.x = 0.2;
+  g.userData = { legs, head, tail }; return g;
+}
+const FAUNA_KINDS = ['deer', 'deer', 'fox', 'deer', 'hedgehog', 'squirrel', 'deer', 'hedgehog', 'fox', 'squirrel', 'deer', 'fox'], FAUNA_NAME = { deer: 'Geyik', fox: 'Tilki', hedgehog: 'Kirpi', squirrel: 'Sincap' };
+function faunaModel(a) { return a.kind === 'fox' ? foxModel() : a.kind === 'hedgehog' ? hedgehogModel() : a.kind === 'squirrel' ? squirrelModel() : deerModel(a); }
 function treeHit(x, z, pad) {
   const F = L.forest;
   if (!F.grid) { F.grid = new Map(); F.pts.forEach((t, i) => { const k = Math.floor(t[0] / 8) + ',' + Math.floor(t[1] / 8); let a = F.grid.get(k); if (!a) F.grid.set(k, a = []); a.push(i); }); }
@@ -4989,10 +5025,10 @@ function treeHit(x, z, pad) {
 }
 function makeFauna() {
   const r = rng(907), out = [], lim = L.RB - 10, met = (save.stats || {}).fauna || [];
-  for (let i = 0; out.length < 9 && i < 6000; i++) {
+  for (let i = 0; out.length < 12 && i < 9000; i++) {
     const x = (r() * 2 - 1) * lim, z = (r() * 2 - 1) * lim;
     if (Math.max(Math.abs(x), Math.abs(z)) < 132 || treeHit(x, z, 2.2) || out.some(a => Math.hypot(x - a.x, z - a.z) < 34)) continue;
-    const id = out.length; out.push({ id, kind: id % 3 === 2 ? 'fox' : 'deer', x, y: 0, z, hx: x, hz: z, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) });
+    const id = out.length; out.push({ id, kind: FAUNA_KINDS[id], x, y: 0, z, hx: x, hz: z, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) });
   }
   return out;
 }
@@ -5003,12 +5039,12 @@ function faunaStep() {
     const d = Math.hypot(P.x - a.x, P.z - a.z), m = a.mesh; m.visible = d < 90; let moving = false;
     if (d < 3.4 && Math.abs(P.y - a.y) < 2.5) {
       a.wait = 0.4; a.yaw = Math.atan2(P.x - a.x, P.z - a.z);
-      if (!a.met) { a.met = true; bump('fauna', 1, a.id); sfx.honey(); addCoins(2, a.x, 2.2, a.z); burst(a.x, 1.2, a.z, '#ff8fb8', 12, 2); const n = (save.stats.fauna || []).length; pop(`${a.kind === 'fox' ? 'Tilki' : 'Geyik'} dostun oldu! ${n}/${total}`, a.x, 2.8, a.z, '#ffffff', 120); }
+      if (!a.met) { a.met = true; bump('fauna', 1, a.id); sfx.honey(); addCoins(2, a.x, 2.2, a.z); burst(a.x, 1.2, a.z, '#ff8fb8', 12, 2); const n = (save.stats.fauna || []).length; pop(`${FAUNA_NAME[a.kind]} dostun oldu! ${n}/${total}`, a.x, 2.8, a.z, '#ffffff', 120); }
     } else if (a.wait > 0) a.wait -= DT;
     else {
       if (a.tx === undefined) { if (Math.random() < 0.4) a.wait = 1.5 + Math.random() * 3; else { a.tx = a.hx + (Math.random() - 0.5) * 24; a.tz = a.hz + (Math.random() - 0.5) * 24; } }
       if (a.tx !== undefined) {
-        const dx = a.tx - a.x, dz = a.tz - a.z, dd = Math.hypot(dx, dz) || 1, sp = (a.kind === 'fox' ? 2.4 : 1.7) * DT, nx = a.x + dx / dd * sp, nz = a.z + dz / dd * sp;
+        const dx = a.tx - a.x, dz = a.tz - a.z, dd = Math.hypot(dx, dz) || 1, sp = ({ fox: 2.4, deer: 1.7, hedgehog: 0.7, squirrel: 2.8 }[a.kind]) * DT, nx = a.x + dx / dd * sp, nz = a.z + dz / dd * sp;
         if (dd < 0.6 || treeHit(nx, nz, 0.9) || Math.abs(nx) > L.RB - 6 || Math.abs(nz) > L.RB - 6) { a.tx = undefined; a.wait = 0.6; } else { a.x = nx; a.z = nz; a.yaw = Math.atan2(dx, dz); moving = true; }
       }
     }
