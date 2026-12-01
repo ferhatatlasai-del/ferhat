@@ -1406,8 +1406,10 @@ function mergeBucket(meshes) {
   let vc = 0, ic = 0;
   for (const m of meshes) { const g = m.geometry; if (!g.attributes.normal) g.computeVertexNormals(); vc += g.attributes.position.count; ic += g.index ? g.index.count : g.attributes.position.count; }
   const pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), uv = new Float32Array(vc * 2), idx = vc > 65535 ? new Uint32Array(ic) : new Uint16Array(ic), nm = new THREE.Matrix3();
-  let vo = 0, io = 0;
+  let vo = 0, io = 0; const ranges = [];
   for (const m of meshes) {
+    let an = m, tid; while (an) { if (an.userData && an.userData.tid !== undefined) { tid = an.userData.tid; break; } an = an.parent; }
+    if (tid !== undefined) ranges.push({ tid, from: vo, count: m.geometry.attributes.position.count });
     const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, e = m.matrixWorld.elements, n = nm.getNormalMatrix(m.matrixWorld).elements, flip = m.matrixWorld.determinant() < 0;
     for (let i = 0; i < P.count; i++) {
       const x = P.getX(i), y = P.getY(i), z = P.getZ(i), o = (vo + i) * 3;
@@ -1422,7 +1424,7 @@ function mergeBucket(meshes) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.computeBoundingSphere(); geo.computeBoundingBox();
+  geo.computeBoundingSphere(); geo.computeBoundingBox(); geo.userData.ranges = ranges;
   return geo;
 }
 function mergeStatic(root, keep) { // everything under `root` except the things in `keep` becomes a few meshes per area and material
@@ -1444,7 +1446,8 @@ function mergeStatic(root, keep) { // everything under `root` except the things 
   const emptied = new Set(); let made = 0, gone = 0;
   for (const b of buckets.values()) {
     if (b.length < 2) continue;
-    const m0 = b[0], mesh = new THREE.Mesh(mergeBucket(b), m0.material);
+    const m0 = b[0], geo0 = mergeBucket(b), mesh = new THREE.Mesh(geo0, m0.material);
+    for (const rg of geo0.userData.ranges || []) { const tr = L && L.trees && L.trees[rg.tid]; if (tr) (tr.parts = tr.parts || []).push({ mesh, from: rg.from, count: rg.count }); }
     mesh.castShadow = m0.castShadow; mesh.receiveShadow = m0.receiveShadow; mesh.matrixAutoUpdate = false; mesh.userData.merged = true;
     G.world.add(mesh); made++;
     for (const m of b) { if (m.parent) { emptied.add(m.parent); m.parent.remove(m); gone++; } }
@@ -2202,7 +2205,8 @@ function buildForest(W, F) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   for (const list of cells.values()) {
     const { tp, tn, tc, ti, nv } = list.far ? T1 : T0, n = list.length, pos = new Float32Array(n * nv * 3), nor = new Float32Array(n * nv * 3), col = new Float32Array(n * nv * 3), idx = n * nv > 65535 ? new Uint32Array(n * ti.length) : new Uint16Array(n * ti.length);
-    list.forEach(([x, z, s, ang, tint], k) => {
+    list.forEach((tr, k) => {
+      const [x, z, s, ang, tint] = tr; tr.fk = k; tr.fnv = nv;
       const ca = Math.cos(ang), sa = Math.sin(ang), b = k * nv * 3;
       for (let v = 0; v < nv; v++) {
         const px = tp[v * 3], py = tp[v * 3 + 1], pz = tp[v * 3 + 2], o = b + v * 3;
@@ -2216,6 +2220,7 @@ function buildForest(W, F) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, material); mesh.castShadow = false; mesh.receiveShadow = false; mesh.matrixAutoUpdate = false; grp0.add(mesh);
+    for (const tr of list) tr.fm = mesh;
   }
 }
 function treeModel(kind, parent, x, y, z, s, rnd) {
@@ -2284,10 +2289,10 @@ function solidTrees(trees, boxes, items, def, keyed) {
   trees.forEach((t, i) => {
     if (t.gone) return; // cleared to make room for your mansion (its index, and so its coin key, stays the same)
     const [top, cw, tw] = TREE_DIM[t.kind || def.tree] || TREE_DIM.round, s = t.s, yt = t.y + top * s;
-    boxes.push({ x0: t.x - tw * s, x1: t.x + tw * s, z0: t.z - tw * s, z1: t.z + tw * s, y0: t.y, y1: yt - 0.6 * s, kind: 'deco', on: true });
-    boxes.push({ x0: t.x - cw * s, x1: t.x + cw * s, z0: t.z - cw * s, z1: t.z + cw * s, y0: yt - 0.9 * s, y1: yt, kind: 'deco', on: true, crown: true });
+    const bt1 = { x0: t.x - tw * s, x1: t.x + tw * s, z0: t.z - tw * s, z1: t.z + tw * s, y0: t.y, y1: yt - 0.6 * s, kind: 'deco', on: true }, bt2 = { x0: t.x - cw * s, x1: t.x + cw * s, z0: t.z - cw * s, z1: t.z + cw * s, y0: yt - 0.9 * s, y1: yt, kind: 'deco', on: true, crown: true };
+    boxes.push(bt1, bt2); t.boxes = [bt1, bt2]; t.coin = null;
     const key = keyed ? 't' + i : null;
-    if (!key || !(save.houseCoins || []).includes(key)) items.push({ kind: 'coin', x: t.x, y: yt + 0.75, z: t.z, key, got: false, ph: i });
+    if (!key || !(save.houseCoins || []).includes(key)) { t.coin = { kind: 'coin', x: t.x, y: yt + 0.75, z: t.z, key, got: false, ph: i }; items.push(t.coin); }
   });
 }
 
@@ -2768,7 +2773,7 @@ function buildHub() {
   }
   for (const bt of bigTrees) {
     for (const t of trees) if (Math.hypot(t.x - bt.x, t.z - bt.z) < 4.5 * bt.s / 2.5 + 2) t.gone = true;
-    boxes.push({ x0: bt.x - 0.55 * bt.s, x1: bt.x + 0.55 * bt.s, z0: bt.z - 0.55 * bt.s, z1: bt.z + 0.55 * bt.s, y0: 0, y1: 8, kind: 'deco', on: true });
+    bt.box = { x0: bt.x - 0.55 * bt.s, x1: bt.x + 0.55 * bt.s, z0: bt.z - 0.55 * bt.s, z1: bt.z + 0.55 * bt.s, y0: 0, y1: 8, kind: 'deco', on: true }; boxes.push(bt.box);
   }
   forestInfo.pts = forestInfo.pts.filter(t => bigTrees.every(bt => Math.hypot(t[0] - bt.x, t[1] - bt.z) > 4.5 * bt.s / 2.5 + 1));
   return { def: HUB, hub: true, forest: forestInfo, ponds, tackle, tackle2, bigTrees, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
@@ -3197,7 +3202,7 @@ function forestPush(P) {
   const cx = Math.floor(P.x / 8), cz = Math.floor(P.z / 8);
   for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
     const a = F.grid.get(i + ',' + j); if (!a) continue;
-    for (const n of a) { const t = F.pts[n], dx = P.x - t[0], dz = P.z - t[1], r = 0.5 * t[2] + 0.45, d = Math.hypot(dx, dz); if (d < r) { const k = (r - d) / (d || 1); P.x += (dx || 0.01) * k; P.z += dz * k; } }
+    for (const n of a) { const t = F.pts[n]; if (t.cut) continue; const dx = P.x - t[0], dz = P.z - t[1], r = 0.5 * t[2] + 0.45, d = Math.hypot(dx, dz); if (d < r) { const k = (r - d) / (d || 1); P.x += (dx || 0.01) * k; P.z += dz * k; } }
   }
 }
 const hubBlocked = (nx, nz, pad) => Math.abs(nx) > (L.RB || L.R) - 4 || Math.abs(nz) > (L.RB || L.R) - 4 || L.boxes.some(b => b.kind !== 'ground' && b.kind !== 'vine' && b.y1 > 0.3 && b.y0 < 1.2 && nx > b.x0 - pad && nx < b.x1 + pad && nz > b.z0 - pad && nz < b.z1 + pad)
@@ -3488,8 +3493,8 @@ function chopTree(inArc) {
   const test = (key, x, z, y, rad, big, ref) => { if (!inArc(x, z, y, rad)) return; const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; best = { key, x, z, big, ref }; } };
   const now = Date.now(); G.chopCd = G.chopCd || {}; G.chopHit = G.chopHit || {};
   for (const t of L.bigTrees || []) if (!(t.regrow > now)) test('b' + t.id, t.x, t.z, 0, 0.55 * t.s + 0.5, true, t);
-  (L.trees || []).forEach((t, i) => { if (!t.gone) test('v' + i, t.x, t.z, t.y || 0, 0.5 * (t.s || 1) + 0.6, false, null); });
-  const F = L.forest; if (F && Math.max(Math.abs(P.x), Math.abs(P.z)) > 100) { if (!F.grid) treeHit(0, 0, 0); const cx = Math.floor(P.x / 8), cz = Math.floor(P.z / 8); for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) { const a = F.grid.get(i + ',' + j); if (a) for (const n of a) { const t = F.pts[n]; test('f' + n, t[0], t[1], 0, 0.5 * t[2] + 0.6, false, null); } } }
+  (L.trees || []).forEach((t, i) => { if (!t.gone && !t.cut) test('v' + i, t.x, t.z, t.y || 0, 0.5 * (t.s || 1) + 0.6, false, { kind: 'v', t }); });
+  const F = L.forest; if (F && Math.max(Math.abs(P.x), Math.abs(P.z)) > 100) { if (!F.grid) treeHit(0, 0, 0); const cx = Math.floor(P.x / 8), cz = Math.floor(P.z / 8); for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) { const a = F.grid.get(i + ',' + j); if (a) for (const n of a) { const t = F.pts[n]; if (!t.cut) test('f' + n, t[0], t[1], 0, 0.5 * t[2] + 0.6, false, { kind: 'f', t }); } } }
   if (!best) return false;
   if (G.chopCd[best.key] > now) { pop('Bu ağaç yeniden büyüyor...', best.x, 2.4, best.z, '#d9d9d9', 50); sfx.clank(); return true; }
   let c = G.chopHit[best.key]; if (!c || now - c.t > 4500) c = G.chopHit[best.key] = { n: 0, t: 0 }; c.n++; c.t = now;
@@ -3498,7 +3503,8 @@ function chopTree(inArc) {
   if (c.n >= need) {
     G.chopHit[best.key] = null; G.chopCd[best.key] = now + 150000; const n = best.big ? 5 : 2;
     save.wood = (save.wood || 0) + n; sfx.coin(); burst(best.x, 1.0, best.z, '#c08a4e', 22, 4); pop(`+${n} 🪵 odun`, best.x, 3.2, best.z, '#ffffff', 90);
-    if (best.big) { bump('bigtree'); best.ref.crown.visible = false; best.ref.regrow = now + 150000; best.ref.mesh.rotation.z = 0; }
+    if (best.big) { bump('bigtree'); best.ref.mesh.visible = false; best.ref.mesh.rotation.z = 0; best.ref.regrow = now + 150000; if (best.ref.box) best.ref.box.on = false; burst(best.x, 3, best.z, '#4fa356', 30, 5); shake = Math.max(shake, 6); }
+    else cutTree(best.ref);
     bump('wood', n);
   }
   return true;
@@ -3966,7 +3972,7 @@ function buildScene() {
     }
     if (m) G.boxMeshes.set(b, m);
   }
-  for (const t of L.trees) if (!t.gone) treeModel(t.kind || th.tree, W, t.x, t.y, t.z, t.s, rnd);
+  L.trees.forEach((t, i) => { if (!t.gone) { const tg = treeModel(t.kind || th.tree, W, t.x, t.y, t.z, t.s, rnd); tg.userData.tid = i; t.parts = null; } });
   G.forestGroup = null; if (L.forest) buildForest(W, L.forest);
   if (L.signs) for (const sg of L.signs) {
     const g4 = grp(W, sg.x, sg.y, sg.z); g4.rotation.y = sg.x < 0 ? 0.35 : -0.35; // face the path, which runs toward -z
@@ -4812,7 +4818,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v106'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v107'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -5552,13 +5558,28 @@ function sitStep() {
   P.vx = P.vy = P.vz = 0;
 }
 const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - (pd.r > 30 ? 14.8 : 5.8) && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
+function vtxHide(parts) { // hides a tree inside a merged chunk: all its corners meet in one point
+  return parts.map(pr => { const a = pr.mesh.geometry.attributes.position, arr = a.array, s = pr.from * 3, e = (pr.from + pr.count) * 3, sv = arr.slice(s, e), x = arr[s], z = arr[s + 2]; for (let i = s; i < e; i += 3) { arr[i] = x; arr[i + 1] = -60; arr[i + 2] = z; } a.needsUpdate = true; return sv; });
+}
+function vtxShow(parts, saved) { parts.forEach((pr, i) => { const a = pr.mesh.geometry.attributes.position; a.array.set(saved[i], pr.from * 3); a.needsUpdate = true; }); }
+function cutTree(ref) { // the tree is gone for a while and does not block the way
+  const t = ref.t, parts = ref.kind === 'v' ? t.parts : (t.fm ? [{ mesh: t.fm, from: t.fk * t.fnv, count: t.fnv }] : null);
+  t.cut = true; const saved = parts && parts.length ? vtxHide(parts) : null;
+  if (ref.kind === 'v') { for (const b of t.boxes || []) b.on = false; if (t.coin) t.coin.got = true; }
+  (L.cutList = L.cutList || []).push({ t, kind: ref.kind, parts, saved, until: Date.now() + 150000 });
+}
+function treeRegrowStep() {
+  const list = L.cutList; if (!list || !list.length) return; const now = Date.now();
+  for (let i = list.length - 1; i >= 0; i--) { const c = list[i]; if (now < c.until) continue; if (c.saved) vtxShow(c.parts, c.saved); c.t.cut = false; if (c.kind === 'v') for (const b of c.t.boxes || []) b.on = true; list.splice(i, 1); }
+}
 function bigTreeStep() {
+  treeRegrowStep();
   const now = Date.now();
   for (const bt of L.bigTrees || []) {
     if (!bt.mesh) continue;
     if (bt.wob > 0) { bt.mesh.rotation.z = Math.sin(frame * 1.3) * 0.05 * bt.wob; bt.wob -= 0.06; if (bt.wob <= 0) bt.mesh.rotation.z = 0; }
-    if (bt.regrow && now > bt.regrow) { bt.regrow = 0; bt.crown.visible = true; bt.grow = 0; }
-    if (bt.grow !== undefined && bt.grow < 1) { bt.grow = Math.min(1, bt.grow + DT / 2); bt.crown.scale.setScalar(0.2 + 0.8 * bt.grow); }
+    if (bt.regrow && now > bt.regrow) { bt.regrow = 0; bt.mesh.visible = true; bt.crown.visible = true; bt.grow = 0; if (bt.box) bt.box.on = true; }
+    if (bt.grow !== undefined && bt.grow < 1) { bt.grow = Math.min(1, bt.grow + DT / 2); bt.mesh.scale.setScalar(0.2 + 0.8 * bt.grow); }
   }
 }
 function bigTreeModel(s, kind) { // a huge old tree: five swings of wood
@@ -5919,7 +5940,7 @@ function treeHit(x, z, pad) {
   const F = L.forest;
   if (!F.grid) { F.grid = new Map(); F.pts.forEach((t, i) => { const k = Math.floor(t[0] / 8) + ',' + Math.floor(t[1] / 8); let a = F.grid.get(k); if (!a) F.grid.set(k, a = []); a.push(i); }); }
   const cx = Math.floor(x / 8), cz = Math.floor(z / 8);
-  for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) { const a = F.grid.get(i + ',' + j); if (!a) continue; for (const n of a) { const t = F.pts[n]; if (Math.hypot(x - t[0], z - t[1]) < 0.5 * t[2] + pad) return true; } }
+  for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) { const a = F.grid.get(i + ',' + j); if (!a) continue; for (const n of a) { const t = F.pts[n]; if (!t.cut && Math.hypot(x - t[0], z - t[1]) < 0.5 * t[2] + pad) return true; } }
   return false;
 }
 function makeFauna() {
