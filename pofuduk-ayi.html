@@ -567,7 +567,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <select id="admTpWho" aria-label="Işınlanacak kişi"></select>
         <div class="fr2"><button class="btn" id="admTpBring" type="button">Oyuncuyu yanıma getir</button><button class="btn" id="admTpGoTo" type="button">Onun yanına git</button></div>
         <div class="fr2"><select id="admTpSel" aria-label="Gidilecek yer"></select><button class="btn" id="admTpGo" type="button">Git</button></div>
-        <div class="fr2"><input id="admTpX" type="number" placeholder="X (-220 ile 220)" aria-label="X koordinatı"><input id="admTpZ" type="number" placeholder="Z (-220 ile 220)" aria-label="Z koordinatı"></div>
+        <div class="fr2"><input id="admTpX" type="number" placeholder="X (-500 ile 500)" aria-label="X koordinatı"><input id="admTpZ" type="number" placeholder="Z (-500 ile 500)" aria-label="Z koordinatı"></div>
         <button class="btn primary" id="admTpMap" type="button">🗺 Haritadan seç</button>
         <button class="btn alt" id="admTpXZ" type="button">Bu koordinata ışınlan</button>
         <div class="fr2"><input id="admPlName" maxlength="16" placeholder="Yer adı (örn. Orman evim)" aria-label="Kayıtlı yer adı"><button class="btn" id="admPlSave" type="button">⭐ Burayı kaydet</button></div>
@@ -1357,6 +1357,7 @@ function mat(c, o) {
 }
 const mkBase = (...a) => mk(...a);
 function mk(geo, c, s, p, parent, o) {
+  if (geo === 'sph' && Math.max(s[0], s[2]) < 0.3) geo = 'sphL'; else if (geo === 'cyl' && Math.max(s[0], s[2]) < 0.3) geo = 'cylL'; // little things need fewer triangles
   const m = new THREE.Mesh(G.geo[geo], mat(c, o));
   m.scale.set(s[0], s[1], s[2]); m.position.set(p[0], p[1], p[2]);
   m.castShadow = true;
@@ -1374,7 +1375,7 @@ function applyView() {
 const viewWord = v => v < 0.8 ? 'Yakın' : v < 1.3 ? 'Normal' : v < 1.9 ? 'Uzak' : 'Çok uzak';
 /* ---------- graphics quality: auto, low, medium or high ---------- */
 const QUAL = { low: { pr: 1, shadow: false, name: 'Düşük' }, med: { pr: 1, shadow: true, name: 'Orta' }, high: { pr: 2, shadow: true, name: 'Yüksek' } };
-const qualityLevel = () => { const q = save.quality || 'high'; return q === 'auto' ? (G.autoQ || 'high') : QUAL[q] ? q : 'high'; };
+const qualityLevel = () => { const q = save.quality || 'auto'; return q === 'auto' ? (G.autoQ || (isTouch ? 'med' : 'high')) : QUAL[q] ? q : 'high'; };
 function applyQuality() {
   if (!USE3D || !G.r) return;
   const lv = qualityLevel(), q = QUAL[lv], r = G.r, pr = Math.min(window.devicePixelRatio || 1, q.pr);
@@ -1388,12 +1389,12 @@ function perfTick(dt) { // if the game runs slowly on "auto", step the quality d
   perfAcc += dt; perfN++;
   if (perfAcc < 4000) return;
   const fps = perfN / (perfAcc / 1000); perfAcc = 0; perfN = 0;
-  if (save.quality !== 'auto' || G.qualNow === 'low') { perfSlow = 0; return; }
-  perfSlow = fps < 32 ? perfSlow + 1 : 0;
+  if ((save.quality || 'auto') !== 'auto' || G.qualNow === 'low') { perfSlow = 0; return; }
+  perfSlow = fps < 38 ? perfSlow + 1 : 0;
   if (perfSlow >= 2) { perfSlow = 0; G.autoQ = G.qualNow === 'high' ? 'med' : 'low'; applyQuality(); qualMsg = 300; qualTxt = `Oyun yavaş çalıştığı için grafikleri düşürdüm (${QUAL[G.autoQ].name})`; }
 }
 /* ---------- merging the static scenery into big chunks: far fewer draw calls ---------- */
-const MERGE_CELL_D = 28, mergeCell = () => window.MERGE_CELL || MERGE_CELL_D;
+const MERGE_CELL_D = 44, mergeCell = () => window.MERGE_CELL || MERGE_CELL_D;
 function mergeBucket(meshes) {
   let vc = 0, ic = 0;
   for (const m of meshes) { const g = m.geometry; if (!g.attributes.normal) g.computeVertexNormals(); vc += g.attributes.position.count; ic += g.index ? g.index.count : g.attributes.position.count; }
@@ -1452,6 +1453,8 @@ function mergeHub() {
   for (const it of L.items || []) if (it.mesh) keep.add(it.mesh);
   for (const o of [...(L.portals || []).map(q => q.disc), ...(L.mts || []).map(q => q.glow), ...(L.parks || []).map(q => q.glow), ...(L.turtles || []).map(q => q.mesh), ...(L.rabbits || []).map(q => q.mesh), ...(L.fauna || []).map(q => q.mesh), ...(L.frogs || []).map(q => q.mesh), ...(L.babies || []).map(q => q.mesh), L.burrow && L.burrow.mesh, ...(L.stores || []).map(q => q.keeper)]) if (o) keep.add(o);
   const m = L.mansion; if (m) for (const o of [...(m.doors || []).map(d => d.g), ...(m.fish || []), m.jet, m.glow, m.globe, m.hammock, m.lampHalo]) if (o) keep.add(o);
+  for (const o of G.tufts || []) keep.add(o);
+  if (L.raft && L.raft.mesh) keep.add(L.raft.mesh);
   const t0 = performance.now(), r = mergeStatic(G.world, keep);
   G.mergeInfo = { ...r, ms: Math.round(performance.now() - t0) };
 }
@@ -1474,7 +1477,7 @@ function init3D() {
   applyQuality();
   G.v = new THREE.Vector3();
   G.geo = {
-    box: new THREE.BoxGeometry(1, 1, 1), sph: new THREE.SphereGeometry(1, 20, 14), sphL: new THREE.SphereGeometry(1, 12, 8), pebble: new THREE.IcosahedronGeometry(1, 0),
+    box: new THREE.BoxGeometry(1, 1, 1), sph: new THREE.SphereGeometry(1, 16, 11), sphL: new THREE.SphereGeometry(1, 11, 7), tetra: new THREE.TetrahedronGeometry(1, 0), cylL: new THREE.CylinderGeometry(1, 1, 1, 8), pebble: new THREE.IcosahedronGeometry(1, 0),
     hemi: new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
     cyl: new THREE.CylinderGeometry(1, 1, 1, 18), cone: new THREE.ConeGeometry(1, 1, 16), coneLow: new THREE.ConeGeometry(1, 1, 6),
     ico: new THREE.IcosahedronGeometry(1, 1), gem: new THREE.OctahedronGeometry(1, 0), torus: new THREE.TorusGeometry(1, 0.28, 10, 26), prism: new THREE.CylinderGeometry(1, 1, 1, 3), ring: new THREE.TorusGeometry(1, 0.07, 6, 48), disc: new THREE.CircleGeometry(1, 40),
@@ -2165,22 +2168,26 @@ function buildForest(W, F) {
   // grass under the forest, outside the village ground
   const FR = F.FR + 12, a = 150, floor = (cx, cz, w, d) => { const m = mkBase('box', '#2f6b3a', [w, 3, d], [cx, -1.5, cz], W); m.castShadow = false; m.receiveShadow = true; };
   floor(0, -(a + FR) / 2, 2 * FR, FR - a); floor(0, (a + FR) / 2, 2 * FR, FR - a); floor(-(a + FR) / 2, 0, FR - a, 2 * a); floor((a + FR) / 2, 0, FR - a, 2 * a);
-  // a template fir: trunk and three cones, with vertex colours
-  const parts = [[G.geo.box, '#5b4030', [0.3, 1.4, 0.3], [0, 0.7, 0]], [G.geo.coneLow, '#2f7a3f', [1.35, 2.2, 1.35], [0, 2.2, 0]], [G.geo.coneLow, '#3a8a45', [1.0, 1.8, 1.0], [0, 3.5, 0]], [G.geo.coneLow, '#43944d', [0.65, 1.4, 0.65], [0, 4.6, 0]]];
-  const tp = [], tn = [], tc = [], ti = []; let vo = 0;
-  for (const [g, col, sc, ps] of parts) {
-    const P = g.attributes.position, N = g.attributes.normal, c = new THREE.Color(col);
-    for (let v = 0; v < P.count; v++) {
-      tp.push(P.getX(v) * sc[0] + ps[0], P.getY(v) * sc[1] + ps[1], P.getZ(v) * sc[2] + ps[2]);
-      const nx = N.getX(v) / sc[0], ny = N.getY(v) / sc[1], nz = N.getZ(v) / sc[2], nl = Math.hypot(nx, ny, nz) || 1; tn.push(nx / nl, ny / nl, nz / nl); tc.push(c.r, c.g, c.b);
+  // two template firs with vertex colours: a full one near the village and a cheaper one for the far forest
+  const mkTpl = parts => {
+    const tp = [], tn = [], tc = [], ti = []; let vo = 0;
+    for (const [g, col, sc, ps] of parts) {
+      const P = g.attributes.position, N = g.attributes.normal, c = new THREE.Color(col);
+      for (let v = 0; v < P.count; v++) {
+        tp.push(P.getX(v) * sc[0] + ps[0], P.getY(v) * sc[1] + ps[1], P.getZ(v) * sc[2] + ps[2]);
+        const nx = N.getX(v) / sc[0], ny = N.getY(v) / sc[1], nz = N.getZ(v) / sc[2], nl = Math.hypot(nx, ny, nz) || 1; tn.push(nx / nl, ny / nl, nz / nl); tc.push(c.r, c.g, c.b);
+      }
+      const I = g.index; for (let t = 0; t < I.count; t++) ti.push(vo + I.getX(t)); vo += P.count;
     }
-    const I = g.index; for (let t = 0; t < I.count; t++) ti.push(vo + I.getX(t)); vo += P.count;
-  }
-  const nv = tp.length / 3, cells = new Map(), CELL = 60;
-  for (const t of F.pts) { const key = Math.floor(t[0] / CELL) + ',' + Math.floor(t[1] / CELL); let c = cells.get(key); if (!c) cells.set(key, c = []); c.push(t); }
+    return { tp, tn, tc, ti, nv: tp.length / 3 };
+  };
+  const T0 = mkTpl([[G.geo.box, '#5b4030', [0.3, 1.4, 0.3], [0, 0.7, 0]], [G.geo.coneLow, '#2f7a3f', [1.35, 2.2, 1.35], [0, 2.2, 0]], [G.geo.coneLow, '#3a8a45', [1.0, 1.8, 1.0], [0, 3.5, 0]], [G.geo.coneLow, '#43944d', [0.65, 1.4, 0.65], [0, 4.6, 0]]]);
+  const T1 = mkTpl([[G.geo.box, '#5b4030', [0.3, 1.4, 0.3], [0, 0.7, 0]], [G.geo.coneLow, '#2f7a3f', [1.5, 3.2, 1.5], [0, 2.8, 0]], [G.geo.coneLow, '#3f8f49', [0.95, 2.4, 0.95], [0, 4.7, 0]]]);
+  const cells = new Map();
+  for (const t of F.pts) { const far = t[5] ? 1 : 0, C = far ? 90 : 60, key = far + ':' + Math.floor(t[0] / C) + ',' + Math.floor(t[1] / C); let c = cells.get(key); if (!c) { c = []; c.far = far; cells.set(key, c); } c.push(t); }
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   for (const list of cells.values()) {
-    const n = list.length, pos = new Float32Array(n * nv * 3), nor = new Float32Array(n * nv * 3), col = new Float32Array(n * nv * 3), idx = n * nv > 65535 ? new Uint32Array(n * ti.length) : new Uint16Array(n * ti.length);
+    const { tp, tn, tc, ti, nv } = list.far ? T1 : T0, n = list.length, pos = new Float32Array(n * nv * 3), nor = new Float32Array(n * nv * 3), col = new Float32Array(n * nv * 3), idx = n * nv > 65535 ? new Uint32Array(n * ti.length) : new Uint16Array(n * ti.length);
     list.forEach(([x, z, s, ang, tint], k) => {
       const ca = Math.cos(ang), sa = Math.sin(ang), b = k * nv * 3;
       for (let v = 0; v < nv; v++) {
@@ -2250,8 +2257,8 @@ function treeModel(kind, parent, x, y, z, s, rnd) {
     mk('box', '#ff7b3d', [0.1, 0.5, 0.1], [0.25, 1.2, 0.4], t, { emissive: '#ff5a1f' });
   } else {
     mk('cyl', '#6b4226', [0.18, 1.5, 0.18], [0, 0.75, 0], t);
-    mk('ico', rnd() < 0.5 ? '#3a8a45' : '#4fa356', [1.05, 1, 1.05], [0, 2.1, 0], t);
-    mk('ico', '#3a8a45', [0.65, 0.6, 0.65], [0.6, 1.7, 0.2], t);
+    mk('pebble', rnd() < 0.5 ? '#3a8a45' : '#4fa356', [1.1, 1.05, 1.1], [0, 2.1, 0], t);
+    mk('pebble', '#3a8a45', [0.7, 0.65, 0.7], [0.6, 1.7, 0.2], t);
   }
   return t;
 }
@@ -2637,15 +2644,21 @@ function buildHub() {
   solidTrees(trees, boxes, hitems, HUB, true);
   let forestInfo = null;
   { // a huge forest all around the village: thousands of trees (drawn in merged chunks) and a wall of boxes so nobody walks through it
-    const fr = rng(31337), FR = 230, step = 4.4, pts = [], clearings = [mansion].concat(remotes).filter(Boolean);
+    const fr = rng(31337), FR = 230, FRn = 510, step = 4.4, pts = [], clearings = [mansion].concat(remotes).filter(Boolean);
     for (let gx = -FR + 4; gx < FR - 3; gx += step) for (let gz = -FR + 4; gz < FR - 3; gz += step) {
       const x = gx + (fr() - 0.5) * 3.6, z = gz + (fr() - 0.5) * 3.6, e = Math.max(Math.abs(x), Math.abs(z));
       if (e < R - FB + 2 || e > FR - 3) continue;
       if (clearings.some(o => Math.hypot(x - o.x, z - o.z) < 17)) continue; // a clearing round every forest house
       pts.push([x, z, 1.25 + fr() * 1.15, fr() * 6.283, 0.82 + fr() * 0.32]);
     }
-    forestInfo = { pts, FR };
-    const FL = FR + 12; // solid ground under the forest (the green slabs are drawn separately)
+    const fo = rng(555); // the far forest, beyond the old edge: sparser, and drawn with a cheaper fir
+    for (let gx = -FRn + 4; gx < FRn - 3; gx += 8.6) for (let gz = -FRn + 4; gz < FRn - 3; gz += 8.6) {
+      const x = gx + (fo() - 0.5) * 7, z = gz + (fo() - 0.5) * 7, e = Math.max(Math.abs(x), Math.abs(z));
+      if (e <= 232 || e > FRn - 3) continue;
+      pts.push([x, z, 1.25 + fo() * 1.15, fo() * 6.283, 0.82 + fo() * 0.32, 1]);
+    }
+    forestInfo = { pts, FR: FRn };
+    const FL = FRn + 12; // solid ground under the forest (the green slabs are drawn separately)
     for (const b of [[-FL, -FL, FL, -R], [-FL, R, FL, FL], [-FL, -R, -R, R], [R, -R, FL, R]]) boxes.push({ x0: b[0], z0: b[1], x1: b[2], z1: b[3], y0: -3, y1: 0, kind: 'deco', on: true });
   }
   const turtles = [];
@@ -2690,11 +2703,21 @@ function buildHub() {
     }
   }
   const ponds = [], rrp = rng(61);
-  for (let pass = 0; pass < 3 && ponds.length < 2; pass++) {
-    const sc = [1, 0.8, 0.62][pass];
+  { // the big lake lies in the forest, away from the village; its trees are cleared
+    const rl = 22 + rrp() * 4, homes = [mansion].concat(remotes).filter(Boolean);
+    for (let i = 0; i < 3000 && !ponds.length; i++) {
+      const x = (rrp() * 2 - 1) * 320, z = (rrp() * 2 - 1) * 320;
+      if (Math.max(Math.abs(x), Math.abs(z)) < R + rl + 16 || homes.some(o => Math.hypot(x - o.x, z - o.z) < rl + 25)) continue;
+      ponds.push({ id: 0, x, z, r: rl, pier: Math.atan2(-z, -x) });
+    }
+    if (!ponds.length) ponds.push({ id: 0, x: 0, z: -230, r: rl, pier: Math.PI / 2 });
+    const q = ponds[0]; forestInfo.pts = forestInfo.pts.filter(t => Math.hypot(t[0] - q.x, t[1] - q.z) > q.r + 11);
+  }
+  for (let pass = 0; pass < 3 && ponds.length < 2; pass++) { // a smaller pond inside the village
+    const sc = [1, 0.84, 0.68][pass];
     for (let i = 0; i < 14000 && ponds.length < 2; i++) {
-      const big = ponds.length === 0, r = (big ? 11 + rrp() * 2 : 8 + rrp() * 1.5) * sc, x = (rrp() - 0.5) * 2 * 100, z = (rrp() - 0.5) * 2 * 100, relax = i > 7000;
-      if (Math.hypot(x, z) < (relax ? 20 : 40) + r || portals.some(q => Math.hypot(x - q.x, z - q.z) < r + 12) || houses.some(hs => Math.hypot(x - hs.x, z - hs.z) < r + 7) || ponds.some(q => Math.hypot(x - q.x, z - q.z) < q.r + r + (relax ? 25 : 45))) continue;
+      const r = (10 + rrp() * 2) * sc, x = (rrp() - 0.5) * 2 * 100, z = (rrp() - 0.5) * 2 * 100, relax = i > 7000;
+      if (Math.hypot(x, z) < (relax ? 20 : 40) + r || portals.some(q => Math.hypot(x - q.x, z - q.z) < r + 12) || houses.some(hs => Math.hypot(x - hs.x, z - hs.z) < r + 7)) continue;
       let ok = true; for (let k = 0; k < 18 && ok; k++) { const a = k / 18 * 6.283, px = x + Math.cos(a) * (r + 1.4), pz = z + Math.sin(a) * (r + 1.4); ok = clear(px, pz) && offPath(px, pz) && offMan(px, pz); }
       if (ok && clear(x, z)) ponds.push({ id: ponds.length, x, z, r, pier: Math.atan2(-z, -x) });
     }
@@ -2703,7 +2726,6 @@ function buildHub() {
   let tackle = null; // the fishing-tackle trader's stall stands on the shore of the big lake
   if (ponds.length) {
     const pd = ponds[0];
-    for (let k = 0; k < 30 && !tackle; k++) { const a = pd.pier + (k % 2 ? 1 : -1) * (0.7 + Math.floor(k / 2) * 0.3), x = pd.x + Math.cos(a) * (pd.r + 4.6), z = pd.z + Math.sin(a) * (pd.r + 4.6); if (clear(x, z) && offMan(x, z) && houses.every(hs => Math.hypot(x - hs.x, z - hs.z) > 8) && portals.every(q => Math.hypot(x - q.x, z - q.z) > 9)) tackle = { x, z, yaw: Math.atan2(-x, 40 - z) }; }
     tackle = tackle || { x: pd.x + Math.cos(pd.pier + 0.8) * (pd.r + 4.6), z: pd.z + Math.sin(pd.pier + 0.8) * (pd.r + 4.6), yaw: 0 };
     tackle.yaw = Math.atan2(-tackle.x, 40 - tackle.z);
     for (const t of trees) if (Math.hypot(t.x - tackle.x, t.z - tackle.z) < 4) t.gone = true;
@@ -3799,7 +3821,7 @@ function updateShots() {
 /* ---------- 3D scene ---------- */
 function buildScene() {
   if (G.world) G.scene.remove(G.world);
-  G.boxMeshes = new Map(); G.shotMeshes = []; G.bossRef = null; G.bossMesh = null;
+  G.boxMeshes = new Map(); G.shotMeshes = []; G.bossRef = null; G.bossMesh = null; G.tufts = []; G.waters = [];
   const W = new THREE.Group(); G.world = W; G.scene.add(W);
   const th = L.def, rnd = rng(77 + lvlIdx * 31);
   if (G.scene.background) G.scene.background.dispose();
@@ -3824,7 +3846,14 @@ function buildScene() {
       const lip = mk('box', th.grassDark, [w + 0.16, 0.12, d + 0.16], [0, b.y1 - 0.34, 0], m); lip.castShadow = false;
       const un = mk('coneLow', th.dirtDot, [Math.min(w, d) * 0.55, 4.5, Math.min(w, d) * 0.55], [0, b.y0 - 2.25, 0], m); un.rotation.x = Math.PI; un.castShadow = false;
       const nTuft = Math.floor(w * d / 9);
-      for (let i = 0; i < nTuft; i++) {
+      if (nTuft > 2500 && !b.theme) { // the village meadow: thousands of tufts as one instanced mesh per colour
+        const per = Math.ceil(Math.min(nTuft, 2800) / deco.length), dm = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc3 = new THREE.Vector3(), ps3 = new THREE.Vector3();
+        deco.forEach(col => {
+          const im = new THREE.InstancedMesh(G.geo.tetra, mat(col, null), per);
+          for (let i = 0; i < per; i++) { const sz = 0.1 + rnd() * 0.1; dm.compose(ps3.set(cx + (rnd() - 0.5) * (w - 0.4), b.y1 + 0.04, cz + (rnd() - 0.5) * (d - 0.4)), qq.setFromEuler(new THREE.Euler(0, rnd() * 6.28, 0)), sc3.set(sz * 1.6, sz * 0.8, sz * 1.6)); im.setMatrixAt(i, dm); }
+          im.castShadow = false; im.frustumCulled = false; W.add(im); G.tufts.push(im);
+        });
+      } else for (let i = 0; i < nTuft; i++) {
         const tx = (rnd() - 0.5) * (w - 0.4), tz = (rnd() - 0.5) * (d - 0.4), sz = 0.1 + rnd() * 0.1;
         const t = mk('pebble', deco[Math.floor(rnd() * deco.length)], [sz * 1.4, sz * 0.8, sz * 1.4], [tx, b.y1 + 0.04, tz], m, th.cave ? { emissive: '#2a3a55' } : null); t.castShadow = false;
       }
@@ -4036,6 +4065,7 @@ function buildScene() {
     for (const r of L.rabbits) { r.mesh = rabbitModel(r.fur); r.mesh.scale.setScalar(r.s); W.add(r.mesh); }
     for (const pd of L.ponds || []) pondMesh(pd, W);
     if (L.tackle) tackleMesh(L.tackle, W);
+    L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - 7.6; L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: raftModel() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
     L.frogs = []; for (const pd of L.ponds || []) for (let k = 0; k < 4; k++) { const fr = { id: pd.id * 4 + k, pd, ta: k * 1.57 + 0.4, y: 0, hop: 0, hopLen: 0.4, wait: Math.random() * 2, goneT: 0, yaw: 0, tx: 0, tz: 0 }; fr.x = pd.x + Math.cos(fr.ta) * (pd.r + 1.2); fr.z = pd.z + Math.sin(fr.ta) * (pd.r + 1.2); fr.tx = fr.x; fr.tz = fr.z; fr.mesh = pondFrogModel(); fr.mesh.visible = false; W.add(fr.mesh); L.frogs.push(fr); }
     L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
     { const n = 420, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, e = 0.08 + Math.random() * 1.4; pos.set([Math.cos(a) * Math.cos(e) * 150, Math.sin(e) * 150, Math.sin(a) * Math.cos(e) * 150], k * 3); }
@@ -4717,7 +4747,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v101'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v102'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -4964,7 +4994,9 @@ function tpPlaces() {
   (L.portals || []).forEach((q, i) => out.push([`Portal ${i + 1}`, q.x, q.z + 4]));
   (L.mts || []).forEach((m, i) => out.push([`Dağ ${i + 1} (tepesi)`, m.cx, m.cz]));
   (L.parks || []).forEach(pk => out.push([`Bulut parkuru ${pk.id}`, pk.cx, pk.cz + pk.rad + 4]));
-  out.push(['Orman: kuzey', 0, -170], ['Orman: güney', 0, 170], ['Orman: doğu', 170, 0], ['Orman: batı', -170, 0], ['Dünyanın köşesi', 200, 200]);
+  out.push(['Orman: kuzey', 0, -170], ['Orman: güney', 0, 170], ['Orman: doğu', 170, 0], ['Orman: batı', -170, 0], ['Dünyanın köşesi', 200, 200], ['Uzak orman: kuzey', 0, -420], ['Uzak orman: güney', 0, 420], ['Uzak orman: doğu', 420, 0], ['Uzak orman: batı', -420, 0], ['Haritanın köşesi', 480, 480]);
+  for (const q of L.ponds || []) out.push([q.id === 0 ? 'Büyük göl (iskele)' : 'Küçük göl', q.x + Math.cos(q.pier) * (q.r + 3), q.z + Math.sin(q.pier) * (q.r + 3)]);
+  if (L.tackle) out.push(['Olta Tüccarı', L.tackle.x + Math.sin(L.tackle.yaw) * 3.5, L.tackle.z + Math.cos(L.tackle.yaw) * 3.5]);
   return out;
 }
 function groundSpot(x, z) { // where the feet stand at (x, z): on the ground, on a low platform, on a mountain top; never inside a wall, trunk or mountain
@@ -5252,8 +5284,14 @@ const FACTS = ['Bir arı bütün hayatında yalnızca yarım çay kaşığı kad
 function pondMesh(pd, W) {
   const c = (g, col, s, p, o) => { const m = mk(g, col, s, p, W, o); m.castShadow = false; return m; };
   c('cyl', '#e6d29a', [pd.r + 1.1, 0.03, pd.r + 1.1], [pd.x, 0.03, pd.z]);
-  c('cyl', '#3aa7d8', [pd.r, 0.05, pd.r], [pd.x, 0.05, pd.z], { transparent: true, opacity: 0.88, emissive: '#0e4f78' });
-  c('cyl', '#2a86b8', [pd.r * 0.55, 0.051, pd.r * 0.55], [pd.x, 0.055, pd.z], { transparent: true, opacity: 0.5, emissive: '#0a3a5a' });
+  c('cyl', '#1f6f9c', [pd.r * 0.6, 0.05, pd.r * 0.6], [pd.x, 0.05, pd.z], { transparent: true, opacity: 0.9, emissive: '#082a44' });
+  { // shiny water whose ripples drift
+    const tex = canvasTex(128, 128, (g, w, hh) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, hh); const rr = rng(11); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${90 + rr() * 60 | 0},${150 + rr() * 60 | 0},${210 + rr() * 40 | 0},${0.25 + rr() * 0.3})`; g.lineWidth = 1 + rr() * 2.2; g.beginPath(); const x = rr() * w, y = rr() * hh, l = 8 + rr() * 22; g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 3 - rr() * 4, x + l, y); g.stroke(); } for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.35 + rr() * 0.4})`; g.fillRect(rr() * w, rr() * hh, 2 + rr() * 5, 1 + rr()); } });
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(pd.r / 4, pd.r / 4);
+    const wm = new THREE.MeshPhongMaterial({ color: 0x3aa7d8, specular: 0xffffff, shininess: 90, transparent: true, opacity: 0.82, emissive: 0x0e4f78, map: tex }), wat = new THREE.Mesh(new THREE.CircleGeometry(pd.r, 64), wm);
+    wat.rotation.x = -Math.PI / 2; wat.position.set(pd.x, 0.07, pd.z); wat.castShadow = false; W.add(wat); G.waters.push(wm);
+    const foam = new THREE.Mesh(new THREE.RingGeometry(pd.r - 0.55, pd.r + 0.2, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.position.set(pd.x, 0.078, pd.z); W.add(foam);
+  }
   const r = rng(pd.id * 7 + 3), n = Math.round(pd.r / 4.4);
   for (let k = 0; k < Math.round(pd.r * 2.4); k++) { const a = r() * 6.283, d = pd.r + 0.8 + r() * 0.6; c('ico', '#9a9a95', [0.22 + r() * 0.25, 0.16, 0.22 + r() * 0.25], [pd.x + Math.cos(a) * d, 0.1, pd.z + Math.sin(a) * d]); }
   for (let k = 0; k < Math.round(pd.r * 1.1); k++) { const a = r() * 6.283, d = r() * (pd.r - 1.5); c('cyl', '#3f9f4a', [0.4, 0.02, 0.4], [pd.x + Math.cos(a) * d, 0.09, pd.z + Math.sin(a) * d]); if (k % 2) c('sph', '#ff8fc8', [0.1, 0.07, 0.1], [pd.x + Math.cos(a) * d, 0.13, pd.z + Math.sin(a) * d]); }
@@ -5264,6 +5302,14 @@ function pondMesh(pd, W) {
   for (let k = 0; k < 14; k++) mk('box', '#7b5028', [0.05, 0.052, 1.8], [xc - len / 2 + 0.25 + k * 0.5, 0.101, 0], pg).castShadow = false;
   for (const dx of [-len / 2 + 0.3, 0, len / 2 - 0.3]) for (const dz of [-0.85, 0.85]) mk('cyl', '#5c3a1c', [0.07, 0.9, 0.07], [xc + dx, 0.4, dz], pg);
   for (const dz of [-0.85, 0.85]) mk('box', '#7b5028', [len, 0.06, 0.06], [xc, 0.78, dz], pg);
+}
+function raftModel() { // a raft of logs with a pole and a seat
+  const g = new THREE.Group();
+  for (let k = 0; k < 6; k++) { const l = mk('cyl', k % 2 ? '#9a6a38' : '#8a5a2b', [0.2, 3.1, 0.2], [-1.0 + k * 0.4, 0.06, 0], g); l.rotation.x = Math.PI / 2; l.castShadow = true; }
+  for (const z of [-1.0, 1.0]) mk('box', '#6b4220', [2.5, 0.07, 0.14], [0, 0.2, z], g);
+  mk('cyl', '#5c3a1c', [0.05, 1.4, 0.05], [0.9, 0.9, -1.1], g); mk('box', '#e63946', [0.45, 0.28, 0.02], [1.12, 1.45, -1.1], g);
+  mk('box', '#a8743d', [0.7, 0.3, 0.5], [-0.55, 0.36, -0.75], g); mk('cyl', '#444444', [0.05, 0.7, 0.05], [-0.95, 0.65, 0.9], g).rotation.z = 0.5;
+  return g;
 }
 function tackleMesh(T, W) { // the fishing-tackle trader: stall, parasol, rods, crates and a friendly bear
   const g = grp(W, T.x, 0, T.z); g.rotation.y = T.yaw;
@@ -5319,7 +5365,8 @@ function fishStart(pd) {
   if ((save.bag || []).length >= BAG_MAX) return notice('Balık çantan dolu!', 'Balıkları akvaryuma koy ya da Olta Tüccarı\'na sat.');
   const rod = RODS[save.rod || 0], bait = BAITS.find(b => b.id === save.baitSel && ((save.bait || {})[b.id] || 0) > 0);
   if (bait) save.bait[bait.id]--;
-  const dx = pd.x - P.x, dz = pd.z - P.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, Lc = d > pd.r ? d - pd.r + 2.4 : Math.min(5.5, d + pd.r - 1.4);
+  let dx = pd.x - P.x, dz = pd.z - P.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, Lc = d > pd.r ? d - pd.r + 2.4 : Math.min(5.5, d + pd.r - 1.4);
+  if (G.raftOn) { ux = Math.sin(P.yaw || 0); uz = Math.cos(P.yaw || 0); Lc = 5.5; const tx = P.x + ux * Lc - pd.x, tz = P.z + uz * Lc - pd.z, td = Math.hypot(tx, tz); if (td > pd.r - 1) Lc = Math.max(1.5, Lc - (td - (pd.r - 1))); }
   G.fish = { st: 'cast', ct: 0, t: 1, wait: (2.5 + Math.random() * 4.5) * rod.wait * (bait ? bait.wait : 1), win: rod.win, rare: rod.rare * (bait ? bait.rare : 1), pd, bx: P.x + ux * Lc, bz: P.z + uz * Lc, rel: null };
   P.yaw = Math.atan2(ux, uz); sfx.swing(); if (bait) pop(`${bait.ic} ${bait.n} takıldı`, P.x, P.y + 2.4, P.z, '#ffffff', 80);
 }
@@ -5422,11 +5469,20 @@ function sitStep() {
   P.vx = P.vy = P.vz = 0;
 }
 const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - 5.8 && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
+function raftStep() {
+  const rf = L.raft; if (!rf || !P) return;
+  const inLake = !P.dead && Math.hypot(P.x - rf.pd.x, P.z - rf.pd.z) < rf.pd.r - 0.6;
+  if (G.raftOn && !inLake) G.raftOn = false; // walked out of the lake: the raft goes back to the pier
+  const m = rf.mesh;
+  if (G.raftOn) { m.position.set(P.x, 0.09 + Math.sin(frame * 0.05) * 0.02, P.z); m.rotation.y += angDiff(P.yaw || 0, m.rotation.y) * 0.08; m.rotation.z = Math.sin(frame * 0.04) * 0.025; if (frame % 20 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.1, P.z, '#bfeaff', 2, 1); }
+  else { m.position.set(rf.dx, 0.09 + Math.sin(frame * 0.04) * 0.015, rf.dz); m.rotation.set(0, Math.PI / 2 - rf.pd.pier, Math.sin(frame * 0.03) * 0.02); }
+}
 function wadeStep() { // the lake is shallow: walking in it is slow and splashes
+  raftStep();
   if (!L.ponds || !P || P.dead || G.sit || P.y > 0.45) { G.wPx = undefined; return; }
   for (const pd of L.ponds) {
     if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.2 && !onPier(pd, P.x, P.z)) {
-      if (G.wPx !== undefined) { P.x = G.wPx + (P.x - G.wPx) * 0.55; P.z = G.wPz + (P.z - G.wPz) * 0.55; if (frame % 8 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.12, P.z, '#bfeaff', 3, 1.4); }
+      if (G.wPx !== undefined && Math.hypot(P.x - G.wPx, P.z - G.wPz) < 3) { const k = G.raftOn ? 0.8 : 0.55; P.x = G.wPx + (P.x - G.wPx) * k; P.z = G.wPz + (P.z - G.wPz) * k; if (!G.raftOn && frame % 8 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.12, P.z, '#bfeaff', 3, 1.4); }
       break;
     }
   }
@@ -5464,6 +5520,7 @@ function actCtx() {
   if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : G.fish.st === 'cast' ? '🎣 Olta atılıyor...' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
   if (G.reel) return { lab: '🎣 Balık çekiliyor...', fn: () => {} };
   if (L.tackle && Math.hypot(P.x - L.tackle.x, P.z - L.tackle.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
+  if (L.raft && !G.raftOn && Math.hypot(P.x - L.raft.dx, P.z - L.raft.dz) < 3.4 && P.y < 1) return { lab: '🛶 Sala bin', fn: () => { G.raftOn = true; P.x = L.raft.dx; P.z = L.raft.dz; P.vx = P.vz = 0; sfx.box(); notice('🛶 Saldasın', 'Gölde yüzebilir ve oradan balık tutabilirsin. Kıyıya yürüyünce inersin.'); } };
   const pd = nearPond(); if (pd && !indoorsNow()) return { lab: (save.bag || []).length >= BAG_MAX ? '🎣 Çanta dolu!' : '🎣 Balık tut', fn: fishPress };
   const sp = nearSpot(); if (sp) return { lab: sp.lab, fn: () => doSpot(sp) };
   if (net.on && !G.mg && rugUnder()) return { lab: '🎹 Melodi yarışı başlat', fn: () => $('mgStart').click() };
@@ -5583,7 +5640,7 @@ function wxEnsure() {
   const sn = { n, x: mkArr(n, () => (Math.random() * 2 - 1) * 24), y: mkArr(n, () => Math.random() * 26), z: mkArr(n, () => (Math.random() * 2 - 1) * 24) };
   sn.geo = new THREE.BufferGeometry(); sn.geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   sn.obj = new THREE.Points(sn.geo, new THREE.PointsMaterial({ color: 0xffffff, size: 3.2, sizeAttenuation: false, transparent: true, opacity: 0.9, depthWrite: false })); sn.obj.frustumCulled = false; sn.obj.visible = false;
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); plane.rotation.x = -Math.PI / 2; plane.position.y = 0.06; plane.renderOrder = 1; plane.visible = false;
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); plane.rotation.x = -Math.PI / 2; plane.position.y = 0.06; plane.renderOrder = 1; plane.visible = false;
   G.scene.add(rain.obj, sn.obj, plane); G.wxObj = { rain, snow: sn, plane };
   const fn = 90, tex = canvasTex(32, 32, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,200,1)'); g.addColorStop(0.35, 'rgba(200,255,120,0.55)'); g.addColorStop(1, 'rgba(120,255,60,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(fn * 3), 3)); fg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(fn * 3), 3));
@@ -5592,12 +5649,13 @@ function wxEnsure() {
 }
 function wxDraw() {
   wxEnsure(); const o = G.wxObj; if (!o) return;
+  if (G.waters && G.waters.length) for (const m of G.waters) m.map.offset.set(frame * 0.0006, frame * 0.0003);
   const hub = !!(L && L.hub && G.cam), indoor = hub && indoorsNow(), rain = hub ? wxAmt('rain') : 0, snow = hub ? wxAmt('snow') : 0, cp = G.cam.position, base = Math.max(0, cp.y - 12);
   const rr = o.rain; rr.obj.visible = rain > 0.02 && !indoor; rr.obj.material.opacity = 0.5 * rain;
   if (rr.obj.visible) { const pos = rr.geo.attributes.position.array; for (let i = 0; i < rr.n; i++) { rr.y[i] -= 26 * DT; rr.x[i] += 2.5 * DT; if (rr.y[i] < 0) { rr.y[i] = 22 + Math.random() * 4; rr.x[i] = (Math.random() * 2 - 1) * 24; rr.z[i] = (Math.random() * 2 - 1) * 24; } if (rr.x[i] > 24) rr.x[i] -= 48; const x = cp.x + rr.x[i], y = base + rr.y[i], z = cp.z + rr.z[i]; pos[i * 6] = x; pos[i * 6 + 1] = y; pos[i * 6 + 2] = z; pos[i * 6 + 3] = x + 0.12; pos[i * 6 + 4] = y + 0.85; pos[i * 6 + 5] = z; } rr.geo.attributes.position.needsUpdate = true; }
   const ss = o.snow; ss.obj.visible = snow > 0.02 && !indoor; ss.obj.material.opacity = 0.9 * snow;
   if (ss.obj.visible) { const pos = ss.geo.attributes.position.array; for (let i = 0; i < ss.n; i++) { ss.y[i] -= 2.3 * DT; ss.x[i] += Math.sin(frame * 0.02 + i) * 0.7 * DT; if (ss.y[i] < 0) { ss.y[i] = 22 + Math.random() * 4; ss.x[i] = (Math.random() * 2 - 1) * 24; ss.z[i] = (Math.random() * 2 - 1) * 24; } pos[i * 3] = cp.x + ss.x[i]; pos[i * 3 + 1] = base + ss.y[i]; pos[i * 3 + 2] = cp.z + ss.z[i]; } ss.geo.attributes.position.needsUpdate = true; }
-  const q = Math.max(0, G.nightN || 0), pl = o.plane; pl.visible = snow > 0.02 && !indoor; if (pl.visible) { pl.material.opacity = 0.82 * snow; pl.material.color.setRGB(1 - 0.55 * q, 1 - 0.5 * q, 1 - 0.28 * q); }
+  const q = Math.max(0, G.nightN || 0), pl = o.plane; pl.visible = snow > 0.02 && !indoor; if (pl.visible) { pl.position.set(cp.x, 0.06, cp.z); pl.material.opacity = 0.82 * snow; pl.material.color.setRGB(1 - 0.55 * q, 1 - 0.5 * q, 1 - 0.28 * q); }
 }
 const WXC = { a: new THREE.Color(), b: new THREE.Color(), n: new THREE.Color('#1b2448') };
 function wxSky(nn) {
@@ -5746,10 +5804,10 @@ function treeHit(x, z, pad) {
   return false;
 }
 function makeFauna() {
-  const r = rng(907), out = [], lim = L.RB - 10, met = (save.stats || {}).fauna || [];
+  const r = rng(907), out = [], lim = 214, met = (save.stats || {}).fauna || [];
   for (let i = 0; out.length < 18 && i < 9000; i++) {
     const x = (r() * 2 - 1) * lim, z = (r() * 2 - 1) * lim;
-    if (Math.max(Math.abs(x), Math.abs(z)) < 132 || treeHit(x, z, 2.2) || out.some(a => Math.hypot(x - a.x, z - a.z) < 34)) continue;
+    if (Math.max(Math.abs(x), Math.abs(z)) < 132 || (L.ponds || []).some(q => Math.hypot(x - q.x, z - q.z) < q.r + 4) || treeHit(x, z, 2.2) || out.some(a => Math.hypot(x - a.x, z - a.z) < 34)) continue;
     const id = out.length; out.push({ id, kind: FAUNA_KINDS[id], x, y: 0, z, hx: x, hz: z, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) });
   }
   const lake = (L.ponds || [])[0]; // the ducks live on the big lake
