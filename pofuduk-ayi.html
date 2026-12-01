@@ -732,11 +732,11 @@ if (legacySave) save = migrateSave(Object.assign(defaultSave(), legacySave));
 function saveGame() {
   if (!activeId) return;
   try {
-    const gift = G.gift && !isFull(), fb = G.fullBackup && !G.admin && isFull(), c = save.coins, b = save.bal, ax = save.axe;
+    const gift = G.gift && !isFull(), fb = G.fullBackup && !G.admin && isFull(), c = save.coins, b = save.bal, ax = save.axe, wd = save.wood;
     if (gift) { save.coins = G.gift.coins; save.bal = G.gift.bal; } // the gift is never saved
-    if (fb) { save.coins = G.fullBackup.coins; save.bal = G.fullBackup.bal; save.axe = G.fullBackup.axe; } // neither is borrowed authority
+    if (fb) { save.coins = G.fullBackup.coins; save.bal = G.fullBackup.bal; save.axe = G.fullBackup.axe; save.wood = G.fullBackup.wood; } // neither is borrowed authority
     localStorage.setItem(accSaveKey(activeId), JSON.stringify(save));
-    if (gift || fb) { save.coins = c; save.bal = b; save.axe = ax; }
+    if (gift || fb) { save.coins = c; save.bal = b; save.axe = ax; save.wood = wd; }
   } catch (e) {}
 }
 
@@ -1267,7 +1267,7 @@ function drawHud() {
   ctx.fillStyle = (SPECIES[save.species] || SPECIES.brown).fur; ctx.beginPath(); ctx.arc(hx - 8, 22, 5, 0, 7); ctx.arc(hx + 8, 22, 5, 0, 7); ctx.arc(hx, 32, 11, 0, 7); ctx.fill();
   ctx.fillStyle = '#d9a066'; ctx.beginPath(); ctx.ellipse(hx, 36, 6, 4, 0, 0, 7); ctx.fill();
   txt('× ' + lives, hx + 16, 42, 26);
-  if (L.hub) txt('🪵 ' + (save.wood || 0), hx + 96, 42, 24);
+  if (L.hub) txt('🪵 ' + bigNum(save.wood || 0), hx + 96, 42, 24);
   const so = Math.max(0, Math.round(66 / Math.max(0.3, (glc.clientWidth || VW) / VW)) - 60); // on small screens the round buttons are bigger than the picture: keep these texts below them
   txt(L.hub ? 'Bal Köyü' : L.tut ? 'Öğretici' : `${lvlIdx + 1}/${LEVELS.length}`, VW - 14, 78 + so, 22, '#fff4dc', 'right');
   if (L.hub && net.on && net.lobbyMode) txt(`🌍 Lobi · ${net.players.size + 1} oyuncu`, VW - 14, 126 + so, 18, '#9fd0ff', 'right');
@@ -2182,7 +2182,7 @@ function buildForest(W, F) {
     const MD = 360, mm = (x0, z0, x1, z1) => { const m = mkBase('box', '#5cc04a', [x1 - x0, 0.03, z1 - z0], [(x0 + x1) / 2, 0.015, (z0 + z1) / 2], W); m.castShadow = false; m.receiveShadow = true; };
     mm(-MD, -MD, MD, -a); mm(-MD, a, MD, MD); mm(-MD, -a, -a, a); mm(a, -a, MD, a);
     const rm = rng(444), cols = ['#ff5fa2', '#ffd23f', '#ffffff', '#b28dff'], per = 700, dm = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc3 = new THREE.Vector3(), ps3 = new THREE.Vector3();
-    for (const col of cols) { const im = new THREE.InstancedMesh(G.geo.tetra, mat(col, null), per); let n = 0; while (n < per) { const x = (rm() * 2 - 1) * MD, z = (rm() * 2 - 1) * MD; if (Math.max(Math.abs(x), Math.abs(z)) < a + 2) continue; const sz = 0.12 + rm() * 0.12; dm.compose(ps3.set(x, 0.07, z), qq.setFromEuler(new THREE.Euler(0, rm() * 6.28, 0)), sc3.set(sz * 1.6, sz, sz * 1.6)); im.setMatrixAt(n++, dm); } im.castShadow = false; im.frustumCulled = false; W.add(im); G.tufts.push(im); }
+    for (const col of cols) { const im = new THREE.InstancedMesh(G.geo.tetra, mat(col, null), per); let n = 0; while (n < per) { const x = (rm() * 2 - 1) * MD, z = (rm() * 2 - 1) * MD; if (Math.max(Math.abs(x), Math.abs(z)) < a + 2 || (L.ponds || []).some(q => Math.hypot(x - q.x, z - q.z) < q.r + 1)) continue; const sz = 0.12 + rm() * 0.12; dm.compose(ps3.set(x, 0.07, z), qq.setFromEuler(new THREE.Euler(0, rm() * 6.28, 0)), sc3.set(sz * 1.6, sz, sz * 1.6)); im.setMatrixAt(n++, dm); } im.castShadow = false; im.frustumCulled = false; W.add(im); G.tufts.push(im); }
   }
   floor(0, -(a + FR) / 2, 2 * FR, FR - a); floor(0, (a + FR) / 2, 2 * FR, FR - a); floor(-(a + FR) / 2, 0, FR - a, 2 * a); floor((a + FR) / 2, 0, FR - a, 2 * a);
   // two template firs with vertex colours: a full one near the village and a cheaper one for the far forest
@@ -2731,7 +2731,7 @@ function buildHub() {
   }
   const ponds = [], rrp = rng(61);
   { // the big lake lies in the forest, away from the village; its trees are cleared
-    const rl = 52 + rrp() * 6, homes = [mansion].concat(remotes).filter(Boolean);
+    const rl = 105 + rrp() * 8, homes = [mansion].concat(remotes).filter(Boolean);
     ponds.push({ id: 0, x: 0, z: R - 25 + rl, r: rl, pier: -Math.PI / 2 }); // fixed spot: straight south of the spawn point, its near shore just inside the empty forest band of the village
     for (let i = 0; i < 3000 && !ponds.length; i++) {
       const x = (rrp() * 2 - 1) * 300, z = (rrp() * 2 - 1) * 300;
@@ -2892,7 +2892,7 @@ function ambient() {
 function update() {
   if (isFull() && save.axe < AXES.length - 1) save.axe = AXES.length - 1; // the administrator always has the diamond axe
   if (G.mod && G.mod.exp < Date.now()) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin bitti', 'Moderatör süren doldu.'); }
-  if (isFull()) { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; if (P && !P.dead) P.hp = save.maxHp; lives = Math.max(lives, 9); }
+  if (isFull()) { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; if ((save.wood || 0) < 9e7) save.wood = 99999999; if (P && !P.dead) P.hp = save.maxHp; lives = Math.max(lives, 9); }
   else if (G.gift) { if (Date.now() >= G.gift.until) endGift(); else { if (save.coins < 9e7) save.coins = 99999999; if ((save.bal || 0) < 9e7) save.bal = 99999999; } }
   if (G.freezeUntil > Date.now() && P && !P.dead) { keys.left = keys.right = keys.fwd = keys.back = keys.jump = keys.pound = false; stick.x = stick.y = 0; jumpPressed = poundPressed = false; P.vx = P.vz = 0; } // the punishment: stand still until the counter ends
   P.ox = P.x; P.oy = P.y; P.oz = P.z; P.oyaw = P.yaw; P.oanim = P.anim; P.osq = P.squash; G.oCamYaw = G.camYaw;
@@ -4135,7 +4135,7 @@ function buildScene() {
     if (L.tackle) tackleMesh(L.tackle, W);
     if (L.tackle2) tackleMesh(L.tackle2, W);
     for (const bt of L.bigTrees || []) { bt.mesh = bigTreeModel(bt.s, bt.kind); bt.mesh.position.set(bt.x, 0, bt.z); bt.mesh.rotation.y = bt.id * 1.7; bt.crown = bt.mesh.userData.crown; bt.regrow = 0; W.add(bt.mesh); }
-    L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - (pd.r > 30 ? 17.6 : 7.6); L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: boatModel(boatNow()), bid: boatNow() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
+    L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - (pd.r > 30 ? 31.6 : 7.6); L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: boatModel(boatNow()), bid: boatNow() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
     L.frogs = []; for (const pd of L.ponds || []) for (let k = 0; k < 4; k++) { const fr = { id: pd.id * 4 + k, pd, ta: k * 1.57 + 0.4, y: 0, hop: 0, hopLen: 0.4, wait: Math.random() * 2, goneT: 0, yaw: 0, tx: 0, tz: 0 }; fr.x = pd.x + Math.cos(fr.ta) * (pd.r + 1.2); fr.z = pd.z + Math.sin(fr.ta) * (pd.r + 1.2); fr.tx = fr.x; fr.tz = fr.z; fr.mesh = pondFrogModel(); fr.mesh.visible = false; W.add(fr.mesh); L.frogs.push(fr); }
     L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
     { const n = 420, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, e = 0.08 + Math.random() * 1.4; pos.set([Math.cos(a) * Math.cos(e) * 150, Math.sin(e) * 150, Math.sin(a) * Math.cos(e) * 150], k * 3); }
@@ -4818,7 +4818,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v107'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v108'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -4920,10 +4920,10 @@ const FULL_PERMS = 'full,warn,say,mute,unmute,kick,kill,ban,unban,freeze,unfreez
 const isInvis = () => isFull() && (save.invis || !!G.spec);
 const isFull = () => !!G.admin || !!(G.mod && G.mod.exp > Date.now() && G.mod.cert.perms.split(',').includes('full'));
 function fullStart() { // somebody else got full authority: the same powers, nothing of it is saved
-  G.fullBackup = { coins: save.coins, bal: save.bal || 0, axe: save.axe }; $('admBtn').hidden = false; $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = false; $('setFly').value = save.fly ? '1' : '0'; $('setInvis').value = save.invis ? '1' : '0'; $('setGod').value = save.god ? '1' : '0';
+  G.fullBackup = { coins: save.coins, bal: save.bal || 0, axe: save.axe, wood: save.wood || 0 }; $('admBtn').hidden = false; $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = false; $('setFly').value = save.fly ? '1' : '0'; $('setInvis').value = save.invis ? '1' : '0'; $('setGod').value = save.god ? '1' : '0';
 }
 function fullEnd() { // the authority ended: money, honey and axe are as they were
-  if (G.fullBackup) { save.coins = G.fullBackup.coins; save.bal = G.fullBackup.bal; save.axe = G.fullBackup.axe; G.fullBackup = null; saveGame(); }
+  if (G.fullBackup) { save.coins = G.fullBackup.coins; save.bal = G.fullBackup.bal; save.axe = G.fullBackup.axe; save.wood = G.fullBackup.wood; G.fullBackup = null; saveGame(); }
   if (!G.admin) $('setFlyRow').hidden = $('setInvisRow').hidden = $('setGodRow').hidden = true;
 }
 function sendAck(full) { if (!net.on || !net.mqTopic) return; const base = net.mqTopic.slice(0, net.mqTopic.lastIndexOf('/')), body = JSON.stringify({ c: save.code, full: !!full }); for (const cl of net.mqs) if (cl.connected) cl.publish(base + '/ack', body); }
@@ -5377,16 +5377,16 @@ function pondMesh(pd, W) {
   { // shiny water whose ripples drift
     const tex = canvasTex(128, 128, (g, w, hh) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, hh); const rr = rng(11); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${90 + rr() * 60 | 0},${150 + rr() * 60 | 0},${210 + rr() * 40 | 0},${0.25 + rr() * 0.3})`; g.lineWidth = 1 + rr() * 2.2; g.beginPath(); const x = rr() * w, y = rr() * hh, l = 8 + rr() * 22; g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 3 - rr() * 4, x + l, y); g.stroke(); } for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.35 + rr() * 0.4})`; g.fillRect(rr() * w, rr() * hh, 2 + rr() * 5, 1 + rr()); } });
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(pd.r / 4, pd.r / 4);
-    const wm = new THREE.MeshPhongMaterial({ color: 0x3aa7d8, specular: 0xffffff, shininess: 90, transparent: true, opacity: 0.82, emissive: 0x0e4f78, map: tex }), wat = new THREE.Mesh(new THREE.CircleGeometry(pd.r, 64), wm);
+    const wm = new THREE.MeshPhongMaterial({ color: 0x3aa7d8, specular: 0xffffff, shininess: 90, transparent: true, opacity: 0.82, emissive: 0x0e4f78, map: tex }), wat = new THREE.Mesh(new THREE.CircleGeometry(pd.r, pd.r > 30 ? 128 : 64), wm);
     wat.rotation.x = -Math.PI / 2; wat.position.set(pd.x, 0.07, pd.z); wat.castShadow = false; W.add(wat); G.waters.push(wm);
-    const foam = new THREE.Mesh(new THREE.RingGeometry(pd.r - 0.55, pd.r + 0.2, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.position.set(pd.x, 0.078, pd.z); W.add(foam);
+    const foam = new THREE.Mesh(new THREE.RingGeometry(pd.r - 0.55, pd.r + 0.2, pd.r > 30 ? 128 : 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.position.set(pd.x, 0.078, pd.z); W.add(foam);
   }
   const r = rng(pd.id * 7 + 3), n = Math.round(pd.r / 4.4);
   for (let k = 0; k < Math.round(pd.r * 2.4); k++) { const a = r() * 6.283, d = pd.r + 0.8 + r() * 0.6; c('ico', '#9a9a95', [0.22 + r() * 0.25, 0.16, 0.22 + r() * 0.25], [pd.x + Math.cos(a) * d, 0.1, pd.z + Math.sin(a) * d]); }
   for (let k = 0; k < Math.round(pd.r * 1.1); k++) { const a = r() * 6.283, d = r() * (pd.r - 1.5); c('cyl', '#3f9f4a', [0.4, 0.02, 0.4], [pd.x + Math.cos(a) * d, 0.09, pd.z + Math.sin(a) * d]); if (k % 2) c('sph', '#ff8fc8', [0.1, 0.07, 0.1], [pd.x + Math.cos(a) * d, 0.13, pd.z + Math.sin(a) * d]); }
   for (let k = 0; k < Math.round(pd.r * 1.5); k++) { const a = r() * 6.283; if (Math.abs(Math.atan2(Math.sin(a - pd.pier), Math.cos(a - pd.pier))) < 0.28) continue; const d = pd.r + 0.4, x = pd.x + Math.cos(a) * d, z = pd.z + Math.sin(a) * d; for (let q = 0; q < 3; q++) c('cone', '#4f9d3a', [0.07, 0.9 + r() * 0.5, 0.07], [x + (q - 1) * 0.12, 0.5, z + (r() - 0.5) * 0.15]); c('cyl', '#7a4a24', [0.06, 0.4, 0.06], [x, 1.0, z]); }
   // a wooden pier reaching into the lake
-  const pg = grp(W, pd.x, 0, pd.z); pg.rotation.y = -pd.pier; const len = pd.r > 30 ? 16 : 7, xc = pd.r - len / 2 + 1.4;
+  const pg = grp(W, pd.x, 0, pd.z); pg.rotation.y = -pd.pier; const len = pd.r > 30 ? 30 : 7, xc = pd.r - len / 2 + 1.4;
   mk('box', '#a8743d', [len, 0.05, 1.8], [xc, 0.1, 0], pg).castShadow = false;
   for (let k = 0; k < len * 2; k++) mk('box', '#7b5028', [0.05, 0.052, 1.8], [xc - len / 2 + 0.25 + k * 0.5, 0.101, 0], pg).castShadow = false;
   for (let dx = -len / 2 + 0.3; dx <= len / 2 - 0.2; dx += 3.4) for (const dz of [-0.85, 0.85]) mk('cyl', '#5c3a1c', [0.07, 0.9, 0.07], [xc + dx, 0.4, dz], pg);
@@ -5557,7 +5557,7 @@ function sitStep() {
   if (keys.left || keys.right || keys.fwd || keys.back || keys.jump || Math.hypot(stick.x, stick.y) > 0.3) { sitStop(); return; }
   P.vx = P.vy = P.vz = 0;
 }
-const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - (pd.r > 30 ? 14.8 : 5.8) && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
+const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - (pd.r > 30 ? 28.8 : 5.8) && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
 function vtxHide(parts) { // hides a tree inside a merged chunk: all its corners meet in one point
   return parts.map(pr => { const a = pr.mesh.geometry.attributes.position, arr = a.array, s = pr.from * 3, e = (pr.from + pr.count) * 3, sv = arr.slice(s, e), x = arr[s], z = arr[s + 2]; for (let i = s; i < e; i += 3) { arr[i] = x; arr[i + 1] = -60; arr[i + 2] = z; } a.needsUpdate = true; return sv; });
 }
@@ -5600,11 +5600,11 @@ function raftStep() {
 function drownStep() { // the lakes are deep: you fall in, swim out quickly or you sink and drown (the boat and the pier are safe)
   const g = G.drown = G.drown || { t: 0, dip: 0, in: false };
   let deep = false;
-  if (L.ponds && P && !P.dead && !G.sit && !isFull() && !G.raftOn && P.y < 0.6) for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.6 && !onPier(pd, P.x, P.z)) { deep = true; break; }
+  if (L.ponds && P && !P.dead && !G.sit && !G.raftOn && P.y < 0.6) for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.6 && !onPier(pd, P.x, P.z)) { deep = true; g.pd = pd; break; }
   if (deep && !g.in) { g.in = true; sfx.hit(); burst(P.x, 0.3, P.z, '#bfeaff', 26, 4); pop('💦 Şpllaş!', P.x, P.y + 2.2, P.z, '#bfeaff', 60); }
   if (!deep && g.in) { g.in = false; if (g.dip > 0.3) { burst(P.x, 0.3, P.z, '#bfeaff', 14, 3); } }
   g.dip += ((deep ? 1 : 0) - g.dip) * Math.min(1, DT * 7); // the bear drops in at once
-  if (deep) { g.t += DT; if (frame % 6 === 0) burst(P.x, 0.2, P.z, '#bfeaff', 3, 1.2); if (!g.warned) { g.warned = true; notice('🌊 Göl derin!', 'Düştün! Hemen karaya, iskeleye ya da tekneye çık!'); } if (g.t > 2.8) { g.t = 0; g.warned = false; sfx.hurt(); kill(); } }
+  if (deep) { g.t += DT; if (frame % 6 === 0) burst(P.x, 0.2, P.z, '#bfeaff', 3, 1.2); if (!g.warned) { g.warned = true; notice('🌊 Göl derin!', 'Düştün! Hemen karaya, iskeleye ya da tekneye çık!'); } if (g.t > 2.8) { g.t = 0; g.warned = false; sfx.hurt(); if (isFull()) { const q = g.pd, a = q.pier; Object.assign(P, { x: q.x + Math.cos(a) * (q.r + 2.5), z: q.z + Math.sin(a) * (q.r + 2.5), y: 0, vx: 0, vz: 0 }); G.wPx = undefined; g.in = false; g.dip = 0; notice('🌊 Boğuldun!', 'Yönetici ölmez: seni kıyıya taşıdım.'); } else kill(); } }
   else { g.t = Math.max(0, g.t - DT * 3); if (g.t === 0) g.warned = false; }
   if (P && P.dead) { g.t = 0; g.warned = false; g.in = false; }
 }
