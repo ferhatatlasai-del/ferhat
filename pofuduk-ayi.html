@@ -220,11 +220,11 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 #forestBtn[hidden] { display: none; }
 #tpBtn { position: fixed; z-index: 5; top: calc(40% - 104px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); height: 42px; padding: 0 10px; border-radius: 12px; border: 3px solid var(--bark); background: #d9ecff; color: var(--bark); font-family: var(--display); font-size: 0.9rem; cursor: pointer; }
 #tpBtn[hidden] { display: none; }
-#reqBox, #mgBox { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); background: rgba(40, 26, 12, .94); color: #fff; border: 3px solid #ffd23f; border-radius: 14px; padding: 10px 14px; text-align: center; width: max-content; max-width: min(92vw, 440px); }
+#reqBox, #mgBox, #rcBox { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); background: rgba(40, 26, 12, .94); color: #fff; border: 3px solid #ffd23f; border-radius: 14px; padding: 10px 14px; text-align: center; width: max-content; max-width: min(92vw, 440px); }
 #reqBox { top: calc(12px + env(safe-area-inset-top, 0px)); }
-#mgBox { top: calc(58px + env(safe-area-inset-top, 0px)); }
-#reqBox[hidden], #mgBox[hidden], #specBtn[hidden], #mgBox [hidden] { display: none !important; }
-#reqBox .fr2, #mgBox .keys, #mgBox .acts { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+#mgBox, #rcBox { top: calc(58px + env(safe-area-inset-top, 0px)); }
+#reqBox[hidden], #mgBox[hidden], #rcBox[hidden], #specBtn[hidden], #mgBox [hidden], #rcBox [hidden] { display: none !important; }
+#reqBox .fr2, #mgBox .keys, #mgBox .acts, #rcBox .acts { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
 #mgBox .mk { width: 50px; height: 50px; border-radius: 12px; border: 3px solid #fff; font-weight: 800; font-size: 18px; color: #222; cursor: pointer; }
 #mgBox .mk.lit { transform: scale(1.18); box-shadow: 0 0 0 4px #fff, 0 0 18px #fff; }
 #specBtn { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
@@ -361,6 +361,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 <button id="tpBtn" type="button" hidden aria-label="Işınlan (T)"></button>
 <div id="reqBox" hidden role="alertdialog" aria-live="assertive"><div id="reqTxt"></div><div class="fr2"><button class="btn primary" id="reqYes" type="button">Gelsin</button><button class="btn" id="reqNo" type="button">Hayır</button></div></div>
 <div id="mgBox" hidden aria-live="polite"><b>🎹 Melodi yarışı</b><div id="mgTxt" class="small"></div><div class="keys" id="mgKeys"></div><div class="acts"><button class="btn primary" id="mgJoin" type="button">Katıl</button><button class="btn" id="mgClose" type="button">Kapat</button></div></div>
+<div id="rcBox" hidden aria-live="polite"><b id="rcTitle">Yarış</b><div id="rcTxt" class="small"></div><div class="acts"><button class="btn primary" id="rcJoin" type="button">Katıl</button><button class="btn" id="rcClose" type="button">Kapat</button></div></div>
 <button id="specBtn" class="btn" type="button" hidden>👁 İzlemeyi bitir</button>
 <button id="forestBtn" type="button" hidden></button>
 <button id="fsBtn" type="button" aria-label="Tam ekran (L)">&#9974;&#xFE0E;</button>
@@ -506,6 +507,9 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <div class="fr2"><input id="nInvite" readonly aria-label="Davet yazısı"><button class="btn" id="nShare" type="button">Daveti kopyala / gönder</button></div>
         <button class="btn alt" id="nLeave" type="button">Odadan çık</button>
         <button class="btn" id="mgStart" type="button">🎹 Melodi yarışı başlat</button>
+        <button class="btn" id="rcRun" type="button">🏃 Koşu yarışı başlat</button>
+        <button class="btn" id="rcBoat" type="button">🛶 Tekne yarışı başlat</button>
+        <button class="btn" id="rcFish" type="button">🎣 Balık yarışması başlat</button>
       </div>
       <details class="box" id="direct">
         <summary><b>Kodla bağlan (sunucusuz oda)</b></summary>
@@ -4821,7 +4825,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v110'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v111'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -5250,6 +5254,99 @@ $('admPlDel').onclick = () => {
   save.admPlaces.splice(+o.dataset.pl, 1); saveGame(); fillTpSel(); admNote('Kayıtlı yer silindi.', true);
 };
 
+/* ---------- three more races: running, boats, fishing ---------- */
+const RC_NAME = { run: '🏃 Koşu yarışı', boat: '🛶 Tekne yarışı', fish: '🎣 Balık yarışması' };
+function rcSend(o) { sendGame(o); }
+function rcShow(title, txt, join) { $('rcTitle').textContent = title; $('rcTxt').textContent = txt; $('rcBox').hidden = false; $('rcJoin').hidden = !join; }
+function rcMarks(pts) { // rings on the course
+  rcClearMarks(); G.rcM = pts.map((q, i) => { const g = new THREE.Group(); const ring = mk('torus', '#ffd23f', [1.4, 1.4, 1.4], [0, 1.4, 0], g, { emissive: '#8a6400' }); ring.castShadow = false; mk('cyl', '#fff6a0', [0.08, 14, 0.08], [0, 7, 0], g, { emissive: '#ffe066' }).castShadow = false; g.position.set(q.x, q.y || 0.05, q.z); G.world.add(g); return g; });
+}
+function rcClearMarks() { for (const m of G.rcM || []) if (m.parent) m.parent.remove(m); G.rcM = []; }
+function rcCourse(type) { // the checkpoints of a course, and where everybody starts
+  if (type === 'run') return { start: { x: 0, z: 62 }, pts: [{ x: 0, z: 118 }, { x: 0, z: 66 }, { x: 0, z: 118 }, { x: 0, z: 60 }] };
+  const pd = L.ponds[0], ux = Math.cos(pd.pier), uz = Math.sin(pd.pier), vx = -uz, vz = ux, at = (f, l) => ({ x: pd.x + ux * (pd.r - 49.6) - ux * f + vx * l, z: pd.z + uz * (pd.r - 49.6) - uz * f + vz * l, y: 0.1 });
+  if (type === 'boat') return { start: { x: L.raft.dx, z: L.raft.dz }, pts: [at(70, 45), at(140, -40), at(200, 30), at(90, 0), at(8, 0)] };
+  return { start: { x: pd.x + ux * (pd.r - 42), z: pd.z + uz * (pd.r - 42) }, pts: [] };
+}
+function rcStart(type) {
+  if (!net.on || G.mg || G.rc || !L.hub) return;
+  if (type === 'boat' && !L.raft) return notice('Tekne yarışı', 'Bu yarış için büyük göl lazım.');
+  sendGame({ k: 'rc_start', id: save.code + Date.now().toString(36), m: save.code, mn: save.name, ty: type }); closeNet();
+}
+function raceMsg(o) {
+  const g = G.rc;
+  if (o.k === 'rc_start') {
+    if (g || G.mg || !o.id || !net.on || !['run', 'boat', 'fish'].includes(o.ty)) return;
+    const ng = G.rc = { id: String(o.id).slice(0, 30), type: o.ty, master: String(o.m), mine: String(o.m) === save.code, joined: new Map(), res: new Map(), me: false, stage: 'invite', timers: [], score: 0, count: 0, cp: 0, t0: 0 };
+    audio(); mgArmRc(ng);
+    if (ng.mine) { ng.me = true; ng.joined.set(save.code, save.name); rcShow(RC_NAME[ng.type], 'Katılacaklar için 12 saniye bekleniyor...', false); ng.timers.push(setTimeout(() => rcGo(ng), 12000)); }
+    else { rcShow(RC_NAME[ng.type], `${clip(o.mn, 14)} bir ${RC_NAME[ng.type]} başlattı! Katılmak için bas (12 sn).`, true); ng.timers.push(setTimeout(() => { if (G.rc === ng && !ng.me) rcEnd(0); }, 14000)); }
+    return;
+  }
+  if (!g || o.id !== g.id) return; mgArmRc(g);
+  if (o.k === 'rc_join') { if (g.mine && g.stage === 'invite') g.joined.set(clip(o.c, 6).toUpperCase(), clip(o.n, 14)); }
+  else if (o.k === 'rc_go') { if (!g.me) return rcEnd(0); rcBegin(g, o.names || {}); }
+  else if (o.k === 'rc_fin') { if (g.mine) { g.res.set(clip(o.c, 6).toUpperCase(), { n: clip(o.n, 14), score: +o.score || 0, ok: !!o.ok }); if (g.res.size >= g.joined.size) rcMasterEnd(g); } }
+  else if (o.k === 'rc_end') { if (!g.me) return rcEnd(0); rcResults(g, o); }
+}
+function mgArmRc(g) { clearTimeout(g.wd); g.wd = setTimeout(() => { if (G.rc === g) rcEnd(0); }, 300000); }
+function rcGo(g) {
+  if (G.rc !== g || !g.mine) return; g.stage = 'countdown';
+  const names = Object.fromEntries(g.joined); sendGame({ k: 'rc_go', id: g.id, names });
+  const limit = g.type === 'fish' ? 100000 : g.type === 'boat' ? 260000 : 160000; g.judgeT = setTimeout(() => rcMasterEnd(g), limit + 6000);
+}
+function rcMasterEnd(g) {
+  if (G.rc !== g || !g.mine || g.ended) return; g.ended = true; clearTimeout(g.judgeT);
+  const board = [...g.joined.entries()].map(([c, n]) => { const r = g.res.get(c); return { c, n, ok: !!(r && r.ok), score: r ? r.score : 0 }; });
+  const fish = g.type === 'fish'; board.sort((a, b) => (b.ok - a.ok) || (fish ? b.score - a.score : a.score - b.score));
+  sendGame({ k: 'rc_end', id: g.id, ty: g.type, board });
+}
+function rcBegin(g, names) { // everybody goes to the start line
+  g.stage = 'countdown'; g.names = names; const c = rcCourse(g.type), idx = Math.max(0, Object.keys(names).sort().indexOf(save.code)), off = (idx % 6 - 2.5) * 1.6;
+  fishEnd(''); G.sit = null; G.raftOn = false; G.boatOvr = null;
+  if (g.type === 'boat') { G.boatOvr = (save.boats || []).length ? null : 0; G.raftOn = true; Object.assign(P, { x: c.start.x + off * 0.8, z: c.start.z, y: 0, vx: 0, vz: 0, vy: 0, yaw: Math.atan2(-Math.cos(L.ponds[0].pier), -Math.sin(L.ponds[0].pier)) }); }
+  else if (g.type === 'fish') { const pd = L.ponds[0], px = -Math.sin(pd.pier), pz = Math.cos(pd.pier); Object.assign(P, { x: c.start.x + px * off * 0.25, z: c.start.z + pz * off * 0.25, y: 0, vx: 0, vz: 0, vy: 0, onGround: true, yaw: Math.atan2(-Math.cos(pd.pier), -Math.sin(pd.pier)) }); G.drown = { t: 0, dip: 0, in: false }; G.wPx = undefined; } // everybody stands on the pier
+  else { const s = groundSpot(c.start.x + off, c.start.z); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, vx: 0, vz: 0, vy: 0, onGround: true, yaw: g.type === 'run' ? 0 : Math.atan2(-Math.cos(L.ponds[0].pier), -Math.sin(L.ponds[0].pier)) }); }
+  G.ct = null; g.pts = c.pts; g.cp = 0; g.score = 0; g.count = 0; g.cdT = Date.now() + 4000; rcMarks(g.pts); $('rcClose').textContent = 'Çık';
+  rcShow(RC_NAME[g.type], 'Hazır ol...', false);
+}
+function rcFinish(g, ok) {
+  if (g.stage !== 'run') return; g.stage = 'wait'; const secs = Math.round((Date.now() - g.t0) / 100) / 10;
+  g.myScore = g.type === 'fish' ? g.score : secs; rcClearMarks();
+  rcShow(RC_NAME[g.type], g.type === 'fish' ? `Süre doldu! ${g.count} balık, toplam ${g.score} cm. Sonuç bekleniyor...` : ok ? `Bitirdin: ${secs} saniye! Diğerleri bekleniyor...` : 'Zaman doldu. Sonuç bekleniyor...', false);
+  sendGame({ k: 'rc_fin', id: g.id, c: save.code, n: save.name, score: g.myScore, ok });
+}
+function rcResults(g, o) {
+  g.stage = 'done'; rcClearMarks(); G.boatOvr = null; clearTimeout(g.judgeT);
+  const board = Array.isArray(o.board) ? o.board.slice(0, 12) : [], fish = o.ty === 'fish', fmt = r => !r.ok && !fish ? 'bitiremedi' : fish ? `${r.score} cm` : `${r.score} sn`;
+  const mine = board.findIndex(r => r.c === save.code), solo = board.length === 1, rw = solo ? (board[0] && board[0].ok ? 2 : 0) : [10, 6, 3][mine] || 0;
+  if (mine >= 0 && rw && (fish ? board[mine].score > 0 : board[mine].ok)) { save.bal = (save.bal || 0) + rw; saveGame(); sfx.win(); }
+  const lines = board.map((r, i) => `${i + 1}. ${r.n} · ${fmt(r)}`).join('\n');
+  rcShow(RC_NAME[o.ty] + ' bitti!', (mine >= 0 && rw ? `+${rw} bal kazandın!\n` : '') + lines, false); $('rcTxt').style.whiteSpace = 'pre-line';
+  $('rcClose').textContent = 'Kapat'; g.timers.push(setTimeout(() => { if (G.rc === g) rcEnd(0); }, 14000));
+}
+function rcEnd(delay) { const g = G.rc; if (!g) return; (g.timers || []).forEach(clearTimeout); clearTimeout(g.judgeT); clearTimeout(g.wd); rcClearMarks(); G.boatOvr = null; G.rc = null; $('rcTxt').style.whiteSpace = ''; const hide = () => { if (!G.rc) $('rcBox').hidden = true; }; if (delay) setTimeout(hide, delay); else hide(); }
+function raceStep() {
+  if (G.rc && !net.on) { rcEnd(0); return; }
+  const g = G.rc; if (!g || !P || g.stage === 'invite' || g.stage === 'done' || g.stage === 'wait') return;
+  if (g.stage === 'countdown') {
+    const left = Math.ceil((g.cdT - Date.now()) / 1000);
+    if (left > 0) { rcShow(RC_NAME[g.type], left > 3 ? 'Hazır ol...' : `${left}...`, false); if (frame % 60 === 0) sfx.flag(); P.vx = P.vz = 0; return; }
+    g.stage = 'run'; g.t0 = Date.now(); sfx.win(); rcShow(RC_NAME[g.type], 'BAŞLA!', false); return;
+  }
+  const secs = (Date.now() - g.t0) / 1000;
+  if (g.type === 'fish') { const t = Math.max(0, 90 - secs); if (frame % 15 === 0) rcShow(RC_NAME[g.type], `Kalan süre: ${Math.ceil(t)} sn · ${g.count} balık · ${g.score} cm`, false); if (t <= 0) rcFinish(g, true); return; }
+  const q = g.pts[g.cp]; if (!q) return;
+  if (G.rcM) G.rcM.forEach((m, i) => { m.visible = i >= g.cp; m.scale.setScalar(i === g.cp ? 1 + Math.sin(frame * 0.2) * 0.1 : 0.6); });
+  if (Math.hypot(P.x - q.x, P.z - q.z) < 6) { g.cp++; sfx.flag(); if (g.cp >= g.pts.length) { rcFinish(g, true); return; } }
+  if (frame % 15 === 0) rcShow(RC_NAME[g.type], `${Math.round(secs * 10) / 10} sn · kontrol noktası ${g.cp + 1}/${g.pts.length} · ${Math.round(Math.hypot(P.x - q.x, P.z - q.z))} adım`, false);
+  if (secs > (g.type === 'boat' ? 250 : 150)) rcFinish(g, false);
+  if (g.type === 'boat' && !G.raftOn) G.raftOn = true; // you stay on the boat during the race
+}
+$('rcRun').onclick = () => rcStart('run'); $('rcBoat').onclick = () => rcStart('boat'); $('rcFish').onclick = () => rcStart('fish');
+$('rcJoin').onclick = () => { const g = G.rc; if (!g || g.me) return; g.me = true; $('rcJoin').hidden = true; rcShow(RC_NAME[g.type], 'Katıldın! Yarış birazdan başlıyor...', false); sendGame({ k: 'rc_join', id: g.id, c: save.code, n: save.name }); };
+$('rcClose').onclick = () => { const g = G.rc; if (!g) return $('rcBox').hidden = true; if (g.mine && g.stage !== 'done' && !g.ended) { g.ended = true; sendGame({ k: 'rc_end', id: g.id, ty: g.type, board: [] }); } rcEnd(0); };
+
 /* ---------- melody race (lobby mini game) ---------- */
 const MG_F = [523, 587, 659, 698, 784, 880, 988, 1047], MG_C = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#9775fa', '#f783ac'];
 MG_F.forEach((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mk'; b.textContent = i + 1; b.style.background = MG_C[i]; b.onclick = () => mgPress(i); $('mgKeys').append(b); });
@@ -5264,9 +5361,10 @@ function sendGame(o) {
 }
 function takeGame(txt) { let o; try { o = JSON.parse(txt); } catch (e) { return; } if (o && typeof o === 'object') gameMsg(o); }
 function gameMsg(o) {
+  if (typeof o.k === 'string' && o.k.startsWith('rc_')) return raceMsg(o);
   const g = G.mg;
   if (o.k === 'start') {
-    if (g || !o.id || !net.on) return;
+    if (g || G.rc || !o.id || !net.on) return;
     const ng = G.mg = { id: String(o.id).slice(0, 30), master: String(o.m), mine: String(o.m) === save.code, joined: new Map(), res: new Map(), me: false, stage: 'invite', r: 0, seq: [], alive: [], names: {}, timers: [] };
     audio(); $('mgKeys').hidden = true; mgArm(ng);
     if (ng.mine) { ng.me = true; ng.joined.set(save.code, save.name); $('mgJoin').hidden = true; mgSay('Herkesin katılması için 12 saniye bekleniyor...'); ng.timers.push(setTimeout(() => mgBegin(ng), 12000)); }
@@ -5361,7 +5459,7 @@ const BOATS = [
   { id: 2, n: 'Yelkenli', price: 250, wood: 40, k: 1.3, desc: 'Rüzgârı yakalar: yürümekten daha hızlı!' },
   { id: 3, n: 'Motorlu tekne', price: 650, wood: 90, k: 1.7, desc: 'Motorlu ve çok hızlı: gölü bir uçtan öbür uca uçar.' },
 ];
-const boatNow = () => Math.max(0, Math.min(BOATS.length - 1, save.boat >= 0 ? save.boat : 0));
+const boatNow = () => G.boatOvr != null ? G.boatOvr : Math.max(0, Math.min(BOATS.length - 1, save.boat >= 0 ? save.boat : 0));
 function boatModel(id) { // the boat at the pier: bigger and better the more you pay
   if (id === 0) return raftModel();
   const g = new THREE.Group(), hull = id === 1 ? '#8a5a2b' : id === 2 ? '#f4f0e6' : '#e8eef2', trim = id === 1 ? '#6b4220' : id === 2 ? '#2b6cb0' : '#e63946';
@@ -5483,12 +5581,12 @@ function rodPose(el) {
 }
 function fishHide() { if (G.rod) { G.rod.g.visible = false; G.rod.line.visible = false; } if (G.bobber) G.bobber.visible = false; }
 function fishStart(pd) {
-  if ((save.bag || []).length >= BAG_MAX) return notice('Balık çantan dolu!', 'Balıkları akvaryuma koy ya da Olta Tüccarı\'na sat.');
+  if ((save.bag || []).length >= BAG_MAX && !(G.rc && G.rc.type === 'fish' && G.rc.stage === 'run')) return notice('Balık çantan dolu!', 'Balıkları akvaryuma koy ya da Olta Tüccarı\'na sat.');
   const rod = RODS[save.rod || 0], bait = BAITS.find(b => b.id === save.baitSel && ((save.bait || {})[b.id] || 0) > 0);
   if (bait) save.bait[bait.id]--;
   let dx = pd.x - P.x, dz = pd.z - P.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, Lc = d > pd.r ? d - pd.r + 2.4 : Math.min(5.5, d + pd.r - 1.4);
   if (G.raftOn) { ux = Math.sin(P.yaw || 0); uz = Math.cos(P.yaw || 0); Lc = 5.5; const tx = P.x + ux * Lc - pd.x, tz = P.z + uz * Lc - pd.z, td = Math.hypot(tx, tz); if (td > pd.r - 1) Lc = Math.max(1.5, Lc - (td - (pd.r - 1))); }
-  G.fish = { st: 'cast', ct: 0, t: 1, wait: (2.5 + Math.random() * 4.5) * rod.wait * (bait ? bait.wait : 1) * (pd.r > 30 ? 0.65 : 0.85), win: rod.win, rare: rod.rare * (bait ? bait.rare : 1), pd, bx: P.x + ux * Lc, bz: P.z + uz * Lc, rel: null };
+  G.fish = { st: 'cast', ct: 0, t: 1, wait: (2.5 + Math.random() * 4.5) * rod.wait * (bait ? bait.wait : 1) * (pd.r > 30 ? 0.65 : 0.85) * (G.rc && G.rc.type === 'fish' && G.rc.stage === 'run' ? 0.55 : 1), win: rod.win, rare: rod.rare * (bait ? bait.rare : 1), pd, bx: P.x + ux * Lc, bz: P.z + uz * Lc, rel: null };
   P.yaw = Math.atan2(ux, uz); sfx.swing(); if (bait) pop(`${bait.ic} ${bait.n} takıldı`, P.x, P.y + 2.4, P.z, '#ffffff', 80);
 }
 function fishEnd(msg) { G.fish = null; if (!G.reel) fishHide(); if (msg) notice('Balık tutma', msg); }
@@ -5499,7 +5597,7 @@ function fishCatch() {
   save.fish = save.fish || {}; save.fishBest = save.fishBest || {}; save.fish[fi.id] = (save.fish[fi.id] || 0) + 1;
   const rec = save.fish[fi.id] > 1 && len > (save.fishBest[fi.id] || 0); if (len > (save.fishBest[fi.id] || 0)) save.fishBest[fi.id] = len;
   const fact = fi.facts[(save.fish[fi.id] - 1) % fi.facts.length];
-  if (fi.id === 'boot') notice('🥾 Eski bot! Çöpe attın', fact); else { (save.bag = save.bag || []).push({ id: fi.id, len }); notice(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, fact); }
+  if (fi.id === 'boot') notice('🥾 Eski bot! Çöpe attın', fact); else { if (G.rc && G.rc.type === 'fish' && G.rc.stage === 'run') { G.rc.score += len; G.rc.count++; } if (!(G.rc && G.rc.stage === 'run' && (save.bag || []).length >= BAG_MAX)) (save.bag = save.bag || []).push({ id: fi.id, len }); notice(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, fact); }
   pop(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, P.x, P.y + 2.9, P.z, '#ffffff', 130); sfx.coin(); burst(f.bx, 0.3, f.bz, '#9fe2ff', 14, 2.5);
   G.reel = { fi, len, u: 0, from: [f.bx, 0.1, f.bz] }; G.fish = null;
   if (fi.id !== 'boot') { bump('fish'); bump('fishkind', 1, fi.id); } else saveGame();
@@ -5669,7 +5767,7 @@ function wadeStep() { // the village pond is shallow: walking in it is slow and 
   G.wPx = P.x; G.wPz = P.z;
 }
 function houseAnim() {
-  wadeStep(); bigTreeStep(); swarmStep();
+  wadeStep(); bigTreeStep(); swarmStep(); raceStep();
   for (const m of [L.mansion].concat(L.remotes || [])) {
     if (!m) continue;
     if (m.globe) { m.globeSpin = (m.globeSpin || 0.012) * 0.985; if (m.globeSpin < 0.012) m.globeSpin = 0.012; m.globe.rotation.y += m.globeSpin; }
@@ -5701,7 +5799,7 @@ function actCtx() {
   if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : G.fish.st === 'cast' ? '🎣 Olta atılıyor...' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
   if (G.reel) return { lab: '🎣 Balık çekiliyor...', fn: () => {} };
   for (const T of [L.tackle, L.tackle2]) if (T && Math.hypot(P.x - T.x, P.z - T.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
-  if (L.raft && !G.raftOn && Math.hypot(P.x - L.raft.dx, P.z - L.raft.dz) < 4.8 && P.y < 1) { if (!(save.boats || []).length) return { lab: '🛶 Tekne gerekli: Olta Tüccarı satar', fn: () => notice('🛶 Tekne yok', 'Olta Tüccarı ucuz bir sal satıyor. Odun keserek de tekneni geliştirebilirsin.') }; return { lab: `🛶 ${BOATS[boatNow()].n} ile yüz`, fn: () => { G.raftOn = true; P.x = L.raft.dx; P.z = L.raft.dz; P.vx = P.vz = 0; sfx.box(); notice(`🛶 ${BOATS[boatNow()].n}`, 'Gölde yüzebilir ve oradan balık tutabilirsin. Kıyıya yürüyünce inersin.'); } }; }
+  if (L.raft && !G.raftOn && !(G.rc && G.rc.type === 'fish') && Math.hypot(P.x - L.raft.dx, P.z - L.raft.dz) < 4.8 && P.y < 1) { if (!(save.boats || []).length) return { lab: '🛶 Tekne gerekli: Olta Tüccarı satar', fn: () => notice('🛶 Tekne yok', 'Olta Tüccarı ucuz bir sal satıyor. Odun keserek de tekneni geliştirebilirsin.') }; return { lab: `🛶 ${BOATS[boatNow()].n} ile yüz`, fn: () => { G.raftOn = true; P.x = L.raft.dx; P.z = L.raft.dz; P.vx = P.vz = 0; sfx.box(); notice(`🛶 ${BOATS[boatNow()].n}`, 'Gölde yüzebilir ve oradan balık tutabilirsin. Kıyıya yürüyünce inersin.'); } }; }
   const pd = nearPond(); if (pd && !indoorsNow()) return { lab: (save.bag || []).length >= BAG_MAX ? '🎣 Çanta dolu!' : '🎣 Balık tut', fn: fishPress };
   const sp = nearSpot(); if (sp) return { lab: sp.lab, fn: () => doSpot(sp) };
   if (net.on && !G.mg && rugUnder()) return { lab: '🎹 Melodi yarışı başlat', fn: () => $('mgStart').click() };
@@ -6282,7 +6380,8 @@ function renderNet() {
   $('nTip').hidden = true;
   $('lobbyState').textContent = net.on && net.lobbyMode ? `Lobidesin · ${net.players.size + 1} oyuncu` : G.lobbyStatus === 'closed' ? 'Lobi şu an kapalı.' : G.lobbyStatus === 'banned' ? 'Lobiden yasaklısın.' : net.on ? 'Bir odadasın.' : 'Lobiye bağlı değilsin.';
   $('nLeave').hidden = !(isFull() || G.leaveUntil > Date.now());
-  $('mgStart').hidden = !net.on || !!G.mg;
+  $('mgStart').hidden = !net.on || !!G.mg || !!G.rc;
+  for (const id of ['rcRun', 'rcBoat', 'rcFish']) $(id).hidden = !net.on || !!G.mg || !!G.rc || !(L && L.hub);
   $('chatBtn').hidden = !net.on; if (!net.on) chatBar.hidden = true;
   $('lobbyJoin').hidden = net.on || G.lobbyBusy; $('nInvite').parentElement.hidden = !!net.lobbyMode;
   if (net.on) { $('nRoomTitle').textContent = 'Oda: ' + net.room + ' · ' + (net.players.size + 1) + ' oyuncu' + (net.mode === 'claude' ? ' · claude.ai ağı' : ''); $('nInvite').value = inviteText(); renderPlayers(true); }
