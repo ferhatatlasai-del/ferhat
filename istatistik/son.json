@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-01T12:00:34Z",
- "tr_saat": "01.12.2026 15:00",
+ "tarih": "2026-12-01T15:00:38Z",
+ "tr_saat": "01.12.2026 18:00",
  "toplam": {
-  "reels": 21017,
+  "reels": 21021,
   "gonderi": 0,
-  "short": 12149,
+  "short": 12152,
   "youtube_video": 0,
-  "hikaye": 2141,
-  "toplam": 35307,
+  "hikaye": 2150,
+  "toplam": 35323,
   "begeni": 310,
   "yorum": 30
  },
- "fark": 29,
+ "fark": 16,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -114,7 +114,7 @@
     "begeni": 10,
     "yorum": 0,
     "link": "https://www.instagram.com/reel/DgAaonlkhF3/",
-    "izlenme": 1691,
+    "izlenme": 1692,
     "erisim": 1524
    },
    {
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4502,
+    "izlenme": 4505,
     "erisim": 4010
    },
    {
@@ -159,7 +159,7 @@
     "yorum": 0,
     "link": "https://www.instagram.com/reel/Df8Gek5DMrG/",
     "izlenme": 306,
-    "erisim": 252
+    "erisim": 253
    },
    {
     "id": "18132390508855696",
@@ -366,8 +366,8 @@
    "id": "18174569200475862",
    "tarih": "2026-12-01T07:26:54Z",
    "baslik": "Shaker siphon for garden hose",
-   "izlenme": 9,
-   "erisim": 7,
+   "izlenme": 13,
+   "erisim": 10,
    "okundu": true,
    "yanit": 0
   },
@@ -375,8 +375,8 @@
    "id": "17880426285576443",
    "tarih": "2026-12-01T05:06:52Z",
    "baslik": "Toothpick Gun (Compliant mechanism)",
-   "izlenme": 15,
-   "erisim": 14,
+   "izlenme": 18,
+   "erisim": 17,
    "okundu": true,
    "yanit": 0
   },
@@ -384,8 +384,8 @@
    "id": "17881477656633953",
    "tarih": "2026-11-30T16:47:02Z",
    "baslik": "Toothbrush Travel Case",
-   "izlenme": 24,
-   "erisim": 19,
+   "izlenme": 26,
+   "erisim": 21,
    "okundu": true,
    "yanit": 0
   },
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1304,
+    "izlenme": 1307,
     "begeni": 19,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 15:00",
-  "govde": "Toplam 35.307 (+29) · Reels 21.017 · Short 12.149 · Hikaye 2.141 (2 bugün) · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.502"
+  "baslik": "📊 İzlenme raporu 18:00",
+  "govde": "Toplam 35.323 (+16) · Reels 21.021 · Short 12.152 · Hikaye 2.150 (2 bugün) · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.505"
  }
 }
