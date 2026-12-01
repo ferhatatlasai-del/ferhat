@@ -210,7 +210,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 .tb.on { background: color-mix(in srgb, var(--honey) 70%, transparent); }
 #setBtn { position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 52px);
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-family: var(--display); font-size: 1.25rem; cursor: pointer; }
-#pSettings, #pQuests, #pMap, #pNet, #pAdm { z-index: 7; }
+#pSettings, #pQuests, #pMap, #pNet, #pAdm, #pJr { z-index: 7; }
 #admBtn { position: fixed; z-index: 5; top: calc(40% + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: #ffd9d4; color: var(--bark); font-size: 1.15rem; cursor: pointer; }
 #admBtn[hidden], #chatBtn[hidden] { display: none; }
@@ -274,6 +274,14 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 #questBtn { position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 104px);
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-family: var(--display); font-size: 1.15rem; cursor: pointer; }
 #questBtn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+#jrBtn { position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 260px);
+  width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-family: var(--display); font-size: 1.15rem; cursor: pointer; }
+#jrBtn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+#actBtn { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(118px + env(safe-area-inset-bottom, 0px)); font-family: var(--display); font-size: 1.05rem; color: var(--bark); background: #bfeaff; border: 3px solid var(--bark); border-radius: 14px; box-shadow: 0 4px 0 var(--bark); padding: 8px 16px; cursor: pointer; white-space: nowrap; }
+#actBtn.hot { background: #ffd23f; animation: actPulse .35s infinite alternate; }
+#actBtn[hidden] { display: none; }
+@keyframes actPulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
+#actBtn:active { transform: translateX(-50%) translateY(2px); box-shadow: 0 2px 0 var(--bark); }
 #questBtn .dot { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: var(--heart); border: 2px solid var(--cream); }
 .quests { display: grid; gap: 8px; text-align: left; max-height: min(58vh, 30rem); overflow-y: auto; padding-right: 4px; }
 .hwallet { font-family: var(--display); font-size: 1.3rem; }
@@ -362,6 +370,8 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 <button id="homeBtn" type="button" hidden></button>
 <button id="mapBtn" type="button" aria-label="Harita (H)">&#128506;&#xFE0E;</button>
 <button id="questBtn" type="button" aria-label="Görevler">&#128220;<span class="dot" id="questDot" hidden></span></button>
+<button id="jrBtn" type="button" aria-label="Doğa defteri">&#128214;&#xFE0E;</button>
+<button id="actBtn" type="button" hidden></button>
 
 <div id="touch" hidden>
   <div class="grp"><div id="stick" aria-label="Yürüme kolu"><div id="knob"></div></div></div>
@@ -547,6 +557,10 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <div class="fr2"><button class="btn" id="admGift" type="button">Herkese sınırsız para + bal ver</button><button class="btn alt" id="admGiftEnd" type="button">Hediyeyi bitir</button></div>
         <div class="fr2"><button class="btn" id="admDay" type="button">Gündüzü başlat</button><button class="btn" id="admNight" type="button">Geceyi başlat</button><button class="btn" id="admSay" type="button">Herkese duyuru</button><button class="btn" id="admScareAll" type="button">Herkese korku</button><button class="btn alt" id="admClose" type="button">Lobiyi kapat</button></div>
       </div>
+      <div class="box" id="admWxBox">
+        <h3>Hava durumu (yalnızca sende)</h3>
+        <select id="admWx" aria-label="Hava durumu"><option value="">Otomatik (herkeste aynı)</option><option value="clear">Açık</option><option value="rain">Yağmur</option><option value="snow">Kar</option><option value="fog">Sis</option></select>
+      </div>
       <div class="box" id="admTpBox">
         <h3>Işınlanma (istediğin yere)</h3>
         <label class="small" for="admTpWho">Kim ışınlansın?</label>
@@ -574,6 +588,15 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
     <div class="quests" id="questList"></div>
     <p class="small">Görevleri bölgelerde ve Bal Köyü'nde ilerletirsin. Biten görevin ödülünü buradan al.</p>
     <button class="btn primary" id="questClose" type="button">Kapat</button>
+  </div>
+</div>
+
+<div class="panel" id="pJr" hidden>
+  <div class="card wide">
+    <h2>📖 Doğa Defteri</h2>
+    <div class="quests" id="jrList"></div>
+    <p class="small">Hayvanlarla tanış, balık tut, kurbağa yakala: defterin kendiliğinden dolar.</p>
+    <button class="btn primary" id="jrClose" type="button">Kapat</button>
   </div>
 </div>
 
@@ -821,6 +844,10 @@ const QUESTS = [
   { id: 'wolf', name: 'Kurt Kovucu', desc: "Geceleri Bal Köyü'ne gelen kurtlardan 5 tanesini yen", stat: 'wolf', goal: 5, reward: 40 },
   { id: 'decor', name: 'Konak Süsleyici', desc: "Bal Dükkânı'ndan konağın için 3 eşya al", stat: 'decor', goal: 3, reward: 40 },
   { id: 'fauna', name: 'Orman Dostu', desc: 'Ormandaki 12 hayvanın (geyik, tilki, kirpi, sincap) yanına git ve onlarla tanış', stat: 'fauna', goal: 12, reward: 50 },
+  { id: 'fish', name: 'Balıkçı', desc: "10 balık yakala (Bal Köyü'ndeki göletlerde)", stat: 'fish', goal: 10, reward: 30 },
+  { id: 'fishkind', name: 'Balık Koleksiyoncusu', desc: '5 farklı balık türü yakala', stat: 'fishkind', goal: 5, reward: 60 },
+  { id: 'frog', name: 'Kurbağa Dostu', desc: 'Yağmurlu havada göletlerin kıyısında 6 kurbağa yakala', stat: 'frog', goal: 6, reward: 30 },
+  { id: 'feed', name: 'Besleyici', desc: 'Dost olduğun orman hayvanlarını 5 kez besle', stat: 'feed', goal: 5, reward: 25 },
   { id: 'boss', name: 'Kahraman', desc: '2 boss yen', stat: 'boss', goal: 2, reward: 50 },
   { id: 'cloud', name: 'Bulut Tırmanıcısı', desc: "Bal Köyü'ndeki bir bulut parkurunun tepesindeki sandığa ulaş", stat: 'cloud', goal: 1, reward: 30 },
   { id: 'diamond', name: 'Elmas Usta', desc: "Demirciden Elmas Balta'yı al", stat: 'diamond', goal: 1, reward: 40 },
@@ -919,6 +946,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Enter' && net.on && state === 'play' && chatBar.hidden && pSet.hidden && pQuest.hidden && pMap.hidden && pNet.hidden && pAdm.hidden) { e.preventDefault(); openChat(); return; }
   if (!pSet.hidden) { if (e.code === 'Escape') closeSettings(); return; }
   if (!pQuest.hidden) { if (e.code === 'Escape' || e.code === 'KeyG') closeQuests(); return; }
+  if (!$('pJr').hidden) { if (e.code === 'Escape') closeJr(); return; }
+  if (e.code === 'KeyX' && splashDone && !e.repeat && state === 'play') { $('actBtn').click(); return; }
   if (e.code === 'KeyG' && splashDone) { openQuests(); return; }
   if (!pMap.hidden) { if (e.code === 'Escape' || e.code === 'KeyH') closeMap(); return; }
   if (!pAdm.hidden) { if (e.code === 'Escape' || e.code === 'KeyJ') closeAdm(); return; }
@@ -1208,7 +1237,8 @@ function drawHud() {
   const so = Math.max(0, Math.round(66 / Math.max(0.3, (glc.clientWidth || VW) / VW)) - 60); // on small screens the round buttons are bigger than the picture: keep these texts below them
   txt(L.hub ? 'Bal Köyü' : L.tut ? 'Öğretici' : `${lvlIdx + 1}/${LEVELS.length}`, VW - 14, 78 + so, 22, '#fff4dc', 'right');
   if (L.hub && net.on && net.lobbyMode) txt(`🌍 Lobi · ${net.players.size + 1} oyuncu`, VW - 14, 126 + so, 18, '#9fd0ff', 'right');
-  if (L.hub) txt(isNight() ? `☾ Gece · sabaha ${mmss(clockLeft() * 1000)}${clockTag()}` : `☀ Gündüz · geceye ${mmss(clockLeft() * 1000)}${clockTag()}`, VW - 14, 102 + so, 18, isNight() ? '#c9d6ff' : '#fff27a', 'right');
+  const wxTag = (L.hub && G.wx && G.wx.type !== 'clear' && G.wx.amt > 0.4 ? ' ' + WX[G.wx.type].split(' ')[0] : '') + (L.hub && L.pack && isNight() ? ' 🐺' : '');
+  if (L.hub) txt((isNight() ? `☾ Gece · sabaha ${mmss(clockLeft() * 1000)}${clockTag()}` : `☀ Gündüz · geceye ${mmss(clockLeft() * 1000)}${clockTag()}`) + wxTag, VW - 14, 102 + so, 18, isNight() ? '#c9d6ff' : '#fff27a', 'right');
   const b = L.boss;
   if (b && b.active && !b.defeated) {
     const bw = 300, bx = VW / 2 - bw / 2, by = 64;
@@ -1308,7 +1338,7 @@ const grp = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.po
 function applyView() {
   if (!G.scene || !G.scene.fog || !G.fogBase) return;
   const v = save.viewDist || 1;
-  G.scene.fog.near = G.fogBase[0] * v; G.scene.fog.far = G.fogBase[1] * v;
+  G.scene.fog.near = G.fogBase[0] * v; G.scene.fog.far = G.fogBase[1] * v; G.fogRef = [G.scene.fog.near, G.scene.fog.far];
   G.cam.far = Math.max(300, G.fogBase[1] * v + 80); G.cam.updateProjectionMatrix();
 }
 const viewWord = v => v < 0.8 ? 'Yakın' : v < 1.3 ? 'Normal' : v < 1.9 ? 'Uzak' : 'Çok uzak';
@@ -1390,8 +1420,8 @@ function mergeHub() {
   const keep = new Set([G.forestGroup, G.moonMesh, G.moonHalo, G.sunMesh, G.doorGlow, G.blob, G.marker, G.trail, G.stars, G.homeMark].filter(Boolean));
   for (const c of G.clouds || []) keep.add(c);
   for (const it of L.items || []) if (it.mesh) keep.add(it.mesh);
-  for (const o of [...(L.portals || []).map(q => q.disc), ...(L.mts || []).map(q => q.glow), ...(L.parks || []).map(q => q.glow), ...(L.turtles || []).map(q => q.mesh), ...(L.rabbits || []).map(q => q.mesh), ...(L.fauna || []).map(q => q.mesh), ...(L.babies || []).map(q => q.mesh), L.burrow && L.burrow.mesh, ...(L.stores || []).map(q => q.keeper)]) if (o) keep.add(o);
-  const m = L.mansion; if (m) for (const o of [...(m.doors || []).map(d => d.g), ...(m.fish || []), m.jet, m.glow]) if (o) keep.add(o);
+  for (const o of [...(L.portals || []).map(q => q.disc), ...(L.mts || []).map(q => q.glow), ...(L.parks || []).map(q => q.glow), ...(L.turtles || []).map(q => q.mesh), ...(L.rabbits || []).map(q => q.mesh), ...(L.fauna || []).map(q => q.mesh), ...(L.frogs || []).map(q => q.mesh), ...(L.babies || []).map(q => q.mesh), L.burrow && L.burrow.mesh, ...(L.stores || []).map(q => q.keeper)]) if (o) keep.add(o);
+  const m = L.mansion; if (m) for (const o of [...(m.doors || []).map(d => d.g), ...(m.fish || []), m.jet, m.glow, m.globe, m.hammock, m.lampHalo]) if (o) keep.add(o);
   const t0 = performance.now(), r = mergeStatic(G.world, keep);
   G.mergeInfo = { ...r, ms: Math.round(performance.now() - t0) };
 }
@@ -1505,6 +1535,10 @@ const DECOR = [
   { id: 'lamp', ic: '⭐', name: 'Yıldız lambası', price: 40, desc: 'Üst katın tavanında parlayan bir yıldız.' },
   { id: 'aquarium', ic: '🐠', name: 'Akvaryum', price: 60, desc: 'İçinde yüzen renkli balıklar.' },
   { id: 'piano', ic: '🎹', name: 'Piyano', price: 80, desc: 'Salona kocaman siyah bir piyano. Yanına git, çalsın!' },
+  { id: 'hammock', ic: '🛏️', name: 'Hamak', price: 45, desc: 'Salonun arkasına gerilmiş rengârenk bir hamak. Yanına gidip yat!' },
+  { id: 'bookcase', ic: '📚', name: 'Kitaplık', price: 50, desc: 'Dolu bir kitaplık. Yanında kitap okuyup ilginç şeyler öğren.' },
+  { id: 'globe', ic: '🌍', name: 'Dünya küresi', price: 30, desc: 'Dönen bir küre. Çevirince bir bilgi öğrenirsin.' },
+  { id: 'mushlamp', ic: '🍄', name: 'Mantar lambası', price: 35, desc: 'Parlayan kocaman bir mantar lamba. Aç, kapat!' },
   { id: 'fountain', ic: '⛲', name: 'Bal çeşmesi', price: 120, desc: 'Konağının önünde bal fışkıran altın bir çeşme.' },
 ];
 function npcBear(fur, apron) {
@@ -1611,6 +1645,10 @@ function mansionBoxes(m) { // furniture you bump into and stand on
   ];
   if (d.includes('piano')) out.push(r(-5.6, zb, -3.6, zb + 1.1, 0, 1.25));
   if (d.includes('aquarium')) out.push(r(-5.9, -2.0, -4.7, 0.2, 0, 1.6));
+  if (d.includes('hammock')) out.push(r(-2.3, -6.1, 0.9, -5.3, 0, 0.5));
+  if (d.includes('bookcase')) out.push(r(7.0, -3.4, 7.6, -1.0, 0, 2.3));
+  if (d.includes('globe')) out.push(r(5.2, -1.8, 6.0, -1.0, 0, 1.1));
+  if (d.includes('mushlamp')) out.push(r(6.3, 3.4, 7.0, 4.1, 0, 1.2));
   if (d.includes('fountain')) out.push(r(-1.4, hd + 3.6, 1.4, hd + 6.4, 0, 0.8));
   return out;
 }
@@ -1717,13 +1755,34 @@ function mansionModel(parent, h) {
   h.fish = [];
   if (d.includes('aquarium')) {
     box(trim, 1.2, 0.6, 2.2, -5.3, 0.3, -0.9); box('#9fe2ff', 1.15, 1.0, 2.15, -5.3, 1.1, -0.9, { transparent: true, opacity: 0.5, emissive: '#1a5a7a' }); box('#e8d39a', 1.1, 0.1, 2.1, -5.3, 0.65, -0.9);
-    for (let k = 0; k < 5; k++) { const f = mk('sph', ['#ff7b3d', '#ffd23f', '#ff5fa2', '#7fd3ff', '#ffffff'][k], [0.1, 0.08, 0.16], [-5.3, 0.9 + k * 0.1, -0.9], t, { emissive: '#3a2a00' }); f.userData = { k, y: 0.85 + (k % 3) * 0.18 }; h.fish.push(f); }
+    const mine = !h.decor ? FISH.filter(x => x.id !== 'boot' && (save.fish || {})[x.id]).map(x => x.col) : [], cols = mine.length ? mine : ['#ff7b3d', '#ffd23f', '#ff5fa2', '#7fd3ff', '#ffffff'];
+    for (let k = 0; k < cols.length; k++) { const f = mk('sph', cols[k], [0.1, 0.08, 0.16], [-5.3, 0.9 + k * 0.1, -0.9], t, { emissive: '#3a2a00' }); f.userData = { k, y: 0.85 + (k % 3) * 0.18 }; h.fish.push(f); }
   }
   if (d.includes('piano')) {
     const pz = zb + 0.55; box('#1a1a1a', 2.0, 0.85, 1.0, -4.6, 0.82, pz); box('#1a1a1a', 2.0, 0.6, 0.15, -4.6, 1.5, pz - 0.42);
     for (const x of [-5.5, -3.7]) box('#1a1a1a', 0.12, 0.42, 0.12, x, 0.2, pz + 0.3);
     box('#ffffff', 1.85, 0.06, 0.28, -4.6, 1.26, pz + 0.42); for (let k = 0; k < 9; k++) if (k % 7 !== 2) box('#111111', 0.08, 0.05, 0.16, -5.4 + k * 0.2, 1.3, pz + 0.36);
     box('#5c3a1c', 1.0, 0.45, 0.4, -4.6, 0.23, pz + 1.0);
+  }
+  h.globe = h.hammock = h.lampHalo = null;
+  if (d.includes('hammock')) {
+    for (const x of [-2.4, 1.0]) box('#5c3a1c', 0.14, 1.5, 0.14, x, 0.75, -5.9);
+    const hm = grp(t, -0.7, 0.95, -5.8); h.hammock = hm; mk('box', '#f08a5d', [3.0, 0.07, 0.75], [0, -0.45, 0], hm); mk('box', '#ffd23f', [3.0, 0.075, 0.12], [0, -0.45, 0], hm); mk('box', '#e85d75', [3.0, 0.08, 0.08], [0, -0.45, 0.3], hm); mk('box', '#fff4dc', [0.5, 0.12, 0.3], [-1.0, -0.37, 0], hm);
+    for (const s of [-1, 1]) for (const z of [-0.3, 0.3]) mk('cyl', '#d9c3a0', [0.02, 0.3, 0.02], [s * 1.55, -0.28, z], hm).rotation.z = s * 0.7;
+  }
+  if (d.includes('bookcase')) {
+    box('#7a4a24', 0.6, 2.3, 2.4, 7.3, 1.15, -2.2); const cols = ['#e63946', '#4dabf7', '#ffd23f', '#69db7c', '#9775fa', '#ff922b', '#38d9a9', '#f783ac'];
+    for (let r = 0; r < 4; r++) { box('#5c3a1c', 0.62, 0.05, 2.3, 7.28, 0.35 + r * 0.55, -2.2); for (let k = 0; k < 8; k++) box(cols[(k + r * 3) % 8], 0.34, 0.38 + (k % 3) * 0.04, 0.2, 7.12, 0.58 + r * 0.55, -3.15 + k * 0.28); }
+  }
+  if (d.includes('globe')) {
+    box('#6b4220', 0.55, 0.9, 0.55, 5.6, 0.45, -1.4); const gg = grp(t, 5.6, 1.4, -1.4); h.globe = gg; gg.rotation.z = 0.4;
+    mk('sph', '#4aa3df', [0.42, 0.42, 0.42], [0, 0, 0], gg); for (const [x, y, z, s] of [[0.2, 0.15, 0.32, 0.17], [-0.3, 0.05, 0.25, 0.14], [0.1, -0.22, -0.34, 0.16], [-0.32, 0.22, -0.18, 0.12]]) mk('sph', '#5fbf5a', [s, s * 0.8, 0.07], [x, y, z], gg);
+    mk('torus', '#ffd23f', [0.5, 0.5, 0.5], [0, 0, 0], gg).rotation.x = Math.PI / 2;
+  }
+  if (d.includes('mushlamp')) {
+    box('#f2e7d0', 0.22, 0.9, 0.22, 6.65, 0.45, 3.75); mk('hemi', '#e8434f', [0.55, 0.38, 0.55], [6.65, 0.9, 3.75], t, { emissive: '#4a0a10' });
+    for (const [x, z] of [[0.2, 0.15], [-0.18, 0.22], [0.0, -0.3], [-0.25, -0.1]]) mk('sph', '#ffffff', [0.07, 0.04, 0.07], [6.65 + x, 1.2 - Math.hypot(x, z) * 0.3, 3.75 + z], t, { emissive: '#aaaaaa' });
+    h.lampHalo = mk('sph', '#ffe9a0', [0.85, 0.65, 0.85], [6.65, 1.0, 3.75], t, { transparent: true, opacity: 0.28, emissive: '#ffd860' }); h.lampHalo.castShadow = false; h.lampOn = true;
   }
   h.rugKeys = null;
   if (d.includes('rug')) { // a rug that is a floor piano: step on the keys and they play
@@ -2543,7 +2602,14 @@ function buildHub() {
     const a = burrow.yaw + (id - 2) * 0.62, hx = burrow.x + Math.sin(a) * 2.1, hz = burrow.z + Math.cos(a) * 2.1, ok = home.includes(id);
     babies.push({ id, lx: x, lz: z, hx, hz, x: ok ? hx : x, y: 0, z: ok ? hz : z, yaw: ok ? a : rr2() * 6.28, st: ok ? 'home' : 'lost', t: rr2() * 5, hop: 0 });
   }
-  return { def: HUB, hub: true, forest: forestInfo, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
+  const ponds = [], rrp = rng(61);
+  for (let i = 0; ponds.length < 2 && i < 12000; i++) {
+    const relax = i > 6000, x = (rrp() - 0.5) * 2 * 100, z = (rrp() - 0.5) * 2 * 100, r = 4.2 + rrp() * 1.4;
+    if (Math.hypot(x, z) < (relax ? 20 : 38) || ponds.some(q => Math.hypot(x - q.x, z - q.z) < (relax ? 40 : 70))) continue;
+    let ok = true; for (let k = 0; k < 10 && ok; k++) { const a = k / 10 * 6.283, px = x + Math.cos(a) * (r + 1.2), pz = z + Math.sin(a) * (r + 1.2); ok = clear(px, pz) && offPath(px, pz) && offMan(px, pz); }
+    if (ok && clear(x, z) && freeOf(x, z, r + 2.5)) ponds.push({ id: ponds.length, x, z, r });
+  }
+  return { def: HUB, hub: true, forest: forestInfo, ponds, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
 }
 function mkBoss(type, c) {
   const base = { type, c, x: c.x, z: c.zc - 3, y: c.y, vx: 0, vz: 0, vy: 0, t: 0, inv: 0, active: false, defeated: false, deadT: 0, yaw: 0, tx: 0, tz: 0, state: type === 'mush' ? 'walk' : type === 'queen' ? 'hover' : 'aim' };
@@ -3039,8 +3105,8 @@ function clockStep() {
   if (clockSynced()) save.clock = (net.hostClock.ck + (Date.now() - net.hostClock.t) / 1000) % CYC; // same time of day as the room founder
   else save.clock = ((save.clock || 0) + DT) % CYC;
   if (!L.hub) return;
-  if (!was && isNight()) { nightMsg = 300; nightTxt = 'Gece oldu! Kurtlar geliyor'; sfx.howl(); }
-  if (was && !isNight()) { nightMsg = 200; nightTxt = 'Günaydın! Kurtlar ormana kaçtı'; sfx.flag(); }
+  if (!was && isNight()) { nightMsg = 300; nightTxt = 'Gece oldu! Kurtlar geliyor'; sfx.howl(); if (L) { L.pack = Math.random() < 0.3; if (L.pack) { nightMsg = 380; nightTxt = '🐺 Kurt sürüsü geliyor! Eve gir ya da savaş'; } } }
+  if (was && !isNight()) { nightMsg = 200; nightTxt = 'Günaydın! Kurtlar ormana kaçtı'; sfx.flag(); if (L) L.pack = false; }
 }
 const inRemote = (x, z, y) => !!(L.remotes && L.remotes.some(rm => y < MAN.h && inRect(rm, MAN, x, z)));
 const inRect = (hs, D, x, z, pad = 0) => { const c = Math.cos(hs.yaw), sn = Math.sin(hs.yaw), dx = x - hs.x, dz = z - hs.z, lx = dx * c - dz * sn, lz = dx * sn + dz * c; return Math.abs(lx) < D.hw + pad && Math.abs(lz) < D.hd + pad; };
@@ -3102,8 +3168,8 @@ function wolfStep() {
   const inStore = (x, z) => L.stores && L.stores.some(s => inRect(s, s.D || STORE, x, z, 0.3));
   const inHouse = houseIdxAt(P.x, P.z, P.y) >= 0 || inStore(P.x, P.z) || inRemote(P.x, P.z, P.y), safe = inHouse || P.y > 2.4 || P.dead;
   L.wolfT = (L.wolfT || 0) - DT;
-  if (night && L.wolfT <= 0 && L.wolves.filter(w => !w.gone && w.hp > 0).length < WOLF_MAX) {
-    L.wolfT = 5;
+  if (night && L.wolfT <= 0 && L.wolves.filter(w => !w.gone && w.hp > 0).length < (L.pack ? 11 : WOLF_MAX)) {
+    L.wolfT = L.pack ? 2.2 : 5;
     for (let k = 0; k < 12; k++) {
       const a = Math.random() * 6.28, d = 30 + Math.random() * 25, x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d;
       if (Math.abs(x) > L.R - 8 || Math.abs(z) > L.R - 8 || hubBlocked(x, z, 1)) continue;
@@ -3169,7 +3235,7 @@ function hubStep() {
   if (net.homesDirty) { rebuildHub(); return; }
   if (activeId && !G.nextTry) G.nextTry = Date.now() + 1500;
   if (activeId && !net.on && !G.lobbyBusy && !G.noAuto && Date.now() > (G.nextTry || 0) && !(G.leaveUntil > Date.now())) { G.nextTry = Date.now() + 6000; goLobby(); } // the lobby is compulsory
-  turtleStep(); rabbitStep(); wolfStep(); sleepStep(); doorStep(); rugStep(); forestHomeSync(); tpBtnSync(); faunaStep(); specStep(); if (G.mg && !net.on) mgEnd(0);
+  turtleStep(); rabbitStep(); wolfStep(); sleepStep(); doorStep(); rugStep(); forestHomeSync(); tpBtnSync(); faunaStep(); specStep(); if (G.mg && !net.on) mgEnd(0); fishStep(); frogStep(); sitStep(); houseAnim(); wxStep(); actSync();
   save.peaks = save.peaks || {};
   for (const m of L.mts) {
     const ch = m.chest;
@@ -3795,6 +3861,8 @@ function buildScene() {
       pk.glow = mk('torus', '#fff27a', [1.3, 1.3, 1.3], [0, 0.05, 0], c, { emissive: '#8a7a20' }); pk.glow.rotation.x = Math.PI / 2; pk.glow.castShadow = false; }
     for (const t of L.turtles) { t.mesh = turtleModel(t.hue); t.mesh.scale.setScalar(t.s); W.add(t.mesh); }
     for (const r of L.rabbits) { r.mesh = rabbitModel(r.fur); r.mesh.scale.setScalar(r.s); W.add(r.mesh); }
+    for (const pd of L.ponds || []) pondMesh(pd, W);
+    L.frogs = []; for (const pd of L.ponds || []) for (let k = 0; k < 4; k++) { const fr = { id: pd.id * 4 + k, pd, ta: k * 1.57 + 0.4, y: 0, hop: 0, hopLen: 0.4, wait: Math.random() * 2, goneT: 0, yaw: 0, tx: 0, tz: 0 }; fr.x = pd.x + Math.cos(fr.ta) * (pd.r + 1.2); fr.z = pd.z + Math.sin(fr.ta) * (pd.r + 1.2); fr.tx = fr.x; fr.tz = fr.z; fr.mesh = frogModel(); fr.mesh.visible = false; W.add(fr.mesh); L.frogs.push(fr); }
     L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
     { const n = 420, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, e = 0.08 + Math.random() * 1.4; pos.set([Math.cos(a) * Math.cos(e) * 150, Math.sin(e) * 150, Math.sin(a) * Math.cos(e) * 150], k * 3); }
       const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -3934,8 +4002,9 @@ function render3D(alpha = 1, dtMs = 16.667) {
     if (d < rs && d > 1e-4) cp.set(m.cx + dx / d * rs, cp.y, m.cz + dz / d * rs);
   }
   G.homeLight.intensity += ((hin ? 1.6 : 0) - G.homeLight.intensity) * fk(0.15);
+  wxDraw(); fireDraw();
   if (L.hub) {
-    const nn = nightAmt(); applyNight(nn); drawWolves();
+    const nn = nightAmt(); applyNight(nn); wxSky(nn); drawWolves();
     G.lamp.intensity = nn * 1.25; G.lamp.position.set(PX, PY + 2.6, PZ);
     if (G.stars) G.stars.position.set(G.ct.x, 0, G.ct.z);
     if (G.homeFlag) G.homeFlag.rotation.y = Math.sin(fI * 0.07) * 0.3;
@@ -4397,6 +4466,7 @@ function mapView(c, bb, [vx, vy, vw, vh], side, me, opt, fs) {
       c.strokeStyle = '#3d2a1a'; c.lineWidth = 1; c.strokeRect(-HOUSE.hw * sc, -HOUSE.hd * sc, 2 * HOUSE.hw * sc, 2 * HOUSE.hd * sc); c.restore();
     }
     if (!opt.board) for (const t of L.turtles || []) dot(t.x, t.z, 3, '#5aa65e', '#2c5c44');
+    if (!opt.board) for (const pd of L.ponds || []) dot(pd.x, pd.z, 4.5, '#4aa3df', '#1b5a8a');
     if (!opt.board) for (const r of L.rabbits || []) dot(r.x, r.z, 2.6, '#eadfce', '#6b5a48');
     for (const b of L.babies || []) if (b.st !== 'home') dot(b.x, b.z, fs * 0.38, '#ff8fb8', '#8a2d55');
     for (const pt of L.portals) { dot(pt.x, pt.z, fs * 0.62, pt.locked ? '#9a9a9a' : LEVELS[pt.i].grass, pt.locked ? '#555' : '#3d2a1a'); label(String(pt.i + 1), pt.x, pt.z, fs * 0.8, pt.locked ? '#dddddd' : '#ffffff'); }
@@ -4451,7 +4521,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v98'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v99'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -4761,7 +4831,7 @@ function renderAdm() {
   const durTxt = () => `${Math.max(1, Math.round(+$('admDur').value || 1))} ${$('admUnit').selectedOptions[0].textContent}`;
   $('admState').textContent = (save.lobbyClosedByMe ? 'Lobi KAPALI (yeni gelenler giremez). ' : 'Lobi açık. ') + (net.on && net.lobbyMode ? `Bağlısın · ${net.players.size + 1} oyuncu.` : 'Şu an lobiye bağlı değilsin.');
   $('admClose').textContent = save.lobbyClosedByMe ? 'Lobiyi aç' : 'Lobiyi kapat';
-  for (const id of ['admGift', 'admGiftEnd', 'admClose', 'admScareAll', 'admAccsBox', 'admDay', 'admNight']) $(id).hidden = !isFull();
+  for (const id of ['admGift', 'admGiftEnd', 'admClose', 'admScareAll', 'admAccsBox', 'admDay', 'admNight', 'admWxBox']) $(id).hidden = !isFull();
   $('admAccsBox').hidden = !G.admin;
   const box = $('admPlayers'); box.innerHTML = '';
   if (!net.players.size) box.append(el('p', 'Lobide başka oyuncu yok.', 'small'));
@@ -4960,6 +5030,263 @@ $('mgStart').onclick = () => { if (!net.on || G.mg) return; sendGame({ k: 'start
 $('mgJoin').onclick = () => { const g = G.mg; if (!g || g.me) return; g.me = true; $('mgJoin').hidden = true; mgSay('Katıldın! Yarış başlayınca notaları dinle.'); sendGame({ k: 'join', id: g.id, c: save.code, n: save.name }); };
 $('mgClose').onclick = () => { const g = G.mg; if (!g) return $('mgBox').hidden = true; if (g.mine && g.stage !== 'done') sendGame({ k: 'end', id: g.id, win: [], names: {}, r: g.r, x: 1 }); mgEnd(0); };
 
+/* ---------- fishing, ponds and frogs ---------- */
+const FISH = [
+  { id: 'sardine', n: 'Sardalya', ic: '🐟', col: '#7fd3ff', w: 34, coin: 1, len: [8, 16], note: 'Sürüler halinde yüzer.' },
+  { id: 'trout', n: 'Alabalık', ic: '🐠', col: '#ff7b3d', w: 26, coin: 3, len: [20, 40], note: 'Temiz, soğuk sularda yaşamayı sever.' },
+  { id: 'carp', n: 'Sazan', ic: '🐟', col: '#ffd23f', w: 18, coin: 4, len: [30, 70], note: 'Gölette uzun yıllar yaşayabilir.' },
+  { id: 'puffer', n: 'Balon balığı', ic: '🐡', col: '#ff5fa2', w: 12, coin: 6, len: [15, 30], note: 'Korkunca su çekip balon gibi şişer.' },
+  { id: 'golden', n: 'Altın balık', ic: '🌟', col: '#fff27a', w: 4, coin: 20, len: [12, 25], note: 'Çok nadirdir: yakalayan şanslıdır!' },
+  { id: 'boot', n: 'Eski bot', ic: '🥾', col: '#8a6a4a', w: 6, coin: 0, len: [25, 30], note: 'Balık değil ama ilginç bir buluntu.' },
+];
+const FACTS = ['Bir arı bütün hayatında yalnızca yarım çay kaşığı kadar bal yapar.', 'Geyiklerin boynuzları her yıl dökülür ve yeniden uzar.', 'Tilkiler kuyruğunu battaniye gibi burnuna sarıp ısınır.', 'Bir kirpinin sırtında beş bin kadar diken olabilir.', 'Sincaplar sakladıkları palamutların bir kısmını unutur; böylece yeni ağaçlar büyür.', 'Ayılar kışın uzun bir uykuya yatar: buna kış uykusu denir.', 'Bal doğru saklanırsa yıllarca bozulmaz.', 'Arılar çiçekten çiçeğe uçarken bitkilerin tohum yapmasına yardım eder.', 'Kurbağalar derileriyle de nefes alabilir.', 'Her kar tanesi altı köşelidir.', 'Ay, Dünya\'nın etrafında yaklaşık 27 günde bir tur atar.', 'Ateşböcekleri vücutlarında ışık üretir.', 'Kutup ayısının derisi aslında siyahtır.', 'Balıkların iç kulakları vardır; suyun titreşimini hisseder.', 'Tilkiler karanlıkta gözlerindeki yansıtıcı tabaka sayesinde iyi görür.', 'Yağmur damlaları bulutlardan yere yaklaşık yarım dakikada iner.'];
+function pondMesh(pd, W) {
+  const c = (g, col, s, p, o) => { const m = mk(g, col, s, p, W, o); m.castShadow = false; return m; };
+  c('cyl', '#e6d29a', [pd.r + 0.9, 0.03, pd.r + 0.9], [pd.x, 0.03, pd.z]);
+  c('cyl', '#3aa7d8', [pd.r, 0.05, pd.r], [pd.x, 0.05, pd.z], { transparent: true, opacity: 0.88, emissive: '#0e4f78' });
+  const r = rng(pd.id * 7 + 3);
+  for (let k = 0; k < 12; k++) { const a = r() * 6.283, d = pd.r + 0.7 + r() * 0.5; c('ico', '#9a9a95', [0.22 + r() * 0.2, 0.16, 0.22 + r() * 0.2], [pd.x + Math.cos(a) * d, 0.1, pd.z + Math.sin(a) * d]); }
+  for (let k = 0; k < 4; k++) { const a = r() * 6.283, d = r() * (pd.r - 1.2); c('cyl', '#3f9f4a', [0.4, 0.02, 0.4], [pd.x + Math.cos(a) * d, 0.09, pd.z + Math.sin(a) * d]); c('sph', '#ff8fc8', [0.1, 0.07, 0.1], [pd.x + Math.cos(a) * d, 0.13, pd.z + Math.sin(a) * d]); }
+  for (let k = 0; k < 9; k++) { const a = r() * 6.283, d = pd.r + 0.4; const x = pd.x + Math.cos(a) * d, z = pd.z + Math.sin(a) * d; for (let q = 0; q < 3; q++) c('cone', '#4f9d3a', [0.07, 0.9 + r() * 0.5, 0.07], [x + (q - 1) * 0.12, 0.5, z + (r() - 0.5) * 0.15]); c('cyl', '#7a4a24', [0.06, 0.4, 0.06], [x, 1.0, z]); }
+}
+function frogModel() {
+  const g = new THREE.Group(), b = grp(g);
+  mk('sph', '#4caf50', [0.17, 0.11, 0.22], [0, 0.12, 0], b); mk('sph', '#a5d6a7', [0.12, 0.05, 0.14], [0, 0.07, 0.03], b); mk('sph', '#4caf50', [0.13, 0.1, 0.12], [0, 0.17, 0.17], b);
+  for (const s of [-1, 1]) { mk('sph', '#ffffff', [0.05, 0.05, 0.05], [s * 0.07, 0.26, 0.17], b); mk('sph', '#14100c', [0.025, 0.03, 0.025], [s * 0.07, 0.265, 0.2], b); mk('sph', '#3b8f3f', [0.07, 0.05, 0.16], [s * 0.15, 0.05, -0.1], b); }
+  g.userData = { body: b }; return g;
+}
+function frogStep() {
+  const act = L.hub && wxAmt('rain') > 0.5;
+  for (const f of L.frogs || []) {
+    const m = f.mesh; if (f.goneT > 0) { f.goneT -= DT; m.visible = false; continue; }
+    m.visible = act && Math.abs(f.x - P.x) + Math.abs(f.z - P.z) < 80; if (!act) continue;
+    const d = Math.hypot(P.x - f.x, P.z - f.z);
+    if (d < 1.15 && P.y < 1.4 && !P.dead) { f.goneT = 90; sfx.coin(); addCoins(1, f.x, 1.2, f.z); pop('Kurbağa yakalandı!', f.x, 1.9, f.z, '#ffffff', 90); burst(f.x, 0.3, f.z, '#9ee08a', 10, 2); bump('frog', 1, f.id); continue; }
+    if (f.hop > 0) {
+      f.hop -= DT; const dx = f.tx - f.x, dz = f.tz - f.z, dd = Math.hypot(dx, dz) || 1, sp = Math.min(dd, 3.2 * DT); f.x += dx / dd * sp; f.z += dz / dd * sp; f.yaw = Math.atan2(dx, dz); f.y = Math.sin(Math.max(0, 1 - f.hop / f.hopLen) * Math.PI) * 0.28;
+      if (f.hop <= 0) { f.y = 0; f.wait = 0.5 + Math.random() * 2; }
+    } else {
+      f.wait -= DT; const scared = d < 4;
+      if (f.wait <= 0 || scared) { f.ta += (Math.random() - 0.5) * 1.2 + (scared ? 0.8 : 0); const rr = f.pd.r + 0.7 + Math.random() * 1.8; f.tx = f.pd.x + Math.cos(f.ta) * rr; f.tz = f.pd.z + Math.sin(f.ta) * rr; f.hop = f.hopLen = scared ? 0.3 : 0.45; }
+    }
+    m.position.set(f.x, f.y, f.z); m.rotation.y = f.yaw;
+  }
+}
+const nearPond = () => { if (!L || !L.ponds || !P) return null; for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r + 3.6 && P.y < 1.5) return pd; return null; };
+function fishStart(pd) {
+  const a = Math.atan2(P.x - pd.x, P.z - pd.z);
+  G.fish = { st: 'wait', t: 2.5 + Math.random() * 4.5, pd, bx: pd.x + Math.sin(a) * (pd.r - 1.5), bz: pd.z + Math.cos(a) * (pd.r - 1.5) };
+  P.yaw = Math.atan2(G.fish.bx - P.x, G.fish.bz - P.z); sfx.swing(); pop('Olta atıldı...', P.x, P.y + 2.4, P.z, '#bfeaff', 80);
+}
+function fishEnd(msg) { G.fish = null; if (G.bobber) G.bobber.visible = false; if (msg) notice('Balık tutma', msg); }
+function fishCatch() {
+  const f = G.fish, tot = FISH.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot, fi = FISH[0];
+  for (const x of FISH) { r -= x.w; if (r < 0) { fi = x; break; } }
+  const len = Math.round(fi.len[0] + Math.random() * (fi.len[1] - fi.len[0]));
+  save.fish = save.fish || {}; save.fishBest = save.fishBest || {}; save.fish[fi.id] = (save.fish[fi.id] || 0) + 1;
+  const rec = save.fish[fi.id] > 1 && len > (save.fishBest[fi.id] || 0); if (len > (save.fishBest[fi.id] || 0)) save.fishBest[fi.id] = len;
+  if (fi.coin) addCoins(fi.coin, P.x, P.y + 2.2, P.z);
+  pop(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, P.x, P.y + 2.9, P.z, '#ffffff', 130); sfx.coin(); burst(f.bx, 0.3, f.bz, '#9fe2ff', 14, 2.5);
+  G.fish = null; if (G.bobber) G.bobber.visible = false;
+  if (fi.id !== 'boot') { bump('fish'); bump('fishkind', 1, fi.id); } else saveGame();
+}
+function fishPress() {
+  const f = G.fish;
+  if (!f) { const pd = nearPond(); if (pd) fishStart(pd); return; }
+  if (f.st === 'wait') fishEnd('Çok erken çektin, balık kaçtı!'); else fishCatch();
+}
+function fishStep() {
+  const f = G.fish; if (!f) return;
+  if (P.dead || Math.hypot(P.x - f.pd.x, P.z - f.pd.z) > f.pd.r + 5.5) return fishEnd(P.dead ? '' : 'Çok uzaklaştın, olta toplandı.');
+  f.t -= DT;
+  if (f.st === 'wait' && f.t <= 0) { f.st = 'bite'; f.t = 1.4; sfx.honey(); tone(880, 0.12, 'triangle', null, 0.08); }
+  else if (f.st === 'bite' && f.t <= 0) return fishEnd('Balık kaçtı... Bir dahaki sefere daha hızlı ol!');
+  if (!G.bobber || G.bobber.parent !== G.world) { G.bobber = new THREE.Group(); mk('sph', '#ffffff', [0.12, 0.12, 0.12], [0, 0, 0], G.bobber); mk('sph', '#e63946', [0.12, 0.07, 0.12], [0, 0.07, 0], G.bobber); G.world.add(G.bobber); }
+  G.bobber.visible = true; G.bobber.position.set(f.bx, 0.09 + (f.st === 'bite' ? Math.sin(frame * 0.9) * 0.1 - 0.08 : Math.sin(frame * 0.1) * 0.02), f.bz);
+}
+
+/* ---------- house spots: sit, read, spin, lamp ---------- */
+function houseSpots(m) {
+  const d = m.decor || save.decor || [], c = Math.cos(m.yaw), sn = Math.sin(m.yaw), T = (lx, lz) => [m.x + lx * c + lz * sn, m.z - lx * sn + lz * c], F = (fx, fz) => Math.atan2(fx * c + fz * sn, -fx * sn + fz * c), out = [];
+  const add = (o, lx, lz) => { const [x, z] = T(lx, lz); out.push(Object.assign({ x, z, m }, o)); };
+  for (const lz of [0.55, 1.4, 2.25]) add({ k: 'sit', lab: '🛋 Otur', y: 0.75, yaw: F(-1, 0), r: 1.5 }, 4.15, lz);
+  if (d.includes('hammock')) add({ k: 'sit', lab: '🛏 Hamağa yat', y: 0.52, yaw: F(0, 1), r: 2.0, zzz: true }, -0.7, -5.75);
+  if (d.includes('bookcase')) add({ k: 'book', lab: '📚 Kitap oku', r: 1.4 }, 6.3, -2.2);
+  if (d.includes('globe')) add({ k: 'globe', lab: '🌍 Küreyi çevir', r: 1.5 }, 5.6, -1.4);
+  if (d.includes('mushlamp')) add({ k: 'lamp', lab: '💡 Lambayı aç / kapat', r: 1.4 }, 6.65, 3.75);
+  return out;
+}
+function nearSpot() {
+  if (!P || P.y > 1.6) return null;
+  let best = null, bd = 1e9;
+  for (const m of [L.mansion].concat(L.remotes || [])) {
+    if (!m || m.yaw === undefined || Math.hypot(P.x - m.x, P.z - m.z) > 14) continue;
+    for (const s of houseSpots(m)) { const d = Math.hypot(P.x - s.x, P.z - s.z); if (d < s.r && Math.abs(P.y - (s.k === 'sit' ? Math.max(0, s.y - 0.8) : 0.15)) < 1.3 && d < bd) { best = s; bd = d; } }
+  }
+  return best;
+}
+function doSpot(s) {
+  if (s.k === 'sit') { G.sit = { fx: Math.sin(s.yaw), fz: Math.cos(s.yaw) }; Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, vx: 0, vy: 0, vz: 0, yaw: s.yaw, onGround: true }); G.ct = null; sfx.honey(); if (s.zzz) pop('Zzz...', P.x, P.y + 2.4, P.z, '#cfd8ff', 90); }
+  else if (s.k === 'book') { const t = FACTS[Math.floor(Math.random() * FACTS.length)]; sfx.flag(); notice('📚 Biliyor muydun?', t); }
+  else if (s.k === 'globe') { s.m.globeSpin = 0.28; sfx.honey(); const t = FACTS[Math.floor(Math.random() * FACTS.length)]; notice('🌍 Biliyor muydun?', t); }
+  else if (s.k === 'lamp') { s.m.lampOn = !s.m.lampOn; if (s.m.lampHalo) s.m.lampHalo.visible = s.m.lampOn; sfx.box(); }
+}
+function sitStop() { const s = G.sit; if (!s) return; G.sit = null; P.x += s.fx * 1.1; P.z += s.fz * 1.1; P.y += 0.05; P.vy = 0; }
+function sitStep() {
+  const s = G.sit; if (!s) return;
+  if (!L.hub || P.dead) { G.sit = null; return; }
+  if (keys.left || keys.right || keys.fwd || keys.back || keys.jump || Math.hypot(stick.x, stick.y) > 0.3) { sitStop(); return; }
+  P.vx = P.vy = P.vz = 0;
+}
+function houseAnim() {
+  for (const m of [L.mansion].concat(L.remotes || [])) {
+    if (!m) continue;
+    if (m.globe) { m.globeSpin = (m.globeSpin || 0.012) * 0.985; if (m.globeSpin < 0.012) m.globeSpin = 0.012; m.globe.rotation.y += m.globeSpin; }
+    if (m.hammock) m.hammock.rotation.z = Math.sin(frame * 0.03) * 0.025;
+    if (m.lampHalo) m.lampHalo.scale.setScalar(1 + Math.sin(frame * 0.07) * 0.04);
+  }
+}
+const rugUnder = () => {
+  for (const m of [L.mansion].concat(L.remotes || [])) {
+    if (!m || !m.rugKeys) continue;
+    const c = Math.cos(m.yaw), sn = Math.sin(m.yaw), dx = P.x - m.x, dz = P.z - m.z, lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+    if (P.y < 0.6 && Math.abs(lx) < 2.4 && lz > -1 && lz < 1.7) return m;
+  }
+  return null;
+};
+const nearAnimal = () => { for (const a of L.fauna || []) if (a.met && !(a.fedT > 0) && a.mesh.visible && Math.hypot(P.x - a.x, P.z - a.z) < 4.2) return a; return null; };
+function feedAnimal(a) {
+  if (!isFull() && (save.bal || 0) < 1) return notice('Yeterli balın yok', 'Hayvanı beslemek için 1 bal gerekir.');
+  if (!isFull()) save.bal -= 1;
+  const fed = L.fauna.filter(x => x.fedT > 0); if (fed.length >= 3) fed.sort((x, y) => x.fedT - y.fedT)[0].fedT = 0;
+  a.fedT = 90; sfx.honey(); burst(a.x, 1.2, a.z, '#ff8fb8', 14, 2); pop('♥', a.x, 2.2, a.z, '#ff6b8a', 70);
+  notice(`${FAUNA_NAME[a.kind]} seni takip ediyor`, 'Bal çok hoşuna gitti! 90 saniye yanında kalır.'); bump('feed');
+}
+function actCtx() {
+  if (!L || !L.hub || state !== 'play' || !P || P.dead || sleepT) return null;
+  if (G.sit) return { lab: '🧍 Kalk', fn: sitStop };
+  if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
+  const pd = nearPond(); if (pd && !indoorsNow()) return { lab: '🎣 Balık tut', fn: fishPress };
+  const sp = nearSpot(); if (sp) return { lab: sp.lab, fn: () => doSpot(sp) };
+  if (net.on && !G.mg && rugUnder()) return { lab: '🎹 Melodi yarışı başlat', fn: () => $('mgStart').click() };
+  const a = nearAnimal(); if (a) return { lab: '🍯 Besle (1 bal)', fn: () => feedAnimal(a) };
+  return null;
+}
+let actLbl = '';
+function actSync() {
+  const c = actCtx(), t = c ? c.lab + (isTouch ? '' : ' (X)') : ''; G.actFn = c ? c.fn : null;
+  if (t !== actLbl) { actLbl = t; $('actBtn').textContent = t; $('actBtn').hidden = !t; }
+  $('actBtn').classList.toggle('hot', !!(c && c.hot));
+}
+$('actBtn').onclick = () => { if (G.actFn) G.actFn(); $('actBtn').blur(); };
+
+/* ---------- nature journal ---------- */
+const pJr = $('pJr'); let jrPaused = false;
+const JR_ICON = { deer: '🦌', fox: '🦊', hedgehog: '🦔', squirrel: '🐿️' }, JR_NOTE = { deer: 'Erkeklerin boynuzu her yıl dökülüp yeniden çıkar. Dişiler boynuzsuzdur.', fox: 'Kabarık kuyruğunu battaniye gibi kullanır.', hedgehog: 'Korkunca kıvrılıp diken topuna dönüşür.', squirrel: 'Sakladığı palamutları unutur, böylece yeni ağaçlar büyür.' };
+function renderJr() {
+  const box = $('jrList'); box.textContent = '';
+  const sec = t => { const e = document.createElement('h3'); e.textContent = t; e.style.margin = '10px 0 4px'; box.append(e); };
+  const card = (ic, name, sub, note, got) => {
+    const row = document.createElement('div'); row.className = 'quest' + (got ? '' : ' done'); const info = document.createElement('div'); info.innerHTML = '<b></b><small></small>';
+    info.querySelector('b').textContent = `${got ? ic : '❓'} ${name}`; info.querySelector('small').textContent = got ? note : 'Henüz keşfetmedin.';
+    const r = document.createElement('span'); r.className = 'tag'; r.textContent = sub; row.append(info, r); box.append(row);
+  };
+  const met = new Set((save.stats || {}).fauna || []);
+  sec('Orman hayvanları');
+  for (const k of Object.keys(FAUNA_NAME)) { const total = FAUNA_KINDS.filter(x => x === k).length, seen = FAUNA_KINDS.filter((x, i) => x === k && met.has(i)).length; card(JR_ICON[k], seen ? FAUNA_NAME[k] : '???', `${seen}/${total}`, JR_NOTE[k], seen > 0); }
+  sec('Balıklar');
+  for (const f of FISH) { const n = (save.fish || {})[f.id] || 0, best = (save.fishBest || {})[f.id]; card(f.ic, n ? f.n : '???', n ? `${n}×` : '—', `${f.note} Rekorun: ${best || '-'} cm.`, n > 0); }
+  sec('Diğer');
+  const fr = ((save.stats || {}).frog || []).length, fd = (save.stats || {}).feed || 0;
+  card('🐸', 'Kurbağalar', `${fr}/8`, 'Yağmurlu havada göletlerin kıyısında çıkarlar.', fr > 0); card('🍯', 'Beslediğin hayvanlar', `${fd}×`, 'Dost olduğun hayvanlara bal verince seni takip eder.', fd > 0);
+}
+function openJr() { audio(); unlockMouse(); if (state === 'play') { state = 'pause'; jrPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; } renderJr(); pJr.hidden = false; setTimeout(() => $('jrClose').focus(), 50); }
+function closeJr() { pJr.hidden = true; if (jrPaused) { jrPaused = false; state = 'play'; } }
+$('jrBtn').onclick = () => { if (pJr.hidden) openJr(); else closeJr(); }; $('jrClose').onclick = closeJr;
+$('admWx').onchange = e => { G.wxForce = e.target.value || null; };
+
+/* ---------- weather ---------- */
+const WX = { clear: '☀ Açık', rain: '🌧 Yağmur', snow: '❄ Kar', fog: '🌫 Sis' };
+function wxAuto() { const b = Math.floor(Date.now() / 240000), s = Math.sin(b * 12.9898 + 78.233) * 43758.5453, r = s - Math.floor(s); return r < 0.5 ? 'clear' : r < 0.72 ? 'rain' : r < 0.86 ? 'snow' : 'fog'; }
+const wxAmt = t => G.wx && G.wx.type === t ? G.wx.amt : 0;
+function indoorsNow() { return !!(L && L.hub && P && (houseIdxAt(P.x, P.z, P.y) >= 0 || inRemote(P.x, P.z, P.y) || (L.stores && L.stores.some(s => inRect(s, s.D || STORE, P.x, P.z, 0.3))))); }
+function wxStep() {
+  if (!L.hub) return;
+  const g = G.wx = G.wx || { type: 'clear', amt: 0 }, want = G.wxForce || wxAuto();
+  if (g.type !== want) { g.amt -= DT * 0.5; if (g.amt <= 0) { g.amt = 0; g.type = want; } } else if (want !== 'clear') g.amt = Math.min(1, g.amt + DT * 0.4);
+  const sn = wxAmt('snow'); G.fp = G.fp || [];
+  if (sn > 0.5 && P && !P.dead && P.onGround && !G.sit && !indoorsNow()) {
+    G.fpD = (G.fpD || 0) + Math.hypot(P.x - (G.fpX ?? P.x), P.z - (G.fpZ ?? P.z));
+    if (G.fpD > 0.85 && G.scene) {
+      G.fpD = 0; G.fpSide = -(G.fpSide || 1);
+      if (G.fp.length < 48) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.2, 10), new THREE.MeshBasicMaterial({ color: 0x8fa6c4, transparent: true, opacity: 0.6, depthWrite: false })); m.rotation.order = 'YXZ'; m.scale.set(0.7, 1.15, 1); G.scene.add(m); G.fp.push({ m, life: 0 }); }
+      const f = G.fp.find(q => q.life <= 0) || G.fp.reduce((a, b) => a.life < b.life ? a : b);
+      const yaw = P.yaw || 0, px = P.x + Math.cos(yaw) * 0.2 * G.fpSide, pz = P.z - Math.sin(yaw) * 0.2 * G.fpSide;
+      f.life = 14; f.m.position.set(px, 0.075, pz); f.m.rotation.set(-Math.PI / 2, yaw, 0); f.m.renderOrder = 2;
+    }
+  }
+  G.fpX = P.x; G.fpZ = P.z;
+  for (const f of G.fp) { if (f.life > 0) { f.life -= DT; f.m.visible = L.hub; f.m.material.opacity = Math.max(0, Math.min(0.6, f.life / 5 * 0.6)); } else f.m.visible = false; }
+}
+function wxEnsure() {
+  if (G.wxObj || !G.scene) return;
+  const n = isTouch || save.quality === 'low' ? 320 : 650, mkArr = (cnt, f) => { const a = new Float32Array(cnt); for (let i = 0; i < cnt; i++) a[i] = f(i); return a; };
+  const rain = { n, x: mkArr(n, () => (Math.random() * 2 - 1) * 24), y: mkArr(n, () => Math.random() * 26), z: mkArr(n, () => (Math.random() * 2 - 1) * 24) };
+  rain.geo = new THREE.BufferGeometry(); rain.geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+  rain.obj = new THREE.LineSegments(rain.geo, new THREE.LineBasicMaterial({ color: 0xaec6e8, transparent: true, opacity: 0.5 })); rain.obj.frustumCulled = false; rain.obj.visible = false;
+  const sn = { n, x: mkArr(n, () => (Math.random() * 2 - 1) * 24), y: mkArr(n, () => Math.random() * 26), z: mkArr(n, () => (Math.random() * 2 - 1) * 24) };
+  sn.geo = new THREE.BufferGeometry(); sn.geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  sn.obj = new THREE.Points(sn.geo, new THREE.PointsMaterial({ color: 0xffffff, size: 3.2, sizeAttenuation: false, transparent: true, opacity: 0.9, depthWrite: false })); sn.obj.frustumCulled = false; sn.obj.visible = false;
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); plane.rotation.x = -Math.PI / 2; plane.position.y = 0.06; plane.renderOrder = 1; plane.visible = false;
+  G.scene.add(rain.obj, sn.obj, plane); G.wxObj = { rain, snow: sn, plane };
+  const fn = 90, tex = canvasTex(32, 32, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,200,1)'); g.addColorStop(0.35, 'rgba(200,255,120,0.55)'); g.addColorStop(1, 'rgba(120,255,60,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(fn * 3), 3)); fg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(fn * 3), 3));
+  const fo = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.8, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); fo.frustumCulled = false; fo.visible = false; G.scene.add(fo);
+  G.flies = { n: fn, obj: fo, bx: new Float32Array(fn), by: new Float32Array(fn), bz: new Float32Array(fn), ph: mkArr(fn, () => Math.random() * 6.283), sp: mkArr(fn, () => 0.6 + Math.random() * 1.4), init: false };
+}
+function wxDraw() {
+  wxEnsure(); const o = G.wxObj; if (!o) return;
+  const hub = !!(L && L.hub && G.cam), indoor = hub && indoorsNow(), rain = hub ? wxAmt('rain') : 0, snow = hub ? wxAmt('snow') : 0, cp = G.cam.position, base = Math.max(0, cp.y - 12);
+  const rr = o.rain; rr.obj.visible = rain > 0.02 && !indoor; rr.obj.material.opacity = 0.5 * rain;
+  if (rr.obj.visible) { const pos = rr.geo.attributes.position.array; for (let i = 0; i < rr.n; i++) { rr.y[i] -= 26 * DT; rr.x[i] += 2.5 * DT; if (rr.y[i] < 0) { rr.y[i] = 22 + Math.random() * 4; rr.x[i] = (Math.random() * 2 - 1) * 24; rr.z[i] = (Math.random() * 2 - 1) * 24; } if (rr.x[i] > 24) rr.x[i] -= 48; const x = cp.x + rr.x[i], y = base + rr.y[i], z = cp.z + rr.z[i]; pos[i * 6] = x; pos[i * 6 + 1] = y; pos[i * 6 + 2] = z; pos[i * 6 + 3] = x + 0.12; pos[i * 6 + 4] = y + 0.85; pos[i * 6 + 5] = z; } rr.geo.attributes.position.needsUpdate = true; }
+  const ss = o.snow; ss.obj.visible = snow > 0.02 && !indoor; ss.obj.material.opacity = 0.9 * snow;
+  if (ss.obj.visible) { const pos = ss.geo.attributes.position.array; for (let i = 0; i < ss.n; i++) { ss.y[i] -= 2.3 * DT; ss.x[i] += Math.sin(frame * 0.02 + i) * 0.7 * DT; if (ss.y[i] < 0) { ss.y[i] = 22 + Math.random() * 4; ss.x[i] = (Math.random() * 2 - 1) * 24; ss.z[i] = (Math.random() * 2 - 1) * 24; } pos[i * 3] = cp.x + ss.x[i]; pos[i * 3 + 1] = base + ss.y[i]; pos[i * 3 + 2] = cp.z + ss.z[i]; } ss.geo.attributes.position.needsUpdate = true; }
+  const q = Math.max(0, G.nightN || 0), pl = o.plane; pl.visible = snow > 0.02 && !indoor; if (pl.visible) { pl.material.opacity = 0.82 * snow; pl.material.color.setRGB(1 - 0.55 * q, 1 - 0.5 * q, 1 - 0.28 * q); }
+}
+const WXC = { a: new THREE.Color(), b: new THREE.Color(), n: new THREE.Color('#1b2448') };
+function wxSky(nn) {
+  const d = G.day, f = G.scene && G.scene.fog; if (!d || !f) return;
+  const rain = wxAmt('rain'), snow = wxAmt('snow'), fg = wxAmt('fog'), w = Math.max(rain * 0.75, snow * 0.5, fg * 0.85), q = Math.max(0, G.nightN || 0);
+  if (w < 0.01) { if (G.wxOn) { G.wxOn = false; G.nightN = -1; G.skySig = null; if (G.fogRef) { f.near = G.fogRef[0]; f.far = G.fogRef[1]; } } return; }
+  G.wxOn = true;
+  G.sun.intensity = d.sun * (1 - 0.7 * q) * (1 - 0.45 * w); G.hemi.intensity = d.hemi * (1 - 0.5 * q) * (1 - 0.1 * w);
+  const kf = 1 - 0.7 * fg - 0.3 * Math.max(rain, snow); if (G.fogRef) { f.near = G.fogRef[0] * Math.max(0.12, kf * (fg > 0 ? 0.5 : 1)); f.far = G.fogRef[1] * Math.max(0.22, kf); }
+  const gray = WXC.a.set('#b8c2cc').lerp(WXC.b.set('#2a3144'), q);
+  f.color.copy(d.fog).lerp(WXC.n, q).lerp(gray, Math.min(0.85, w));
+  if (G.stars && w > 0.4) G.stars.visible = false;
+  if (G.sunMesh && w > 0.6) G.sunMesh.visible = false;
+  if (G.moonMesh && w > 0.6) G.moonMesh.visible = G.moonHalo.visible = false;
+  const sig = Math.round(w * 25) * 100 + Math.round(q * 40);
+  if (G.skyCv && sig !== G.skySig) {
+    G.skySig = sig; const c = G.skyCv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256), gt = WXC.a.set('#9aa6b4').lerp(WXC.b.set('#1c2234'), q), top = d.sky0.clone().lerp(new THREE.Color('#070b22'), q).lerp(gt, Math.min(0.9, w));
+    gr.addColorStop(0, top.getStyle()); gr.addColorStop(1, d.sky1.clone().lerp(new THREE.Color('#2a3566'), q).lerp(gt, Math.min(0.9, w)).getStyle()); c.fillStyle = gr; c.fillRect(0, 0, 4, 256); G.scene.background.needsUpdate = true;
+  }
+}
+function fireDraw() {
+  const o = G.flies; if (!o) return;
+  const hub = !!(L && L.hub && P), nn = hub ? nightAmt() : 0;
+  const near = hub && (Math.max(Math.abs(P.x), Math.abs(P.z)) > 112 || (L.ponds || []).some(pd => Math.hypot(P.x - pd.x, P.z - pd.z) < 30));
+  const on = hub && nn > 0.15 && near && !indoorsNow() && wxAmt('rain') < 0.6 && wxAmt('snow') < 0.6;
+  o.obj.visible = on; if (!on) { o.init = false; return; }
+  const pos = o.obj.geometry.attributes.position.array, col = o.obj.geometry.attributes.color.array, t = frame * 0.016;
+  for (let i = 0; i < o.n; i++) {
+    if (!o.init || Math.hypot(o.bx[i] - P.x, o.bz[i] - P.z) > 40) { const a = Math.random() * 6.283, d = 4 + Math.random() * 30; o.bx[i] = P.x + Math.sin(a) * d; o.bz[i] = P.z + Math.cos(a) * d; o.by[i] = 0.5 + Math.random() * 2.6; }
+    pos[i * 3] = o.bx[i] + Math.sin(t * o.sp[i] + o.ph[i]) * 0.9; pos[i * 3 + 1] = o.by[i] + Math.sin(t * o.sp[i] * 1.3 + o.ph[i]) * 0.4; pos[i * 3 + 2] = o.bz[i] + Math.cos(t * o.sp[i] * 0.8 + o.ph[i]) * 0.9;
+    const b = nn * Math.max(0.05, Math.sin(t * 2.2 * o.sp[i] + o.ph[i]) * 0.5 + 0.5); col[i * 3] = 0.8 * b; col[i * 3 + 1] = 1.0 * b; col[i * 3 + 2] = 0.35 * b;
+  }
+  o.init = true; o.obj.geometry.attributes.position.needsUpdate = true; o.obj.geometry.attributes.color.needsUpdate = true;
+}
+
 /* ---------- forest animals ---------- */
 function leg(par, x, y, z, len, th, col, hoof) { // a leg that swings from the hip
   const g = grp(par, x, y, z); mk('box', col, [th, len, th], [0, -len / 2, 0], g); if (hoof) mk('box', hoof, [th * 1.15, len * 0.14, th * 1.15], [0, -len + len * 0.07, 0.01], g); return g;
@@ -5034,24 +5361,36 @@ function makeFauna() {
 }
 function faunaStep() {
   if (!L.fauna || !L.fauna.length) return;
-  const total = L.fauna.length;
+  const total = L.fauna.length, canGo = (x, z) => !treeHit(x, z, 0.9) && Math.abs(x) < L.RB - 6 && Math.abs(z) < L.RB - 6 && !(Math.max(Math.abs(x), Math.abs(z)) < L.R && hubBlocked(x, z, 0.7));
   for (const a of L.fauna) {
-    const d = Math.hypot(P.x - a.x, P.z - a.z), m = a.mesh; m.visible = d < 90; let moving = false;
-    if (d < 3.4 && Math.abs(P.y - a.y) < 2.5) {
+    const d = Math.hypot(P.x - a.x, P.z - a.z), m = a.mesh, spd = { fox: 2.4, deer: 1.7, hedgehog: 0.7, squirrel: 2.8 }[a.kind]; m.visible = d < 90; let moving = false;
+    if (a.fedT > 0) { // fed with honey: follows you for a while
+      a.fedT -= DT; if (d > 70) a.fedT = 0;
+      a.yaw = Math.atan2(P.x - a.x, P.z - a.z);
+      if (d > 2.4) {
+        const sp = spd * 1.9 * DT; let ok = false;
+        for (const da of [0, 0.7, -0.7, 1.4, -1.4]) { const yy = a.yaw + da, nx = a.x + Math.sin(yy) * sp, nz = a.z + Math.cos(yy) * sp; if (canGo(nx, nz)) { a.x = nx; a.z = nz; a.yaw = yy; ok = true; break; } }
+        moving = ok;
+      }
+      if (a.fedT <= 0 && d < 90) pop('Hoşça kal!', a.x, 2.2, a.z, '#ffd6e6', 70);
+    } else if (d < 3.4 && Math.abs(P.y - a.y) < 2.5) {
       a.wait = 0.4; a.yaw = Math.atan2(P.x - a.x, P.z - a.z);
       if (!a.met) { a.met = true; bump('fauna', 1, a.id); sfx.honey(); addCoins(2, a.x, 2.2, a.z); burst(a.x, 1.2, a.z, '#ff8fb8', 12, 2); const n = (save.stats.fauna || []).length; pop(`${FAUNA_NAME[a.kind]} dostun oldu! ${n}/${total}`, a.x, 2.8, a.z, '#ffffff', 120); }
     } else if (a.wait > 0) a.wait -= DT;
     else {
-      if (a.tx === undefined) { if (Math.random() < 0.4) a.wait = 1.5 + Math.random() * 3; else { a.tx = a.hx + (Math.random() - 0.5) * 24; a.tz = a.hz + (Math.random() - 0.5) * 24; } }
+      const far = Math.hypot(a.x - a.hx, a.z - a.hz) > 30;
+      if (far) { a.tx = a.hx; a.tz = a.hz; }
+      else if (a.tx === undefined) { if (Math.random() < 0.4) a.wait = 1.5 + Math.random() * 3; else { a.tx = a.hx + (Math.random() - 0.5) * 24; a.tz = a.hz + (Math.random() - 0.5) * 24; } }
       if (a.tx !== undefined) {
-        const dx = a.tx - a.x, dz = a.tz - a.z, dd = Math.hypot(dx, dz) || 1, sp = ({ fox: 2.4, deer: 1.7, hedgehog: 0.7, squirrel: 2.8 }[a.kind]) * DT, nx = a.x + dx / dd * sp, nz = a.z + dz / dd * sp;
-        if (dd < 0.6 || treeHit(nx, nz, 0.9) || Math.abs(nx) > L.RB - 6 || Math.abs(nz) > L.RB - 6) { a.tx = undefined; a.wait = 0.6; } else { a.x = nx; a.z = nz; a.yaw = Math.atan2(dx, dz); moving = true; }
+        const dx = a.tx - a.x, dz = a.tz - a.z, dd = Math.hypot(dx, dz) || 1, sp = spd * (far ? 1.6 : 1) * DT, nx = a.x + dx / dd * sp, nz = a.z + dz / dd * sp;
+        if (dd < 0.6 || !canGo(nx, nz)) { a.tx = undefined; a.wait = 0.6; } else { a.x = nx; a.z = nz; a.yaw = Math.atan2(dx, dz); moving = true; }
       }
     }
     if (!m.visible) continue;
     const u = m.userData; m.position.set(a.x, 0, a.z); m.rotation.y = a.yaw;
     u.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(frame * 0.22 + (i % 2 ? Math.PI : 0) + (i > 1 ? 1.6 : 0)) * 0.5 : 0; });
     u.head.rotation.x = moving ? 0 : Math.sin(frame * 0.04 + a.id) * 0.12; if (u.tail) u.tail.rotation.y = Math.sin(frame * 0.08 + a.id) * 0.3;
+    if (a.fedT > 0 && frame % 40 === 0) pop('♥', a.x, 1.8, a.z, '#ff6b8a', 40);
   }
 }
 $('admBtn').onclick = () => { if (pAdm.hidden) openAdm(); else closeAdm(); };
