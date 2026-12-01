@@ -210,7 +210,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 .tb.on { background: color-mix(in srgb, var(--honey) 70%, transparent); }
 #setBtn { position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 52px);
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-family: var(--display); font-size: 1.25rem; cursor: pointer; }
-#pSettings, #pQuests, #pMap, #pNet, #pAdm, #pJr, #pTackle, #pTank { z-index: 7; }
+#pSettings, #pQuests, #pMap, #pNet, #pAdm, #pJr, #pTackle, #pTank, #pBuild { z-index: 7; }
 #admBtn { position: fixed; z-index: 5; top: calc(40% + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: #ffd9d4; color: var(--bark); font-size: 1.15rem; cursor: pointer; }
 #admBtn[hidden], #chatBtn[hidden] { display: none; }
@@ -277,6 +277,9 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 #jrBtn { position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 260px);
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-family: var(--display); font-size: 1.15rem; cursor: pointer; }
 #jrBtn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+#bdBtn { position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 312px);
+  width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-family: var(--display); font-size: 1.15rem; cursor: pointer; }
+#bdBtn[hidden] { display: none; }
 #actBtn { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(118px + env(safe-area-inset-bottom, 0px)); font-family: var(--display); font-size: 1.05rem; color: var(--bark); background: #bfeaff; border: 3px solid var(--bark); border-radius: 14px; box-shadow: 0 4px 0 var(--bark); padding: 8px 16px; cursor: pointer; white-space: nowrap; }
 #actBtn.hot { background: #ffd23f; animation: actPulse .35s infinite alternate; }
 #actBtn[hidden] { display: none; }
@@ -372,6 +375,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 <button id="mapBtn" type="button" aria-label="Harita (H)">&#128506;&#xFE0E;</button>
 <button id="questBtn" type="button" aria-label="Görevler">&#128220;<span class="dot" id="questDot" hidden></span></button>
 <button id="jrBtn" type="button" aria-label="Doğa defteri">&#128214;&#xFE0E;</button>
+<button id="bdBtn" type="button" aria-label="İnşaat" hidden>&#128296;&#xFE0E;</button>
 <button id="actBtn" type="button" hidden></button>
 
 <div id="touch" hidden>
@@ -510,6 +514,8 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <button class="btn" id="rcRun" type="button">🏃 Koşu yarışı başlat</button>
         <button class="btn" id="rcBoat" type="button">🛶 Tekne yarışı başlat</button>
         <button class="btn" id="rcFish" type="button">🎣 Balık yarışması başlat</button>
+        <button class="btn" id="rcFlag" type="button">🚩 Bayrak kapma başlat</button>
+        <button class="btn" id="rcTeam" type="button">🚩 Takımlı bayrak kapma (kırmızı / mavi)</button>
         <p class="small" id="rcHint" hidden>🏁 Yarışmaları yalnızca yönetici başlatır. Başlayınca burada ve ekranın üstünde davet görürsün.</p>
       </div>
       <details class="box" id="direct">
@@ -564,7 +570,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
       </div>
       <div class="box" id="admWxBox">
         <h3>Hava durumu (lobideki herkeste)</h3>
-        <select id="admWx" aria-label="Hava durumu"><option value="">Otomatik (herkeste aynı)</option><option value="clear">Açık</option><option value="rain">Yağmur</option><option value="snow">Kar</option><option value="fog">Sis</option></select>
+        <select id="admWx" aria-label="Hava durumu"><option value="">Otomatik (herkeste aynı)</option><option value="clear">Açık</option><option value="rain">Yağmur</option><option value="storm">Fırtına</option><option value="snow">Kar</option><option value="fog">Sis</option></select>
       </div>
       <div class="box" id="admTpBox">
         <h3>Işınlanma (istediğin yere)</h3>
@@ -623,6 +629,15 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
   </div>
 </div>
 
+<div class="panel" id="pBuild" hidden>
+  <div class="card wide">
+    <h2 id="bdTitle">🔨 İnşaat</h2>
+    <p class="small" id="bdHead"></p>
+    <div class="quests" id="bdList"></div>
+    <button class="btn primary" id="bdClose" type="button">Kapat</button>
+  </div>
+</div>
+
 <div class="panel" id="pSettings" hidden>
   <div class="card">
     <h2>Ayarlar</h2>
@@ -633,6 +648,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
       <label for="setMuteAll"><span>Tüm sesleri kapat</span><input type="checkbox" id="setMuteAll"></label>
       <label for="setMusicVol"><span>Müzik sesi <span class="val" id="vMusic"></span></span><input type="range" id="setMusicVol" min="0" max="100" step="5"></label>
       <label for="setSfxVol"><span>Efekt sesleri <span class="val" id="vSfx"></span></span><input type="range" id="setSfxVol" min="0" max="100" step="5"></label>
+      <label for="setAmbVol"><span>Doğa sesleri (su, rüzgâr, kuşlar) <span class="val" id="vAmb"></span></span><input type="range" id="setAmbVol" min="0" max="100" step="5"></label>
       <label for="setView"><span>Görüş uzaklığı <span class="val" id="vView"></span></span><input type="range" id="setView" min="50" max="250" step="10"></label>
       <label for="setQual"><span>Grafik kalitesi</span><select id="setQual"><option value="auto">Otomatik</option><option value="low">Düşük</option><option value="med">Orta</option><option value="high">Yüksek</option></select></label>
       <label for="setInvis" id="setInvisRow" hidden><span>Görünmezlik (yönetici)</span><select id="setInvis"><option value="0">Kapalı</option><option value="1">Açık: kimse seni görmez</option></select></label>
@@ -783,7 +799,7 @@ const SONGS = {
   boss: { bpm: 150, lead: seq('69 . 72 . 76 . 72 . 71 . 74 . 77 . 74 . 69 . 72 . 76 . 79 . 77 76 74 72 71 . . . 81 . 79 . 77 . 76 . 74 . 76 . 77 . 74 . 72 . 71 . 69 . 68 . 69 . . .'),
     bass: seq('45 45 57 45 43 43 55 43 41 41 53 41 40 40 52 40'), drum: seq('k h s h k k s h k h s h k k s s') },
 };
-const BOSS_KEY = [0, 0, 0, 0, -2, 3, 1, -3, 2, 0, -4, 1, 0, -1, 2, -5, 0];
+const BOSS_KEY = [0, 0, 0, 0, -2, 3, 1, -3, 2, 0, -4, 1, 0, -1, 2, -5, 0, -3];
 // the five newer regions borrow the tunes of older ones
 SONGS.lv12 = SONGS.lv0; SONGS.lv13 = SONGS.lv4; SONGS.lv14 = SONGS.lv11; SONGS.lv15 = SONGS.lv6; SONGS.lv16 = SONGS.lv7;
 const music = { bus: null, song: null, name: '', tr: 0, step: 0, next: 0, noise: null };
@@ -873,6 +889,7 @@ const QUESTS = [
   { id: 'wood', name: 'Oduncu', desc: 'Baltayla ağaç kes: 20 odun topla', stat: 'wood', goal: 20, reward: 30 },
   { id: 'bigtree', name: 'Dev Ağaç Avcısı', desc: '3 büyük ağacı kes (her biri 5 odun verir)', stat: 'bigtree', goal: 3, reward: 40 },
   { id: 'boat', name: 'Kaptan', desc: 'Sal, Kayık, Yelkenli ve Motorlu tekneyi al', stat: 'boat', goal: 4, reward: 120 },
+  { id: 'boss12', name: 'Efsane Şampiyon', desc: 'Bütün 12 bossu yen (Gölün Kalbi\'ndeki Göl Yılanı dahil)', stat: 'boss', goal: 12, reward: 200 },
   { id: 'fish', name: 'Balıkçı', desc: "10 balık yakala (Bal Köyü'ndeki göletlerde)", stat: 'fish', goal: 10, reward: 30 },
   { id: 'fishkind', name: 'Balık Koleksiyoncusu', desc: '5 farklı balık türü yakala', stat: 'fishkind', goal: 5, reward: 60 },
   { id: 'frog', name: 'Kurbağa Dostu', desc: 'Yağmurlu havada göletlerin kıyısında 6 kurbağa yakala', stat: 'frog', goal: 6, reward: 30 },
@@ -980,6 +997,7 @@ addEventListener('keydown', e => {
   if (!$('pJr').hidden) { if (e.code === 'Escape') closeJr(); return; }
   if (!$('pTackle').hidden) { if (e.code === 'Escape') panelClose('pTackle'); return; }
   if (!$('pTank').hidden) { if (e.code === 'Escape') panelClose('pTank'); return; }
+  if (!$('pBuild').hidden) { if (e.code === 'Escape') panelClose('pBuild'); return; }
   if (e.code === 'KeyX' && splashDone && !e.repeat && state === 'play') { $('actBtn').click(); return; }
   if (e.code === 'KeyG' && splashDone) { openQuests(); return; }
   if (!pMap.hidden) { if (e.code === 'Escape' || e.code === 'KeyH') closeMap(); return; }
@@ -1074,6 +1092,7 @@ const LEVELS = [
   { name: 'Demir Fabrika', sky: ['#4d5560', '#aab4bf'], far: '#6a737e', mid: '#59626c', grass: '#8a949e', grassDark: '#68727c', dirt: '#3c434b', dirtDot: '#2b3137', tree: 'tower', friction: 0.78, sun: '#f0f4ff', boss: 'robot' },
   { name: 'Mercan Resifi', sky: ['#2aa6d8', '#c8f4ff'], far: '#4fb8c8', mid: '#2a8fb8', grass: '#ffb3a7', grassDark: '#ff8a7a', dirt: '#d9826f', dirtDot: '#b0604f', tree: 'palm', friction: 0.78, sun: '#ffffff', boss: 'kraken' },
   { name: 'Yıldız Tepesi', sky: ['#070b22', '#3a2f7a'], far: '#1c1850', mid: '#2a2468', grass: '#6a5ad6', grassDark: '#4a3cae', dirt: '#2a2250', dirtDot: '#1c1638', tree: 'crystal', friction: 0.78, sun: '#e8e4ff', night: true, weather: 'firefly' },
+  { name: 'Gölün Kalbi', sky: ['#1f7fb8', '#bff3ff'], far: '#4aa8c8', mid: '#2a88b0', grass: '#7fe0c8', grassDark: '#4fc0a8', dirt: '#b79a6a', dirtDot: '#8f7a50', tree: 'palm', friction: 0.78, sun: '#ffffff', boss: 'serpent' },
 ];
 
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1135,7 +1154,7 @@ function axeIcon(c, tier) {
   }
   g.restore();
 }
-const BOSS_HINT = { dragon: 'Ateş toplarından kaç; atılırken yana çekil, sersemleyince üstüne zıpla!', robot: 'Demir bombalardan ve dönen dikenlerden kaç; buharı çıkınca üstüne zıpla!', kraken: 'Mor halkaların altından çekil, mürekkep dalgalarının üstünden atla; sonra üstüne zıpla!', mush: 'Üstüne zıpla, yerdeki halkaların üstünden atla!', queen: 'Kırmızı halkadan kaç; yere çakılınca üstüne zıpla!', hog: 'Yuvarlanırken kaç; duvara çarpınca üstüne zıpla!', crab: 'Baloncuklardan kaç; kıskaçları yere saplanınca üstüne zıpla!', owl: 'Tüylerden ve kırmızı halkadan kaç; yere çakılınca üstüne zıpla!', golem: 'Kayaların düşeceği yerden kaç; yere vurunca üstüne zıpla!', frog: 'Kırmızı şeritten çekil; çamura saplanınca üstüne zıpla!', storm: 'Sarı halkalardan kaç; yere inince üstüne zıpla!' };
+const BOSS_HINT = { dragon: 'Ateş toplarından kaç; atılırken yana çekil, sersemleyince üstüne zıpla!', robot: 'Demir bombalardan ve dönen dikenlerden kaç; buharı çıkınca üstüne zıpla!', kraken: 'Mor halkaların altından çekil, mürekkep dalgalarının üstünden atla; sonra üstüne zıpla!', mush: 'Üstüne zıpla, yerdeki halkaların üstünden atla!', queen: 'Kırmızı halkadan kaç; yere çakılınca üstüne zıpla!', hog: 'Yuvarlanırken kaç; duvara çarpınca üstüne zıpla!', crab: 'Baloncuklardan kaç; kıskaçları yere saplanınca üstüne zıpla!', owl: 'Tüylerden ve kırmızı halkadan kaç; yere çakılınca üstüne zıpla!', golem: 'Kayaların düşeceği yerden kaç; yere vurunca üstüne zıpla!', frog: 'Kırmızı şeritten çekil; çamura saplanınca üstüne zıpla!', storm: 'Sarı halkalardan kaç; yere inince üstüne zıpla!', serpent: 'Mor-yeşil çarpma izlerinden kaç; dalgalara zıpla; sersemleyince üstüne atla!' };
 const HATS = new Set(['cap', 'flower', 'pirate', 'viking', 'wizard', 'crown']);
 // bear art, origin at the feet centre, facing right
 function bearArt(g, o) {
@@ -1279,7 +1298,7 @@ function drawHud() {
   if (L.hub && net.on && net.lobbyMode) txt(`🌍 Lobi · ${net.players.size + 1} oyuncu`, VW - 14, 126 + so, 18, '#9fd0ff', 'right');
   if (L.hub && G.drown && G.drown.t > 0.15) { const f = Math.min(1, G.drown.t / 2.8); ctx.fillStyle = 'rgba(20,50,90,0.85)'; rr(VW / 2 - 130, 196, 260, 30, 12); ctx.fill(); ctx.fillStyle = '#ff6b6b'; rr(VW / 2 - 124, 202, Math.max(8, 248 * f), 18, 8); ctx.fill(); txt('🌊 Batıyorsun! Karaya çık!', VW / 2, 182, 20, '#ffffff', 'center'); }
   if (L.hub && L.ponds && L.ponds[0] && state === 'play') { const pd = L.ponds[0], dx = pd.x - P.x, dz = pd.z - P.z, dd = Math.hypot(dx, dz) - pd.r; if (dd > 12) { const dirs = ['doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı', 'kuzey', 'kuzeydoğu']; txt(`🏞 Büyük Göl: ${dirs[(Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) + 8) % 8]}, ${Math.round(dd)} adım`, 14, 150, 16, '#bfeaff', 'left'); txt('🎣 Olta Tüccarı gölün kıyısında', 14, 172, 14, '#bfeaff', 'left'); } }
-  const wxTag = (L.hub && G.wx && G.wx.type !== 'clear' && G.wx.amt > 0.4 ? ' ' + WX[G.wx.type].split(' ')[0] : '') + (L.hub && L.pack && isNight() ? ' 🐺' : '');
+  const wxTag = (L.hub && G.wx && G.wx.type !== 'clear' && G.wx.amt > 0.4 ? ' ' + WX[G.wx.type].split(' ')[0] : '') + (L.hub && L.pack && isNight() ? ' 🐺' : '') + (buffTag() ? ' ' + buffTag() : '');
   if (L.hub) txt((isNight() ? `☾ Gece · sabaha ${mmss(clockLeft() * 1000)}${clockTag()}` : `☀ Gündüz · geceye ${mmss(clockLeft() * 1000)}${clockTag()}`) + wxTag, VW - 14, 102 + so, 18, isNight() ? '#c9d6ff' : '#fff27a', 'right');
   const b = L.boss;
   if (b && b.active && !b.defeated) {
@@ -2045,6 +2064,21 @@ function krakenModel() {
   crownModel(b, 2.1, 0.7);
   g.userData = { body: b, tents }; return g;
 }
+function serpentModel() { // the lake serpent: teal coils, fins and glowing eyes
+  const g = new THREE.Group(), b = grp(g, 0, 0.1, 0), tents = [];
+  mk('sph', '#1f9a8a', [1.4, 1.1, 1.35], [0, 1.15, 0], b); mk('sph', '#6fe3c8', [1.05, 0.6, 1.0], [0, 1.6, 0.05], b);
+  for (let k = 0; k < 5; k++) mk('cone', '#ffd23f', [0.14, 0.5, 0.14], [0, 2.1 + 0.0, -0.6 + k * 0.3], b).rotation.x = -0.25;
+  for (const s of [-1, 1]) { mk('sph', '#fff27a', [0.3, 0.3, 0.12], [s * 0.5, 1.25, 1.18], b, { emissive: '#8a7a00' }); mk('sph', '#14100c', [0.07, 0.24, 0.08], [s * 0.5, 1.25, 1.26], b); mk('cone', '#ffd23f', [0.1, 0.45, 0.1], [s * 0.85, 1.9, 0.2], b).rotation.z = -s * 0.5; }
+  mk('sph', '#0e6a5c', [0.38, 0.14, 0.1], [0, 0.85, 1.25], b);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2, t = grp(b, Math.sin(a) * 1.0, 0.45, Math.cos(a) * 1.0); t.rotation.y = a;
+    for (let k = 0; k < 5; k++) mk('sph', k % 2 ? '#14806f' : '#1f9a8a', [0.34 - k * 0.05, 0.3 - k * 0.045, 0.4], [0, 0.1 - k * 0.04, 0.5 + k * 0.5], t);
+    for (let k = 0; k < 3; k++) mk('cone', '#ffd23f', [0.08, 0.26, 0.08], [0, 0.3 - k * 0.05, 0.6 + k * 0.6], t);
+    t.userData.ph = i; tents.push(t);
+  }
+  crownModel(b, 2.2, 0.7);
+  g.userData = { body: b, tents }; return g;
+}
 function crabModel() {
   const g = new THREE.Group(), b = grp(g, 0, 0.85, 0);
   mk('sph', '#e8573c', [1.5, 0.72, 1.15], [0, 0, 0], b);
@@ -2797,6 +2831,7 @@ function mkBoss(type, c) {
   if (type === 'dragon') return Object.assign(base, { name: 'Lav Ejderi', r: 1.5, h: 2.2, hp: 6, maxHp: 6, state: 'walk', cnt: 0, br: 0 });
   if (type === 'robot') return Object.assign(base, { name: 'Demir Dev', r: 1.45, h: 2.6, hp: 7, maxHp: 7, state: 'walk', cnt: 0, sh: 0 });
   if (type === 'kraken') return Object.assign(base, { name: 'Dev Ahtapot', r: 1.6, h: 1.9, hp: 7, maxHp: 7, state: 'idle', sl: 0, vol: 0, ink: 0 });
+  if (type === 'serpent') return Object.assign(base, { name: 'Göl Yılanı', r: 1.7, h: 2.0, hp: 9, maxHp: 9, state: 'idle', sl: 0, vol: 0, ink: 0 });
   if (type === 'crab') return Object.assign(base, { name: 'Kaptan Kıskaç', r: 1.5, h: 1.5, hp: 5, maxHp: 5, state: 'side', bub: 0 });
   return Object.assign(base, { name: 'Kraliçe Vızvız', r: 1.15, h: 1.4, hp: 4, maxHp: 4, y: c.y + 5 });
 }
@@ -2945,7 +2980,7 @@ function update() {
   if (P.hang) { hangStep(wx, wz); break phys; }
   if (P.vine) { vineStep(wx, wz); break phys; }
   P.sprint = ((sprint && keys.fwd) || touchRun) && wm > 0.3;
-  const ice = L.def.friction > 0.9, max = isFull() && save.fly ? 28 : (P.sprint ? 10.5 : 6.5);
+  const ice = L.def.friction > 0.9, max = (isFull() && save.fly ? 28 : (P.sprint ? 10.5 : 6.5)) * (G.buff && G.buff.speed > Date.now() ? 1.25 : 1);
   if (P.sprint && P.onGround && frame % 5 === 0) burst(P.x - Math.sin(P.yaw) * 0.4, P.y + 0.1, P.z - Math.cos(P.yaw) * 0.4, '#e8dcc0', 2, 1.2);
   if (!P.pound) {
     const k = P.onGround ? (ice ? 3 : 12) : (isFull() && save.fly ? 12 : 4.5);
@@ -3344,7 +3379,7 @@ const WOLF_MAX = 6;
 function wolfStep() {
   L.wolves = L.wolves || []; const night = isNight() && !sleepT;
   const inStore = (x, z) => L.stores && L.stores.some(s => inRect(s, s.D || STORE, x, z, 0.3));
-  const inHouse = houseIdxAt(P.x, P.z, P.y) >= 0 || inStore(P.x, P.z) || inRemote(P.x, P.z, P.y), safe = inHouse || P.y > 2.4 || P.dead;
+  const inHouse = houseIdxAt(P.x, P.z, P.y) >= 0 || inStore(P.x, P.z) || inRemote(P.x, P.z, P.y), safe = inHouse || P.y > 2.4 || P.dead || !!G.nearFire;
   L.wolfT = (L.wolfT || 0) - DT;
   if (night && L.wolfT <= 0 && L.wolves.filter(w => !w.gone && w.hp > 0).length < (L.pack ? 11 : WOLF_MAX)) {
     L.wolfT = L.pack ? 2.2 : 5;
@@ -3497,7 +3532,7 @@ function takeHit(txt) {
 }
 const CHOP_HITS = [0, 7, 5, 4, 3, 2, 1]; // swings a tree needs, by axe (the diamond axe: one swing)
 function chopTree(inArc) {
-  const need0 = CHOP_HITS[Math.max(1, Math.min(6, save.axe | 0))] || 7; let best = null, bd = 1e9;
+  const need0 = Math.max(1, (CHOP_HITS[Math.max(1, Math.min(6, save.axe | 0))] || 7) - (G.buff && G.buff.strong > Date.now() ? 1 : 0)); let best = null, bd = 1e9;
   const test = (key, x, z, y, rad, big, ref) => { if (!inArc(x, z, y, rad)) return; const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; best = { key, x, z, big, ref }; } };
   const now = Date.now(); G.chopCd = G.chopCd || {}; G.chopHit = G.chopHit || {};
   for (const t of L.bigTrees || []) if (!(t.regrow > now)) test('b' + t.id, t.x, t.z, 0, 0.55 * t.s + 0.5, true, t);
@@ -3513,7 +3548,7 @@ function chopTree(inArc) {
     save.wood = (save.wood || 0) + n; sfx.coin(); burst(best.x, 1.0, best.z, '#c08a4e', 22, 4); pop(`+${n} 🪵 odun`, best.x, 3.2, best.z, '#ffffff', 90);
     if (best.big) { bump('bigtree'); best.ref.mesh.visible = false; best.ref.mesh.rotation.z = 0; best.ref.regrow = now + 150000; if (best.ref.box) best.ref.box.on = false; burst(best.x, 3, best.z, '#4fa356', 30, 5); shake = Math.max(shake, 6); }
     else cutTree(best.ref);
-    bump('wood', n);
+    bump('wood', n); dcAdd('wood', n);
   }
   return true;
 }
@@ -3752,7 +3787,7 @@ function updateBoss() {
       if (b.t > 2.3 - lost * 0.2) { b.state = 'walk'; b.t = 0; }
     }
     b.x = lim(b.x, ax0, ax1); b.z = lim(b.z, az0, az1);
-  } else if (b.type === 'kraken') {
+  } else if (b.type === 'kraken' || b.type === 'serpent') {
     b.yaw += angDiff(Math.atan2(dx, dz), b.yaw) * 0.06;
     if (b.state === 'idle') { // tentacle slams on marked spots, now and then a bubble
       const k = 0.3 * DT; b.x += dx * k; b.z += dz * k; b.vol += DT;
@@ -3830,10 +3865,10 @@ function hitBoss(b) {
   else if (b.type === 'storm') { b.state = 'rise'; b.t = 0; }
   else if (b.type === 'dragon') { b.state = 'walk'; b.t = 0; b.br = 0; b.cnt = 0; }
   else if (b.type === 'robot') { b.state = 'walk'; b.t = 0; b.cnt = 0; b.sh = 0; }
-  else if (b.type === 'kraken') { b.state = 'idle'; b.t = 0; b.sl = 0; b.vol = 0; }
+  else if (b.type === 'kraken' || b.type === 'serpent') { b.state = 'idle'; b.t = 0; b.sl = 0; b.vol = 0; }
   else { b.state = 'side'; b.t = 0; b.bub = 0; }
   if (b.hp <= 0) {
-    b.defeated = true; b.deadT = 0; b.vy = 8; L.shots = []; bump('boss');
+    b.defeated = true; b.deadT = 0; b.vy = 8; L.shots = []; bump('boss'); if (b.type === 'serpent') { save.rods = save.rods || [0]; if (!save.rods.includes(3)) { save.rods.push(3); save.rod = 3; notice('🎣 Göl Kralı Olta kazandın!', 'Göl Yılanı yenildi: oltan artık seçili. Oltalar Olta Tüccarı\'nda.'); } }
     sfx.win(); shake = 20;
     for (let i = 0; i < 4; i++) burst(b.x, b.y + b.h / 2, b.z, ['#ffd23f', '#ff4d6d', '#ffffff'][i % 3], 14, 6);
     addCoins(20, b.x, b.y + b.h + 0.8, b.z); addHoney(10);
@@ -4347,6 +4382,7 @@ function render3D(alpha = 1, dtMs = 16.667) {
       else if (b.type === 'dragon') G.bossMesh = dragonModel();
       else if (b.type === 'robot') G.bossMesh = robotModel();
       else if (b.type === 'kraken') G.bossMesh = krakenModel();
+      else if (b.type === 'serpent') G.bossMesh = serpentModel();
       else G.bossMesh = crabModel();
       G.world.add(G.bossMesh);
     }
@@ -4400,7 +4436,7 @@ function render3D(alpha = 1, dtMs = 16.667) {
       const u = m.userData; u.body.rotation.z = b.state === 'stunned' ? Math.sin(fI * 0.25) * 0.1 : b.state === 'walk' ? Math.sin(fI * 0.16) * 0.04 : 0; u.head.rotation.x = b.state === 'stunned' ? 0.4 : 0;
       u.arms.forEach((a, i) => { a.rotation.x = b.state === 'bomb' ? -2.6 * Math.min(1, b.t / 0.55) : b.state === 'spin' ? -1.5 : b.state === 'stunned' ? -0.4 : Math.sin(fI * 0.16 + i * Math.PI) * 0.3; });
       if (b.state === 'stunned' && frame % 6 === 0) burst(b.x, b.y + b.h, b.z, '#e8eef2', 1, 1.2);
-    } else if (b.type === 'kraken') {
+    } else if (b.type === 'kraken' || b.type === 'serpent') {
       m.position.set(b.x, b.y + (b.defeated ? b.h : 0), b.z);
       m.rotation.set(0, b.yaw, (b.state === 'stunned' ? Math.sin(fI * 0.2) * 0.1 : 0) + (b.defeated ? Math.PI : 0));
       const u = m.userData; u.body.scale.set(1, b.state === 'stunned' ? 0.82 : 1 + Math.sin(fI * 0.09) * 0.04, 1);
@@ -4827,10 +4863,10 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v113'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v114'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
-  if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
+  if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; st.rk = REC_KEYS.map(k => (save.rec || {})[k] || 0); st.bd = (save.badges || []).slice(-3).map(id => (BADGES.find(b => b.id === id) || {}).ic || '').join(''); if ((save.cabins || []).length) st.cb = save.cabins.map(c => [Math.round(c.x), Math.round(c.z), +c.yaw.toFixed(2)]); if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
   return st;
 }
 function lookProof() {
@@ -4851,12 +4887,12 @@ function takePlayer(id, st) {
   const old = net.players.get(id) || { id }, px0 = old.x, pz0 = old.z, pt0 = old.tt;
   const p = Object.assign(old, { n: clip(st.n, 14) || 'Ayı', c: clip(st.c, 6).toUpperCase(), lv: clip(st.lv, 8), x: num(st.x), y: num(st.y), z: num(st.z), yw: num(st.yw, 100),
     sp: num(st.sp, 40), air: !!st.air, fl: num(st.fl, 60), at: !!st.at, g: st.g === 'girl' ? 'girl' : 'boy', s: clip(st.s, 12), o: clip(st.o, 12), av: clip(st.av, 4), ag: Math.max(0, Math.min(99, Math.round(num(st.ag, 99)))), a: Math.max(0, Math.min(AXES.length - 1, Math.round(num(st.a, 9)))), seen: Date.now() });
-  p.h = st.h ? 1 : 0; if (st.pk) p.pk = clip(st.pk, 44); if (st.v) p.v = clip(st.v, 8);
+  p.h = st.h ? 1 : 0; if (st.bd) p.bd = clip(st.bd, 14); if (Array.isArray(st.rk)) p.rk = st.rk.slice(0, 5).map(v => num(v, 99999)); if (Array.isArray(st.cb)) p.cb = st.cb.slice(0, 3).filter(a => Array.isArray(a) && a.length === 3).map(a => [num(a[0], 900), num(a[1], 900), num(a[2], 7)]); if (st.pk) p.pk = clip(st.pk, 44); if (st.v) p.v = clip(st.v, 8);
   p.iv = !!st.iv;
   if (Array.isArray(st.wv)) { p.wv = st.wv.slice(0, 4).filter(a => Array.isArray(a)).map(a => [num(a[0], 400), num(a[1], 400), num(a[2], 100), a[3] ? 1 : 0]); p.wvT = Date.now(); }
   { const now = Date.now(); if (pt0 && px0 !== undefined) { const dt = (now - pt0) / 1000; if (dt > 0.01 && dt < 0.6) { p.vx = Math.max(-30, Math.min(30, (p.x - px0) / dt)); p.vz = Math.max(-30, Math.min(30, (p.z - pz0) / dt)); } } p.tt = now; }
   if (p.h && Number.isFinite(+st.ck) && +st.ck >= 0 && +st.ck < CYC + 1) net.hostClock = { ck: +st.ck, t: Date.now(), id }; // the founder's time of day
-  if (p.h && ['clear', 'rain', 'snow', 'fog'].includes(st.wx)) net.hostWx = { type: st.wx, t: Date.now() }; // and weather
+  if (p.h && ['clear', 'rain', 'storm', 'snow', 'fog'].includes(st.wx)) net.hostWx = { type: st.wx, t: Date.now() }; // and weather
   p.sc = heightScale(p.ag);
   if (Array.isArray(st.hm) && st.hm.length === 3) { // this player's house
     const hx = num(st.hm[0], 200), hz = num(st.hm[1], 200), hd2 = Math.max(0, Math.min(3, Math.round(num(st.hm[2], 3)))), dc = clip(st.dc, 90), ow = clip(st.ow, 140), sig = [hx, hz, hd2, dc, ow].join('|');
@@ -5014,7 +5050,7 @@ function admApply(o, mine) {
   else if (o.cmd === 'scare') { if (me) { G.scareUntil = Date.now() + 8000; try { sfx.howl(); } catch (e) {} } }
   else if (o.cmd === 'bring') { if (me && P && !P.dead) { const [bx, bz, by, blv] = String(o.msg || '').split(','); if (blv === lvKey() && Number.isFinite(+bx) && Number.isFinite(+bz)) { if (L.hub) { const s = groundSpot(+bx, +bz); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true, hang: null, vine: null }); } else Object.assign(P, { x: +bx, z: +bz, y: Math.max(0, +by || 0) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; burst(P.x, P.y + 0.8, P.z, '#9fd0ff', 14, 3); notice('Yönetici seni ışınladı', ''); } } }
   else if (o.cmd === 'race') { try { const m = JSON.parse(String(o.msg || '')); if (m && (m.k === 'start' || m.k === 'rc_start')) gameMsg(m, true); } catch (e) {} }
-  else if (o.cmd === 'weather') { G.wxForce = ['clear', 'rain', 'snow', 'fog'].includes(o.msg) ? o.msg : null; if (!G.admin) notice('Hava değişti', 'Yönetici havayı değiştirdi.'); }
+  else if (o.cmd === 'weather') { G.wxForce = ['clear', 'rain', 'storm', 'snow', 'fog'].includes(o.msg) ? o.msg : null; if (!G.admin) notice('Hava değişti', 'Yönetici havayı değiştirdi.'); }
   else if (o.cmd === 'time') { const target = o.msg === 'night' ? DAY_S + 1 : 1; save.clock = target; if (net.hostClock) net.hostClock = Object.assign({}, net.hostClock, { ck: target, t: Date.now() }); if (!G.admin) notice(o.msg === 'night' ? 'Yönetici geceyi başlattı' : 'Yönetici gündüzü başlattı', ''); }
   else if (o.cmd === 'unfreeze') { if (G.frozen) delete G.frozen[o.code]; if (me) G.freezeUntil = 0; }
   else if (o.cmd === 'gift') { if (!isFull()) { const u = +o.until || 0; if (u > Date.now()) { if (!G.gift) G.gift = { coins: save.coins, bal: save.bal || 0 }; G.gift.until = u; notice('Yönetici hediyesi', 'Sınırsız para ve bal!'); } else if (G.gift) endGift(); } }
@@ -5258,7 +5294,7 @@ $('admPlDel').onclick = () => {
 };
 
 /* ---------- three more races: running, boats, fishing ---------- */
-const RC_NAME = { run: '🏃 Koşu yarışı', boat: '🛶 Tekne yarışı', fish: '🎣 Balık yarışması' };
+const RC_NAME = { run: '🏃 Koşu yarışı', boat: '🛶 Tekne yarışı', fish: '🎣 Balık yarışması', flag: '🚩 Bayrak kapma' };
 function rcSend(o) { sendGame(o); }
 function rcShow(title, txt, join) { $('rcTitle').textContent = title; $('rcTxt').textContent = txt; $('rcBox').hidden = false; $('rcJoin').hidden = !join; }
 function rcMarks(pts) { // rings on the course
@@ -5266,66 +5302,73 @@ function rcMarks(pts) { // rings on the course
 }
 function rcClearMarks() { for (const m of G.rcM || []) if (m.parent) m.parent.remove(m); G.rcM = []; }
 function rcCourse(type) { // the checkpoints of a course, and where everybody starts
+  if (type === 'flag') return { start: { x: 0, z: 62 }, pts: [-4, 3, -2, 4, -4, 1, 4, -3, 2, 0].map((x, i) => ({ x, z: 70 + i * 5 })) };
   if (type === 'run') return { start: { x: 0, z: 62 }, pts: [{ x: 0, z: 118 }, { x: 0, z: 66 }, { x: 0, z: 118 }, { x: 0, z: 60 }] };
   const pd = L.ponds[0], ux = Math.cos(pd.pier), uz = Math.sin(pd.pier), vx = -uz, vz = ux, at = (f, l) => ({ x: pd.x + ux * (pd.r - 49.6) - ux * f + vx * l, z: pd.z + uz * (pd.r - 49.6) - uz * f + vz * l, y: 0.1 });
   if (type === 'boat') return { start: { x: L.raft.dx, z: L.raft.dz }, pts: [at(70, 45), at(140, -40), at(200, 30), at(90, 0), at(8, 0)] };
   return { start: { x: pd.x + ux * (pd.r - 42), z: pd.z + uz * (pd.r - 42) }, pts: [] };
 }
-function rcStart(type) {
+function rcStart(type, team) {
   if (!net.on || G.mg || G.rc || !L.hub) return;
   if (type === 'boat' && !L.raft) return notice('Tekne yarışı', 'Bu yarış için büyük göl lazım.');
-  if (admSend('race', { msg: JSON.stringify({ k: 'rc_start', id: save.code + Date.now().toString(36), m: save.code, mn: save.name, ty: type }) })) closeNet();
+  if (admSend('race', { msg: JSON.stringify({ k: 'rc_start', id: save.code + Date.now().toString(36), m: save.code, mn: save.name, ty: type, tm: team ? 1 : 0 }) })) closeNet();
 }
 function raceMsg(o, signed) {
   const g = G.rc;
   if (o.k === 'rc_start') {
-    if (!signed || g || G.mg || !o.id || !net.on || !['run', 'boat', 'fish'].includes(o.ty)) return;
-    const ng = G.rc = { id: String(o.id).slice(0, 30), type: o.ty, master: String(o.m), mine: String(o.m) === save.code, joined: new Map(), res: new Map(), me: false, stage: 'invite', timers: [], score: 0, count: 0, cp: 0, t0: 0 };
+    if (!signed || g || G.mg || !o.id || !net.on || !['run', 'boat', 'fish', 'flag'].includes(o.ty)) return;
+    const ng = G.rc = { id: String(o.id).slice(0, 30), type: o.ty, tm: o.ty === 'flag' && !!o.tm, master: String(o.m), mine: String(o.m) === save.code, joined: new Map(), res: new Map(), me: false, stage: 'invite', timers: [], score: 0, count: 0, cp: 0, t0: 0 };
     audio(); mgArmRc(ng);
-    if (ng.mine) { ng.me = true; ng.joined.set(save.code, save.name); rcShow(RC_NAME[ng.type], 'Katılacaklar için 12 saniye bekleniyor...', false); ng.timers.push(setTimeout(() => rcGo(ng), 12000)); }
+    if (ng.mine) { ng.me = true; ng.joined.set(save.code, save.name); rcShow(RC_NAME[ng.type] + (ng.tm ? ' (takımlı)' : ''), 'Katılacaklar için 12 saniye bekleniyor...', false); ng.timers.push(setTimeout(() => rcGo(ng), 12000)); }
     else { rcShow(RC_NAME[ng.type], `${clip(o.mn, 14)} bir ${RC_NAME[ng.type]} başlattı! Katılmak için bas (12 sn).`, true); ng.timers.push(setTimeout(() => { if (G.rc === ng && !ng.me) rcEnd(0); }, 14000)); }
     return;
   }
   if (!g || o.id !== g.id) return; mgArmRc(g);
   if (o.k === 'rc_join') { if (g.mine && g.stage === 'invite') g.joined.set(clip(o.c, 6).toUpperCase(), clip(o.n, 14)); }
-  else if (o.k === 'rc_go') { if (!g.me) return rcEnd(0); rcBegin(g, o.names || {}); }
+  else if (o.k === 'rc_go') { if (!g.me) return rcEnd(0); rcBegin(g, o.names || {}, o.teams); }
   else if (o.k === 'rc_fin') { if (g.mine) { g.res.set(clip(o.c, 6).toUpperCase(), { n: clip(o.n, 14), score: +o.score || 0, ok: !!o.ok }); if (g.res.size >= g.joined.size) rcMasterEnd(g); } }
   else if (o.k === 'rc_end') { if (!g.me) return rcEnd(0); rcResults(g, o); }
 }
 function mgArmRc(g) { clearTimeout(g.wd); g.wd = setTimeout(() => { if (G.rc === g) rcEnd(0); }, 300000); }
 function rcGo(g) {
   if (G.rc !== g || !g.mine) return; g.stage = 'countdown';
-  const names = Object.fromEntries(g.joined); sendGame({ k: 'rc_go', id: g.id, names });
-  const limit = g.type === 'fish' ? 100000 : g.type === 'boat' ? 260000 : 160000; g.judgeT = setTimeout(() => rcMasterEnd(g), limit + 6000);
+  const names = Object.fromEntries(g.joined), teams = {}; if (g.tm) Object.keys(names).sort().forEach((c, i) => { teams[c] = i % 2; }); sendGame({ k: 'rc_go', id: g.id, names, teams: g.tm ? teams : null });
+  const limit = g.type === 'flag' ? 80000 : g.type === 'fish' ? 100000 : g.type === 'boat' ? 260000 : 160000; g.judgeT = setTimeout(() => rcMasterEnd(g), limit + 6000);
 }
 function rcMasterEnd(g) {
   if (G.rc !== g || !g.mine || g.ended) return; g.ended = true; clearTimeout(g.judgeT);
-  const board = [...g.joined.entries()].map(([c, n]) => { const r = g.res.get(c); return { c, n, ok: !!(r && r.ok), score: r ? r.score : 0 }; });
-  const fish = g.type === 'fish'; board.sort((a, b) => (b.ok - a.ok) || (fish ? b.score - a.score : a.score - b.score));
-  sendGame({ k: 'rc_end', id: g.id, ty: g.type, board });
+  const board = [...g.joined.entries()].map(([c, n]) => { const r = g.res.get(c); return { c, n, ok: !!(r && r.ok), score: r ? r.score : 0, t: g.teams ? g.teams[c] : undefined }; });
+  const hi = g.type === 'fish' || g.type === 'flag'; board.sort((a, b) => (b.ok - a.ok) || (hi ? b.score - a.score : a.score - b.score));
+  sendGame({ k: 'rc_end', id: g.id, ty: g.type, board, tm: g.tm ? 1 : 0 });
 }
-function rcBegin(g, names) { // everybody goes to the start line
-  g.stage = 'countdown'; g.names = names; const c = rcCourse(g.type), idx = Math.max(0, Object.keys(names).sort().indexOf(save.code)), off = (idx % 6 - 2.5) * 1.6;
+function rcBegin(g, names, teams) { // everybody goes to the start line
+  g.teams = g.tm && teams && typeof teams === 'object' ? teams : null; g.stage = 'countdown'; g.names = names; const c = rcCourse(g.type), idx = Math.max(0, Object.keys(names).sort().indexOf(save.code)), off = (idx % 6 - 2.5) * 1.6;
   fishEnd(''); G.sit = null; G.raftOn = false; G.boatOvr = null;
   if (g.type === 'boat') { G.boatOvr = (save.boats || []).length ? null : 0; G.raftOn = true; Object.assign(P, { x: c.start.x + off * 0.8, z: c.start.z, y: 0, vx: 0, vz: 0, vy: 0, yaw: Math.atan2(-Math.cos(L.ponds[0].pier), -Math.sin(L.ponds[0].pier)) }); }
   else if (g.type === 'fish') { const pd = L.ponds[0], px = -Math.sin(pd.pier), pz = Math.cos(pd.pier); Object.assign(P, { x: c.start.x + px * off * 0.25, z: c.start.z + pz * off * 0.25, y: 0, vx: 0, vz: 0, vy: 0, onGround: true, yaw: Math.atan2(-Math.cos(pd.pier), -Math.sin(pd.pier)) }); G.drown = { t: 0, dip: 0, in: false }; G.wPx = undefined; } // everybody stands on the pier
-  else { const s = groundSpot(c.start.x + off, c.start.z); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, vx: 0, vz: 0, vy: 0, onGround: true, yaw: g.type === 'run' ? 0 : Math.atan2(-Math.cos(L.ponds[0].pier), -Math.sin(L.ponds[0].pier)) }); }
-  G.ct = null; g.pts = c.pts; g.cp = 0; g.score = 0; g.count = 0; g.cdT = Date.now() + 4000; rcMarks(g.pts); $('rcClose').textContent = 'Çık';
+  else { const s = groundSpot(c.start.x + off, c.start.z); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, vx: 0, vz: 0, vy: 0, onGround: true, yaw: g.type === 'run' || g.type === 'flag' ? 0 : Math.atan2(-Math.cos(L.ponds[0].pier), -Math.sin(L.ponds[0].pier)) }); }
+  G.ct = null; g.pts = c.pts; g.cp = 0; g.score = 0; g.count = 0; g.cdT = Date.now() + 4000; rcMarks(g.pts); $('rcClose').textContent = 'Çık'; cntAdd('race'); dcAdd('race');
+  g.flagsLeft = g.type === 'flag' ? g.pts.map(() => true) : null; g.team = g.teams ? g.teams[save.code] : undefined;
   rcShow(RC_NAME[g.type], 'Hazır ol...', false);
 }
 function rcFinish(g, ok) {
   if (g.stage !== 'run') return; g.stage = 'wait'; const secs = Math.round((Date.now() - g.t0) / 100) / 10;
-  g.myScore = g.type === 'fish' ? g.score : secs; rcClearMarks();
-  rcShow(RC_NAME[g.type], g.type === 'fish' ? `Süre doldu! ${g.count} balık, toplam ${g.score} cm. Sonuç bekleniyor...` : ok ? `Bitirdin: ${secs} saniye! Diğerleri bekleniyor...` : 'Zaman doldu. Sonuç bekleniyor...', false);
+  if (g.type === 'flag' && g.count < 1) g.score = 0; g.myScore = g.type === 'fish' || g.type === 'flag' ? g.score : secs; rcClearMarks();
+  rcShow(RC_NAME[g.type], g.type === 'flag' ? `Süre bitti! ${g.count} bayrak topladın. Sonuç bekleniyor...` : g.type === 'fish' ? `Süre doldu! ${g.count} balık, toplam ${g.score} cm. Sonuç bekleniyor...` : ok ? `Bitirdin: ${secs} saniye! Diğerleri bekleniyor...` : 'Zaman doldu. Sonuç bekleniyor...', false);
   sendGame({ k: 'rc_fin', id: g.id, c: save.code, n: save.name, score: g.myScore, ok });
 }
 function rcResults(g, o) {
   g.stage = 'done'; rcClearMarks(); G.boatOvr = null; clearTimeout(g.judgeT);
-  const board = Array.isArray(o.board) ? o.board.slice(0, 12) : [], fish = o.ty === 'fish', fmt = r => !r.ok && !fish ? 'bitiremedi' : fish ? `${r.score} cm` : `${r.score} sn`;
-  const mine = board.findIndex(r => r.c === save.code), solo = board.length === 1, rw = solo ? (board[0] && board[0].ok ? 2 : 0) : [10, 6, 3][mine] || 0;
-  if (mine >= 0 && rw && (fish ? board[mine].score > 0 : board[mine].ok)) { save.bal = (save.bal || 0) + rw; saveGame(); sfx.win(); }
-  const lines = board.map((r, i) => `${i + 1}. ${r.n} · ${fmt(r)}`).join('\n');
-  rcShow(RC_NAME[o.ty] + ' bitti!', (mine >= 0 && rw ? `+${rw} bal kazandın!\n` : '') + lines, false); $('rcTxt').style.whiteSpace = 'pre-line';
+  const board = Array.isArray(o.board) ? o.board.slice(0, 12).map(r => ({ c: clip(r.c, 6).toUpperCase(), n: clip(r.n, 14), ok: !!r.ok, score: +r.score || 0, t: r.t === 0 || r.t === 1 ? r.t : undefined })) : [], fish = o.ty === 'fish', flag = o.ty === 'flag', hi = fish || flag;
+  const fmt = r => flag ? `${Math.floor(r.score)} bayrak` : !r.ok && !fish ? 'bitiremedi' : fish ? `${r.score} cm` : `${r.score} sn`;
+  const mine = board.findIndex(r => r.c === save.code), solo = board.length === 1, tm = !!o.tm && flag && board.some(r => r.t !== undefined);
+  const tot = [0, 0]; if (tm) for (const r of board) if (r.t === 0 || r.t === 1) tot[r.t] += Math.floor(r.score);
+  const win = tm && tot[0] !== tot[1] ? (tot[0] > tot[1] ? 0 : 1) : -1, teamBonus = tm && mine >= 0 && board[mine].t === win ? 3 : 0;
+  let rw = solo ? (board[0] && (hi ? board[0].score > 0 : board[0].ok) ? 2 : 0) : [10, 6, 3][mine] || 0; const got = mine >= 0 && (hi ? board[mine].score > 0 : board[mine].ok);
+  if (got) { rw += teamBonus; if (rw) { save.bal = (save.bal || 0) + rw; sfx.win(); } if (o.ty === 'fish') recSet('fcomp', board[mine].score); else if (flag) recSet('flag', Math.floor(board[mine].score)); else recSet(o.ty, board[mine].score, true); if (mine === 0 && !solo) bump('racewin'); saveGame(); }
+  const lines = board.map((r, i) => `${i + 1}. ${tm && r.t !== undefined ? (r.t ? '🔵 ' : '🔴 ') : ''}${r.n} · ${fmt(r)}`).join('\n');
+  const head = tm ? `🔴 Kırmızı ${tot[0]} · 🔵 Mavi ${tot[1]}${win >= 0 ? ' · ' + (win ? 'Mavi' : 'Kırmızı') + ' takım kazandı!' : ' · berabere'}\n` : '';
+  rcShow(RC_NAME[o.ty] + ' bitti!', (got && rw ? `+${rw} bal kazandın!\n` : '') + head + lines, false); $('rcTxt').style.whiteSpace = 'pre-line';
   $('rcClose').textContent = 'Kapat'; g.timers.push(setTimeout(() => { if (G.rc === g) rcEnd(0); }, 14000));
 }
 function rcEnd(delay) { const g = G.rc; if (!g) return; (g.timers || []).forEach(clearTimeout); clearTimeout(g.judgeT); clearTimeout(g.wd); rcClearMarks(); G.boatOvr = null; G.rc = null; $('rcTxt').style.whiteSpace = ''; const hide = () => { if (!G.rc) $('rcBox').hidden = true; }; if (delay) setTimeout(hide, delay); else hide(); }
@@ -5339,6 +5382,13 @@ function raceStep() {
   }
   const secs = (Date.now() - g.t0) / 1000;
   if (g.type === 'fish') { const t = Math.max(0, 90 - secs); if (frame % 15 === 0) rcShow(RC_NAME[g.type], `Kalan süre: ${Math.ceil(t)} sn · ${g.count} balık · ${g.score} cm`, false); if (t <= 0) rcFinish(g, true); return; }
+  if (g.type === 'flag') {
+    const t = Math.max(0, 60 - secs);
+    for (let i = 0; i < g.pts.length; i++) if (g.flagsLeft[i] && Math.hypot(P.x - g.pts[i].x, P.z - g.pts[i].z) < 3.5) { g.flagsLeft[i] = false; g.count++; if (G.rcM && G.rcM[i]) G.rcM[i].visible = false; sfx.flag(); pop('🚩 +1', g.pts[i].x, 2.4, g.pts[i].z, '#ffffff', 60); }
+    g.score = g.count > 0 ? g.count + Math.max(0, 600 - secs) / 1000 : 0;
+    if (frame % 15 === 0) rcShow(RC_NAME[g.type] + (g.teams ? (g.teams[save.code] ? ' · 🔵 Mavi' : ' · 🔴 Kırmızı') : ''), `Kalan süre: ${Math.ceil(t)} sn · ${g.count}/${g.pts.length} bayrak`, false);
+    if (t <= 0 || g.count >= g.pts.length) rcFinish(g, true); return;
+  }
   const q = g.pts[g.cp]; if (!q) return;
   if (G.rcM) G.rcM.forEach((m, i) => { m.visible = i >= g.cp; m.scale.setScalar(i === g.cp ? 1 + Math.sin(frame * 0.2) * 0.1 : 0.6); });
   if (Math.hypot(P.x - q.x, P.z - q.z) < 6) { g.cp++; sfx.flag(); if (g.cp >= g.pts.length) { rcFinish(g, true); return; } }
@@ -5346,7 +5396,7 @@ function raceStep() {
   if (secs > (g.type === 'boat' ? 250 : 150)) rcFinish(g, false);
   if (g.type === 'boat' && !G.raftOn) G.raftOn = true; // you stay on the boat during the race
 }
-$('rcRun').onclick = () => rcStart('run'); $('rcBoat').onclick = () => rcStart('boat'); $('rcFish').onclick = () => rcStart('fish');
+$('rcFlag').onclick = () => rcStart('flag', false); $('rcTeam').onclick = () => rcStart('flag', true); $('rcRun').onclick = () => rcStart('run'); $('rcBoat').onclick = () => rcStart('boat'); $('rcFish').onclick = () => rcStart('fish');
 $('rcJoin').onclick = () => { const g = G.rc; if (!g || g.me) return; g.me = true; $('rcJoin').hidden = true; rcShow(RC_NAME[g.type], 'Katıldın! Yarış birazdan başlıyor...', false); sendGame({ k: 'rc_join', id: g.id, c: save.code, n: save.name }); };
 $('rcClose').onclick = () => { const g = G.rc; if (!g) return $('rcBox').hidden = true; if (g.mine && g.stage !== 'done' && !g.ended) { g.ended = true; sendGame({ k: 'rc_end', id: g.id, ty: g.type, board: [] }); } rcEnd(0); };
 
@@ -5449,6 +5499,7 @@ const RODS = [
   { id: 0, n: 'Bambu Olta', price: 0, wait: 1, win: 1.4, rare: 1, col: '#c9a35a', desc: 'Başlangıç oltan.' },
   { id: 1, n: 'Fiberglas Olta', price: 60, wait: 0.72, win: 1.9, rare: 1.3, col: '#4dabf7', desc: 'Balık daha çabuk gelir, çekmek için daha çok vaktin olur.' },
   { id: 2, n: 'Altın Olta', price: 150, wait: 0.5, win: 2.5, rare: 1.8, col: '#ffd23f', desc: 'En hızlı olta: nadir balıklar için şansı yüksek.' },
+  { id: 3, n: 'Göl Kralı Olta', price: 0, gift: true, wait: 0.35, win: 3.2, rare: 2.6, col: '#7ff0d0', desc: 'Göl Yılanı\'nı yenince kazanılır: en hızlı ve en şanslı olta.' },
 ];
 const BAITS = [
   { id: 'worm', n: 'Solucan', ic: '🪱', price: 10, pack: 5, wait: 0.8, rare: 1, desc: 'Balık daha çabuk gelir.' },
@@ -5589,7 +5640,7 @@ function fishStart(pd) {
   if (bait) save.bait[bait.id]--;
   let dx = pd.x - P.x, dz = pd.z - P.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, Lc = d > pd.r ? d - pd.r + 2.4 : Math.min(5.5, d + pd.r - 1.4);
   if (G.raftOn) { ux = Math.sin(P.yaw || 0); uz = Math.cos(P.yaw || 0); Lc = 5.5; const tx = P.x + ux * Lc - pd.x, tz = P.z + uz * Lc - pd.z, td = Math.hypot(tx, tz); if (td > pd.r - 1) Lc = Math.max(1.5, Lc - (td - (pd.r - 1))); }
-  G.fish = { st: 'cast', ct: 0, t: 1, wait: (2.5 + Math.random() * 4.5) * rod.wait * (bait ? bait.wait : 1) * (pd.r > 30 ? 0.65 : 0.85) * (G.rc && G.rc.type === 'fish' && G.rc.stage === 'run' ? 0.55 : 1), win: rod.win, rare: rod.rare * (bait ? bait.rare : 1), pd, bx: P.x + ux * Lc, bz: P.z + uz * Lc, rel: null };
+  G.fish = { st: 'cast', ct: 0, t: 1, wait: (2.5 + Math.random() * 4.5) * rod.wait * (bait ? bait.wait : 1) * (pd.r > 30 ? 0.65 : 0.85) * (G.rc && G.rc.type === 'fish' && G.rc.stage === 'run' ? 0.55 : 1), win: rod.win, rare: rod.rare * (bait ? bait.rare : 1) * (G.buff && G.buff.lucky > Date.now() ? 1.6 : 1), pd, bx: P.x + ux * Lc, bz: P.z + uz * Lc, rel: null };
   P.yaw = Math.atan2(ux, uz); sfx.swing(); if (bait) pop(`${bait.ic} ${bait.n} takıldı`, P.x, P.y + 2.4, P.z, '#ffffff', 80);
 }
 function fishEnd(msg) { G.fish = null; if (!G.reel) fishHide(); if (msg) notice('Balık tutma', msg); }
@@ -5599,11 +5650,12 @@ function fishCatch() {
   const len = Math.round(fi.len[0] + Math.random() * (fi.len[1] - fi.len[0]));
   save.fish = save.fish || {}; save.fishBest = save.fishBest || {}; save.fish[fi.id] = (save.fish[fi.id] || 0) + 1;
   const rec = save.fish[fi.id] > 1 && len > (save.fishBest[fi.id] || 0); if (len > (save.fishBest[fi.id] || 0)) save.fishBest[fi.id] = len;
+  if (fi.id !== 'boot') recSet('fish', len);
   const fact = fi.facts[(save.fish[fi.id] - 1) % fi.facts.length];
   if (fi.id === 'boot') notice('🥾 Eski bot! Çöpe attın', fact); else { if (G.rc && G.rc.type === 'fish' && G.rc.stage === 'run') { G.rc.score += len; G.rc.count++; } if (!(G.rc && G.rc.stage === 'run' && (save.bag || []).length >= BAG_MAX)) (save.bag = save.bag || []).push({ id: fi.id, len }); notice(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, fact); }
   pop(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, P.x, P.y + 2.9, P.z, '#ffffff', 130); sfx.coin(); burst(f.bx, 0.3, f.bz, '#9fe2ff', 14, 2.5);
   G.reel = { fi, len, u: 0, from: [f.bx, 0.1, f.bz] }; G.fish = null;
-  if (fi.id !== 'boot') { bump('fish'); bump('fishkind', 1, fi.id); } else saveGame();
+  if (fi.id !== 'boot') { bump('fish'); bump('fishkind', 1, fi.id); dcAdd('fish'); } else saveGame();
 }
 function fishPress() {
   const f = G.fish;
@@ -5750,7 +5802,7 @@ function raftStep() {
 function drownStep() { // the lakes are deep: you fall in, swim out quickly or you sink and drown (the boat and the pier are safe)
   const g = G.drown = G.drown || { t: 0, dip: 0, in: false };
   let deep = false;
-  if (L.ponds && P && !P.dead && !G.sit && !G.raftOn && P.y < 0.6) for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.6 && !onPier(pd, P.x, P.z)) { deep = true; g.pd = pd; break; }
+  if (L.ponds && P && !P.dead && !G.sit && !G.raftOn && P.y < 0.6 && !(G.buff && G.buff.nodrown > Date.now())) for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.6 && !onPier(pd, P.x, P.z) && !onCustomPier(P.x, P.z)) { deep = true; g.pd = pd; break; }
   if (deep && !g.in) { g.in = true; sfx.hit(); burst(P.x, 0.3, P.z, '#bfeaff', 26, 4); pop('💦 Şpllaş!', P.x, P.y + 2.2, P.z, '#bfeaff', 60); }
   if (!deep && g.in) { g.in = false; if (g.dip > 0.3) { burst(P.x, 0.3, P.z, '#bfeaff', 14, 3); } }
   g.dip += ((deep ? 1 : 0) - g.dip) * Math.min(1, DT * 7); // the bear drops in at once
@@ -5762,7 +5814,7 @@ function wadeStep() { // the village pond is shallow: walking in it is slow and 
   raftStep(); drownStep();
   if (!L.ponds || !P || P.dead || G.sit || P.y > 0.45) { G.wPx = undefined; return; }
   for (const pd of L.ponds) {
-    if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.2 && !onPier(pd, P.x, P.z)) {
+    if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.2 && !onPier(pd, P.x, P.z) && !onCustomPier(P.x, P.z)) {
       if (G.wPx !== undefined && Math.hypot(P.x - G.wPx, P.z - G.wPz) < 3) { const k = G.raftOn ? BOATS[boatNow()].k : 0.55; P.x = G.wPx + (P.x - G.wPx) * k; P.z = G.wPz + (P.z - G.wPz) * k; if (!G.raftOn && frame % 8 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.12, P.z, '#bfeaff', 3, 1.4); }
       break;
     }
@@ -5770,7 +5822,7 @@ function wadeStep() { // the village pond is shallow: walking in it is slow and 
   G.wPx = P.x; G.wPz = P.z;
 }
 function houseAnim() {
-  wadeStep(); bigTreeStep(); swarmStep(); raceStep();
+  wadeStep(); bigTreeStep(); swarmStep(); raceStep(); fireStep(); buffStep(); petStep(); badgeStep(); cabinStep(); treasureStep();
   for (const m of [L.mansion].concat(L.remotes || [])) {
     if (!m) continue;
     if (m.globe) { m.globeSpin = (m.globeSpin || 0.012) * 0.985; if (m.globeSpin < 0.012) m.globeSpin = 0.012; m.globe.rotation.y += m.globeSpin; }
@@ -5791,9 +5843,9 @@ const nearAnimal = () => { for (const a of L.fauna || []) if (a.met && FEEDABLE.
 function feedAnimal(a) {
   if (!isFull() && (save.bal || 0) < 1) return notice('Yeterli balın yok', 'Hayvanı beslemek için 1 bal gerekir.');
   if (!isFull()) save.bal -= 1;
-  const fed = L.fauna.filter(x => x.fedT > 0); if (fed.length >= 3) fed.sort((x, y) => x.fedT - y.fedT)[0].fedT = 0;
-  a.fedT = 90; sfx.honey(); burst(a.x, 1.2, a.z, '#ff8fb8', 14, 2); pop('♥', a.x, 2.2, a.z, '#ff6b8a', 70);
-  notice(`${FAUNA_NAME[a.kind]} seni takip ediyor`, 'Bal çok hoşuna gitti! 90 saniye yanında kalır.'); bump('feed');
+  const fed = L.fauna.filter(x => x.fedT > 0 && !x.pet); if (fed.length >= 3) fed.sort((x, y) => x.fedT - y.fedT)[0].fedT = 0;
+  a.fedT = 90; sfx.honey(); burst(a.x, 1.2, a.z, '#ff8fb8', 14, 2); pop('♥', a.x, 2.2, a.z, '#ff6b8a', 70); if (!a.pet) notice(`${FAUNA_NAME[a.kind]} seni takip ediyor`, 'Bal çok hoşuna gitti! 90 saniye yanında kalır.');
+  bump('feed'); dcAdd('feed'); petFed(a);
 }
 function actCtx() {
   if (!L || !L.hub || state !== 'play' || !P || P.dead || sleepT) return null;
@@ -5803,10 +5855,14 @@ function actCtx() {
   if (G.reel) return { lab: '🎣 Balık çekiliyor...', fn: () => {} };
   for (const T of [L.tackle, L.tackle2]) if (T && Math.hypot(P.x - T.x, P.z - T.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
   if (L.raft && !G.raftOn && !(G.rc && G.rc.type === 'fish') && Math.hypot(P.x - L.raft.dx, P.z - L.raft.dz) < 4.8 && P.y < 1) { if (!(save.boats || []).length) return { lab: '🛶 Tekne gerekli: Olta Tüccarı satar', fn: () => notice('🛶 Tekne yok', 'Olta Tüccarı ucuz bir sal satıyor. Odun keserek de tekneni geliştirebilirsin.') }; return { lab: `🛶 ${BOATS[boatNow()].n} ile yüz`, fn: () => { G.raftOn = true; P.x = L.raft.dx; P.z = L.raft.dz; P.vx = P.vz = 0; sfx.box(); notice(`🛶 ${BOATS[boatNow()].n}`, 'Gölde yüzebilir ve oradan balık tutabilirsin. Kıyıya yürüyünce inersin.'); } }; }
+  if (L.sign && !L.sign.none && Math.hypot(P.x - L.sign.x, P.z - L.sign.z) < 4.2) return { lab: '🏆 Rekor tablosu', fn: () => panelOpen('pBuild', renderRec, 'bdClose') };
+  const trs = nearTreasure(); if (trs) return { lab: '💎 Hazineyi çıkar', fn: () => getTreasure(trs), hot: true };
   const pd = nearPond(); if (pd && !indoorsNow()) return { lab: (save.bag || []).length >= BAG_MAX ? '🎣 Çanta dolu!' : '🎣 Balık tut', fn: fishPress };
   const sp = nearSpot(); if (sp) return { lab: sp.lab, fn: () => doSpot(sp) };
   if (net.on && !G.mg && rugUnder()) return { lab: '🎹 Melodi yarışı başlat', fn: () => $('mgStart').click() };
   const a = nearAnimal(); if (a) return { lab: '🍯 Besle (1 bal)', fn: () => feedAnimal(a) };
+  const fo = nearFireObj(); if (fo && (save.bag || []).some(f => f.id !== 'boot')) return { lab: '🍳 Balık pişir ve ye', fn: cookFish };
+  if (!indoorsNow() && hasWood(3)) return { lab: '🔨 İnşaat (ateş, kulübe, iskele)', fn: () => panelOpen('pBuild', renderBuild, 'bdClose') };
   return null;
 }
 let actLbl = '';
@@ -5836,7 +5892,7 @@ function renderTackle() {
   qSec(box, 'Oltalar');
   for (const r of RODS) {
     const own = save.rods.includes(r.id), use = (save.rod || 0) === r.id;
-    qRow(box, r.n, r.desc, own ? [[use ? 'Kullanılıyor ✓' : 'Kullan', () => { save.rod = r.id; again(); }, use]] : [[`Satın al · ${r.price}`, () => { if (save.coins < r.price) return notice('Yeterli paran yok', `${r.n} ${r.price} para.`); save.coins -= r.price; save.rods.push(r.id); save.rod = r.id; sfx.coin(); again(); }]], use);
+    qRow(box, r.n, r.desc, own ? [[use ? 'Kullanılıyor ✓' : 'Kullan', () => { save.rod = r.id; again(); }, use]] : r.gift ? [['Göl Yılanını yen', () => {}, true]] : [[`Satın al · ${r.price}`, () => { if (save.coins < r.price) return notice('Yeterli paran yok', `${r.n} ${r.price} para.`); save.coins -= r.price; save.rods.push(r.id); save.rod = r.id; sfx.coin(); again(); }]], use || !!r.gift && !own);
   }
   qSec(box, 'Tekneler (sıra sıra geliştirilir)');
   save.boats = save.boats || [];
@@ -5890,6 +5946,8 @@ function renderJr() {
   for (const f of FISH) { const n = (save.fish || {})[f.id] || 0, best = (save.fishBest || {})[f.id]; card(f.ic, n ? f.n : '???', n ? `${n}×` : '—', `${f.facts.slice(0, Math.min(f.facts.length, n)).join(' ')} Rekorun: ${best || '-'} cm.`, n > 0); }
   sec('Diğer');
   const fr = ((save.stats || {}).frog || []).length, fd = (save.stats || {}).feed || 0;
+  sec('Rozetler');
+  for (const b of BADGES) { const got = (save.badges || []).includes(b.id); card(b.ic, b.n, got ? '✓' : '—', b.d, got); }
   card('🐸', 'Kurbağalar', `${fr}/8`, 'Yağmurlu havada göletlerin kıyısında çıkarlar.', fr > 0); card('🍯', 'Beslediğin hayvanlar', `${fd}×`, 'Dost olduğun hayvanlara bal verince seni takip eder.', fd > 0);
 }
 function openJr() { audio(); unlockMouse(); if (state === 'play') { state = 'pause'; jrPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; } renderJr(); pJr.hidden = false; setTimeout(() => $('jrClose').focus(), 50); }
@@ -5897,16 +5955,296 @@ function closeJr() { pJr.hidden = true; if (jrPaused) { jrPaused = false; state 
 $('jrBtn').onclick = () => { if (pJr.hidden) openJr(); else closeJr(); }; $('jrClose').onclick = closeJr;
 $('admWx').onchange = e => { const v = e.target.value; if (net.on && net.mqTopic) { if (admSend('weather', { msg: v })) admNote(v ? 'Hava lobideki herkeste değişti.' : 'Hava yine otomatik (herkeste aynı).', true); } else G.wxForce = v || null; };
 
+
+/* ---------- badges, daily tasks, records ---------- */
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const statN = k => { const v = (save.stats || {})[k]; return Array.isArray(v) ? v.length : v || 0; };
+const hasWood = n => (save.wood || 0) >= n;
+const spendWood = n => { save.wood = Math.max(0, (save.wood || 0) - n); };
+const cntAdd = (s, n) => bump(s, n);
+const BADGES = [
+  { id: 'fish25', ic: '🎣', n: 'Usta Balıkçı', d: '25 balık tut', chk: () => statN('fish') >= 25 },
+  { id: 'wood50', ic: '🪵', n: 'Oduncu', d: '50 odun topla', chk: () => statN('wood') >= 50 },
+  { id: 'feed10', ic: '🐾', n: 'Hayvan Dostu', d: 'Hayvanlara 10 kez bal ver', chk: () => statN('feed') >= 10 },
+  { id: 'cook5', ic: '🍳', n: 'Kamp Aşçısı', d: '5 balık pişir', chk: () => statN('cooked') >= 5 },
+  { id: 'build', ic: '🛖', n: 'Mimar', d: 'Kulübe, iskele ya da ateş yap', chk: () => statN('built') >= 1 },
+  { id: 'treasure3', ic: '💎', n: 'Hazine Avcısı', d: '3 batık hazine bul', chk: () => statN('treasure') >= 3 },
+  { id: 'rainbow', ic: '🌈', n: 'Gökkuşağı Gözcüsü', d: 'Fırtınadan ya da yağmurdan sonra gökkuşağını gör', chk: () => statN('rainbow') >= 1 },
+  { id: 'race3', ic: '🏁', n: 'Yarışçı', d: '3 yarışa katıl', chk: () => statN('race') >= 3 },
+  { id: 'racewin', ic: '🏆', n: 'Şampiyon', d: 'En az 2 kişilik bir yarışı kazan', chk: () => statN('racewin') >= 1 },
+  { id: 'pet', ic: '🐕', n: 'Sadık Dost', d: 'Bir hayvanla evcil arkadaş ol', chk: () => !!save.pet },
+  { id: 'serpent', ic: '👑', n: 'Göl Kralı', d: 'Gölün Kalbi\'ndeki Göl Yılanı\'nı yen', chk: () => (save.rods || []).includes(3) },
+  { id: 'daily3', ic: '📅', n: 'Düzenli', d: '3 günün büyük sandığını aç', chk: () => statN('dayschest') >= 3 },
+];
+function badgeStep() {
+  if (frame % 90 !== 0 || !L.hub || !activeId) return;
+  save.badges = save.badges || [];
+  for (const b of BADGES) if (!save.badges.includes(b.id) && b.chk()) { save.badges.push(b.id); notice(`🏅 Rozet: ${b.n}`, b.d); sfx.flag(); pop(b.ic, P.x, P.y + 3, P.z, '#ffffff', 90); saveGame(); break; }
+}
+const DAILY = [
+  { id: 'fish', n: 'Balık tut', g: [3, 5], c: 15 }, { id: 'wood', n: 'Odun topla', g: [6, 10], c: 15 },
+  { id: 'feed', n: 'Hayvana bal ver', g: [1, 2], b: 1 }, { id: 'cook', n: 'Balık pişirip ye', g: [1, 2], c: 12 },
+  { id: 'treasure', n: 'Batık hazine bul', g: [1, 1], c: 25 }, { id: 'build', n: 'Bir şey inşa et', g: [1, 1], c: 12 },
+];
+function dailyEnsure() {
+  const k = dayKey(); if (save.daily && save.daily.k === k) return save.daily;
+  let s = 5; for (const ch of k) s = (s * 31 + ch.charCodeAt(0)) | 0;
+  const r = rng(s), pool = DAILY.slice(), tasks = [];
+  for (let i = 0; i < 3; i++) { const t = pool.splice(Math.floor(r() * pool.length), 1)[0]; tasks.push({ id: t.id, goal: t.g[Math.floor(r() * t.g.length)], got: 0, done: false }); }
+  return save.daily = { k, tasks, chest: false };
+}
+function dcAdd(id, n = 1) {
+  if (!activeId) return; const d = dailyEnsure(); let msg = '';
+  for (const t of d.tasks) if (t.id === id && !t.done) {
+    t.got = Math.min(t.goal, t.got + n);
+    if (t.got >= t.goal) { t.done = true; const def = DAILY.find(x => x.id === id); if (def.c) addCoins(def.c); if (def.b) save.bal = (save.bal || 0) + def.b; msg = `${def.n} · +${def.c ? def.c + ' para' : def.b + ' bal'}`; notice('📅 Günlük görev tamam!', msg); sfx.flag(); }
+  }
+  if (!d.chest && d.tasks.every(t => t.done)) { d.chest = true; addCoins(100); save.bal = (save.bal || 0) + 3; bump('dayschest'); notice('🎁 Günlük büyük sandık!', 'Üç görev de bitti: +100 para, +3 bal.'); }
+  saveGame();
+}
+function dailyRows(list) {
+  if (!activeId) return;
+  const d = dailyEnsure(); qSec(list, '📅 Günlük görevler (her gün yenilenir)');
+  for (const t of d.tasks) { const def = DAILY.find(x => x.id === t.id); qRow(list, `${def.n} · ${t.got}/${t.goal}`, `Ödül: ${def.c ? def.c + ' para' : def.b + ' bal'}`, [[t.done ? '✓' : '…', () => {}, true]], t.done); }
+  qRow(list, '🎁 Günlük büyük sandık', d.chest ? 'Bugün aldın: 100 para + 3 bal' : 'Üç görevi de bitirince: 100 para + 3 bal', [[d.chest ? '✓' : '…', () => {}, true]], d.chest);
+  qSec(list, 'Görevler');
+}
+const REC_KEYS = ['fish', 'run', 'boat', 'fcomp', 'flag'];
+const REC_NAME = { fish: 'En büyük balık', run: 'Koşu yarışı', boat: 'Tekne yarışı', fcomp: 'Balık yarışması (toplam)', flag: 'Bayrak kapma' };
+const recFmt = (k, v) => !v ? '—' : k === 'fish' || k === 'fcomp' ? v + ' cm' : k === 'flag' ? v + ' bayrak' : v + ' sn';
+function recSet(k, v, low) {
+  if (!activeId || !(v > 0)) return; save.rec = save.rec || {}; const cur = save.rec[k], better = low ? (!cur || v < cur) : v > (cur || 0);
+  if (!better) return; save.rec[k] = v; if (cur) notice('🏆 Yeni rekor!', `${REC_NAME[k]}: ${recFmt(k, v)}`); saveGame();
+}
+function renderRec() {
+  $('bdTitle').textContent = '🏆 Rekor tablosu'; $('bdHead').textContent = 'Kendi rekorların ve lobideki oyuncuların rekorları.';
+  const box = $('bdList'); box.textContent = ''; qSec(box, `${save.name} (sen)`);
+  for (const k of REC_KEYS) qRow(box, REC_NAME[k], recFmt(k, (save.rec || {})[k]), [], !(save.rec || {})[k]);
+  if (net.on) for (const pl of net.players.values()) if (pl.rk) { const parts = REC_KEYS.map((k, i) => pl.rk[i] ? `${REC_NAME[k]}: ${recFmt(k, pl.rk[i])}` : '').filter(Boolean); qRow(box, pl.n, parts.join(' · ') || 'Henüz rekor yok', [], !parts.length); }
+}
+function signEnsure() {
+  if (L.sign || !L.hub || !G.world) return;
+  let at = null; for (const [x, z] of [[7, 46], [-7, 46], [10, 50], [-10, 50], [6, 40], [-6, 40], [12, 44], [-12, 44], [14, 52], [-14, 52]]) if (!hubBlocked(x, z, 1.4) && !treeHit(x, z, 1.5)) { at = [x, z]; break; }
+  if (!at) { L.sign = { none: true }; return; }
+  const g = new THREE.Group(); g.position.set(at[0], 0, at[1]); g.rotation.y = Math.atan2(-at[0], 30 - at[1]);
+  for (const s of [-1, 1]) mk('cyl', '#6b4423', [0.1, 2.4, 0.1], [s * 1.0, 1.2, 0], g);
+  const tex = canvasTex(256, 128, (c, w, hh) => { c.fillStyle = '#c8924f'; c.fillRect(0, 0, w, hh); c.strokeStyle = '#6b4423'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, hh - 8); c.fillStyle = '#3a2410'; c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.fillText('🏆 REKORLAR', w / 2, 58); c.font = '20px sans-serif'; c.fillText('Yaklaş ve X\'e bas', w / 2, 96); });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); board.position.set(0, 2.1, 0.06); g.add(board);
+  G.world.add(g); L.sign = { x: at[0], z: at[1], mesh: g };
+}
+
+/* ---------- camp fire, cooking ---------- */
+const COOK = { sardine: ['speed', '⚡ Hız', 'Daha hızlı koşarsın'], trout: ['strong', '💪 Güç', 'Ağaçlar bir vuruş daha az sürer'], carp: ['heal', '❤ Can', 'Canların yenilendi'], puffer: ['nodrown', '🏊 Yüzücü', 'Suda batmazsın'], golden: ['lucky', '🍀 Şans', 'Daha nadir balık tutarsın'] };
+const buffTag = () => { const n = Date.now(), b = G.buff || {}; return ['speed', 'strong', 'nodrown', 'lucky'].filter(k => b[k] > n).map(k => ({ speed: '⚡', strong: '💪', nodrown: '🏊', lucky: '🍀' }[k])).join(''); };
+function buffStep() { if (G.buff && frame % 120 === 0) for (const k in G.buff) if (G.buff[k] <= Date.now()) delete G.buff[k]; }
+function fireModel() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283, lg = mk('cyl', '#6b4423', [0.1, 0.9, 0.1], [Math.sin(a) * 0.22, 0.18, Math.cos(a) * 0.22], g); lg.rotation.set(Math.cos(a) * 1.2, 0, -Math.sin(a) * 1.2); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; mk('sph', '#8d949c', [0.2, 0.15, 0.2], [Math.sin(a) * 0.78, 0.1, Math.cos(a) * 0.78], g); }
+  const fl = [];
+  for (const [c, e, w, hh, y] of [['#ff7a1a', '#ff4a00', 0.34, 1.0, 0.6], ['#ffc23f', '#ff9a00', 0.24, 0.78, 0.55], ['#fff3a0', '#ffd23f', 0.14, 0.5, 0.45]]) { const m = mk('cone', c, [w, hh, w], [0, y, 0], g, { emissive: e }); m.castShadow = false; fl.push({ m, h: hh }); }
+  g.userData.fl = fl; return g;
+}
+const nearFireObj = () => { for (const f of (L && L.fires) || []) if (Math.hypot(P.x - f.x, P.z - f.z) < 5) return f; return null; };
+function placeAhead(dist) { return [P.x + Math.sin(P.yaw || 0) * dist, P.z + Math.cos(P.yaw || 0) * dist]; }
+const inWaterAt = (x, z, pad = 0.5) => (L.ponds || []).some(pd => Math.hypot(x - pd.x, z - pd.z) < pd.r + pad);
+function buildFire() {
+  L.fires = L.fires || [];
+  if (!hasWood(3)) { notice('Odun yetmiyor', 'Ateş için 3 odun lazım. Baltayla ağaç kes!'); return false; }
+  if (L.fires.length >= 3) { notice('Çok ateş var', 'Aynı anda en fazla 3 ateş yanabilir.'); return false; }
+  const [x, z] = placeAhead(1.9);
+  if (indoorsNow() || hubBlocked(x, z, 0.7) || treeHit(x, z, 0.9) || inWaterAt(x, z) || L.fires.some(f => Math.hypot(f.x - x, f.z - z) < 2.5)) { notice('Burada olmaz', 'Açık, düz bir yere (su, ağaç ve duvardan uzak) kur.'); return false; }
+  spendWood(3); const m = fireModel(); m.position.set(x, P.onGround ? P.y : 0, z); G.world.add(m);
+  L.fires.push({ x, z, y: m.position.y, t: 360, m }); sfx.honey(); burst(x, 0.6, z, '#ffb347', 14, 2.5); pop('🔥', x, 2, z, '#ffffff', 70); bump('built'); dcAdd('build'); saveGame(); return true;
+}
+function fireStep() {
+  if (!L.hub) return; const fs = L.fires; let near = false;
+  if (fs) for (let i = fs.length - 1; i >= 0; i--) {
+    const f = fs[i]; f.t -= DT * (1 + wxAmt('rain') * 2 + wxAmt('snow') * 0.5);
+    if (f.t <= 0) { if (f.m.parent) f.m.parent.remove(f.m); fs.splice(i, 1); pop('Ateş söndü', f.x, 1.6, f.z, '#cccccc', 70); continue; }
+    const d = Math.hypot(P.x - f.x, P.z - f.z); f.m.visible = d < 90; if (d < 7) near = true;
+    if (f.m.visible) { f.m.userData.fl.forEach((c, k) => { const s = 1 + Math.sin(frame * 0.33 + k * 2.1 + f.x) * 0.2; c.m.scale.y = c.h * s; c.m.position.y = 0.2 + c.h * s * 0.5; c.m.rotation.y += 0.07; }); if (frame % 14 === 0) burst(f.x, f.y + 1.3, f.z, '#ffb347', 1, 1.1); }
+  }
+  G.nearFire = near || inCabin(P.x, P.z);
+}
+function cookFish() {
+  if (!nearFireObj()) return notice('Ateş yok', 'Pişirmek için bir ateşin yanında dur.');
+  panelOpen('pBuild', renderCook, 'bdClose');
+}
+function renderCook() {
+  $('bdTitle').textContent = '🍳 Balık pişir'; $('bdHead').textContent = 'Pişen balık seni 2 dakika güçlendirir. Balık satmaktan vazgeçersin ama yemek iyi gelir!';
+  const box = $('bdList'); box.textContent = ''; const bag = save.bag || [], n = bag.filter(f => f.id !== 'boot').length;
+  if (!n) qRow(box, 'Çantanda pişecek balık yok', 'Önce göle git ve balık tut.', [], true);
+  bag.forEach((f, i) => { if (f.id === 'boot') return; const fi = FISH.find(x => x.id === f.id), c = COOK[f.id] || COOK.sardine; qRow(box, `${fi.ic} ${fi.n} · ${f.len} cm`, `${c[1]}: ${c[2]}`, [['Pişir', () => cookOne(i)]]); });
+}
+function cookOne(i) {
+  const bag = save.bag || [], f = bag[i]; if (!f || f.id === 'boot' || !nearFireObj()) return;
+  bag.splice(i, 1); const fi = FISH.find(x => x.id === f.id), c = COOK[f.id] || COOK.sardine; G.buff = G.buff || {};
+  if (c[0] === 'heal') P.hp = save.maxHp; else G.buff[c[0]] = Date.now() + 120000;
+  notice(`🍳 ${fi.n} pişti! ${c[1]}`, c[2] + (c[0] === 'heal' ? '' : ' (2 dakika)')); sfx.honey(); burst(P.x, P.y + 1.4, P.z, '#ffd27a', 12, 2); pop(c[1], P.x, P.y + 2.6, P.z, '#ffffff', 90);
+  bump('cooked'); dcAdd('cook'); saveGame(); renderCook();
+}
+
+/* ---------- wooden cabins and piers ---------- */
+function cabinModel() {
+  const g = new THREE.Group(), wd = '#a8723c', dk = '#7a4e26', wall = (x0, z0, x1, z1) => mk('box', wd, [x1 - x0, 2.5, z1 - z0], [(x0 + x1) / 2, 1.25, (z0 + z1) / 2], g);
+  wall(-2, -2, 2, -1.7); wall(-2, -2, -1.7, 2); wall(1.7, -2, 2, 2); wall(-2, 1.7, -0.7, 2); wall(0.7, 1.7, 2, 2);
+  mk('box', dk, [3.5, 0.1, 3.5], [0, 0.05, 0], g);
+  const r1 = mk('box', '#b5452f', [2.7, 0.16, 4.7], [-1.05, 3.05, 0], g), r2 = mk('box', '#b5452f', [2.7, 0.16, 4.7], [1.05, 3.05, 0], g); r1.rotation.z = 0.55; r2.rotation.z = -0.55;
+  mk('box', '#d8c8a8', [1.2, 0.3, 0.8], [-1.0, 0.3, -1.2], g); mk('box', '#ffffff', [0.5, 0.15, 0.6], [-1.4, 0.5, -1.2], g);
+  mk('sph', '#fff3a0', [0.14, 0.14, 0.14], [1.2, 1.5, -1.4], g, { emissive: '#ffd23f' });
+  mk('box', dk, [0.9, 0.12, 0.6], [1.2, 0.7, -1.4], g);
+  return g;
+}
+function snapYaw(y) { return Math.round(y / (Math.PI / 2)) * (Math.PI / 2); }
+function addCabin(c, mine) {
+  const m = cabinModel(); m.position.set(c.x, 0, c.z); m.rotation.y = c.yaw; G.world.add(m);
+  const hs = { x: c.x, z: c.z, yaw: c.yaw }, boxes = [[-2, -2, 2, -1.7], [-2, -2, -1.7, 2], [1.7, -2, 2, 2], [-2, 1.7, -0.7, 2], [0.7, 1.7, 2, 2]].map(r => localRect(hs, r[0], r[1], r[2], r[3], 0, 2.5));
+  for (const b of boxes) { L.boxes.push(b); }
+  return { c, m, boxes, mine, key: c.x + ',' + c.z };
+}
+function dropCabin(o) { if (o.m.parent) o.m.parent.remove(o.m); for (const b of o.boxes) { const i = L.boxes.indexOf(b); if (i >= 0) L.boxes.splice(i, 1); } }
+function inCabin(x, z) {
+  for (const o of (L && L.cabs) || []) { const dx = x - o.c.x, dz = z - o.c.z, cs = Math.cos(o.c.yaw), sn = Math.sin(o.c.yaw), lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; if (Math.abs(lx) < 1.8 && Math.abs(lz) < 1.8) return true; }
+  return false;
+}
+function buildCabin() {
+  save.cabins = save.cabins || [];
+  if (!hasWood(12)) { notice('Odun yetmiyor', 'Kulübe için 12 odun lazım.'); return false; }
+  if (save.cabins.length >= 3) { notice('Yeter!', 'En fazla 3 kulüben olabilir. Birini yıkabilirsin.'); return false; }
+  const f = [Math.sin(P.yaw || 0), Math.cos(P.yaw || 0)]; let best = 0, bd = -9; for (let k = 0; k < 4; k++) { const d = -(Math.sin(k * Math.PI / 2) * f[0] + Math.cos(k * Math.PI / 2) * f[1]); if (d > bd) { bd = d; best = k; } }
+  const yaw = best * Math.PI / 2, x = Math.round((P.x + f[0] * 4.6) * 10) / 10, z = Math.round((P.z + f[1] * 4.6) * 10) / 10;
+  const pts = [[0, 0], [2.3, 2.3], [-2.3, 2.3], [2.3, -2.3], [-2.3, -2.3]], bad = indoorsNow() || Math.abs(x) > L.RB - 14 || Math.abs(z) > L.RB - 14 || pts.some(([a, b]) => hubBlocked(x + a, z + b, 0.4) || treeHit(x + a, z + b, a ? 0.9 : 2.2) || inWaterAt(x + a, z + b, 1.5)) || (L.cabs || []).some(o => Math.hypot(o.c.x - x, o.c.z - z) < 6) || (L.fires || []).some(q => Math.hypot(q.x - x, q.z - z) < 4.2);
+  if (bad) { notice('Burada olmaz', 'Önünde 5×5 boş, düz bir yer olmalı (su, ağaç ve duvardan uzak).'); return false; }
+  spendWood(12); const c = { x, z, yaw }; save.cabins.push(c); L.cabs = L.cabs || []; L.cabs.push(addCabin(c, true)); sfx.flag(); burst(x, 1, z, '#c08a4e', 24, 4); bump('built'); dcAdd('build'); saveGame(); return true;
+}
+function removeCabin() {
+  const cs = save.cabins || []; if (!cs.length) return; const c = cs.pop(), i = (L.cabs || []).findIndex(o => o.mine && o.c === c); if (i >= 0) { dropCabin(L.cabs[i]); L.cabs.splice(i, 1); }
+  save.wood = (save.wood || 0) + 6; sfx.coin(); saveGame();
+}
+function cabinStep() {
+  if (!L.hub || !G.world) { $('bdBtn').hidden = true; return; }
+  $('bdBtn').hidden = state !== 'play' && $('pBuild').hidden;
+  signEnsure();
+  if (!L.cabs) { L.cabs = []; for (const c of save.cabins || []) L.cabs.push(addCabin(c, true)); }
+  if (!L.piersInit) { L.piersInit = true; L.piers = (save.piers || []).map(addPier); }
+  if (frame % 120 !== 0) return;
+  const want = new Map();
+  if (net.on) for (const pl of net.players.values()) if (Array.isArray(pl.cb)) for (const a of pl.cb) { const x = a[0], z = a[1]; if (Math.abs(x) < L.RB - 8 && Math.abs(z) < L.RB - 8) want.set(x + ',' + z, { x, z, yaw: snapYaw(a[2]) }); }
+  for (let i = L.cabs.length - 1; i >= 0; i--) { const o = L.cabs[i]; if (!o.mine && !want.has(o.key)) { dropCabin(o); L.cabs.splice(i, 1); } }
+  for (const [key, c] of want) if (L.cabs.length < 24 && !L.cabs.some(o => o.key === key)) L.cabs.push(addCabin(c, false));
+}
+function addPier(pr) {
+  const g = new THREE.Group(), w = pr.x1 - pr.x0, l = pr.z1 - pr.z0;
+  mk('box', '#a8723c', [w, 0.16, l], [(pr.x0 + pr.x1) / 2, 0.24, (pr.z0 + pr.z1) / 2], g);
+  for (const [px, pz] of [[pr.x0, pr.z0], [pr.x1, pr.z0], [pr.x0, pr.z1], [pr.x1, pr.z1], [pr.x0, (pr.z0 + pr.z1) / 2], [pr.x1, (pr.z0 + pr.z1) / 2]]) mk('cyl', '#6b4423', [0.12, 0.9, 0.12], [px, 0.1, pz], g);
+  G.world.add(g); return { pr, g };
+}
+const onCustomPier = (x, z) => { for (const o of (L && L.piers) || []) { const p = o.pr; if (x > p.x0 - 0.4 && x < p.x1 + 0.4 && z > p.z0 - 0.4 && z < p.z1 + 0.4) return true; } return false; };
+function buildPier() {
+  save.piers = save.piers || [];
+  if (!hasWood(8)) { notice('Odun yetmiyor', 'İskele için 8 odun lazım.'); return false; }
+  if (save.piers.length >= 4) { notice('Yeter!', 'En fazla 4 iskele yapabilirsin.'); return false; }
+  const pd = nearPond(), d0 = pd ? Math.hypot(P.x - pd.x, P.z - pd.z) : 0;
+  if (!pd || d0 < pd.r - 1.2 || d0 > pd.r + 5 || indoorsNow()) { notice('Kıyıda dur', 'İskele göl kıyısından suya doğru uzanır: kıyıda, suya bakarak dur.'); return false; }
+  const dx = pd.x - P.x, dz = pd.z - P.z, len = Math.min(16, Math.max(6, pd.r * 1.6)); let pr;
+  const x = Math.round(P.x * 2) / 2, z = Math.round(P.z * 2) / 2;
+  if (Math.abs(dz) > Math.abs(dx)) pr = dz > 0 ? { x0: x - 1.5, x1: x + 1.5, z0: z, z1: z + len } : { x0: x - 1.5, x1: x + 1.5, z0: z - len, z1: z };
+  else pr = dx > 0 ? { x0: x, x1: x + len, z0: z - 1.5, z1: z + 1.5 } : { x0: x - len, x1: x, z0: z - 1.5, z1: z + 1.5 };
+  spendWood(8); save.piers.push(pr); L.piers = L.piers || []; L.piers.push(addPier(pr)); sfx.flag(); burst(P.x, 0.4, P.z, '#c08a4e', 20, 3); bump('built'); dcAdd('build'); saveGame(); return true;
+}
+function removePier() { const ps = save.piers || []; if (!ps.length) return; const pr = ps.pop(), i = (L.piers || []).findIndex(o => o.pr === pr); if (i >= 0) { if (L.piers[i].g.parent) L.piers[i].g.parent.remove(L.piers[i].g); L.piers.splice(i, 1); } save.wood = (save.wood || 0) + 4; sfx.coin(); saveGame(); }
+function renderBuild() {
+  $('bdTitle').textContent = '🔨 İnşaat'; const box = $('bdList'); box.textContent = '';
+  $('bdHead').textContent = `Odunun: ${isFull() ? 'sınırsız' : save.wood || 0} 🪵 · Baltayla ağaç kesince odun çıkar (normal ağaç 2, büyük ağaç 5).`;
+  const redo = ok => { if (ok) panelClose('pBuild'); else renderBuild(); };
+  qSec(box, 'Kamp');
+  qRow(box, '🔥 Kamp ateşi · 3 odun', 'Önüne yanar: kurtlar yaklaşmaz, balığı pişirip güç kazanırsın. 6 dakika yanar (yağmurda çabuk söner).', [['Yak', () => redo(buildFire())]], !hasWood(3));
+  qSec(box, 'Kulübe');
+  qRow(box, `🛖 Odun kulübe · 12 odun (${(save.cabins || []).length}/3)`, 'Önüne kurulur, kapısı sana bakar. Yağmurdan, fırtınadan ve kurtlardan korur; lobideki herkes görür.', [['Kur', () => redo(buildCabin())], ['Sonuncuyu yık (+6 odun)', () => { removeCabin(); renderBuild(); }, true]], !hasWood(12));
+  qSec(box, 'İskele');
+  qRow(box, `🌉 İskele · 8 odun (${(save.piers || []).length}/4)`, 'Kıyıdan suya doğru uzanır; üstünde batmadan balık tutarsın. (Sadece sende görünür.)', [['Kur', () => redo(buildPier())], ['Sonuncuyu yık (+4 odun)', () => { removePier(); renderBuild(); }, true]], !hasWood(8));
+  if (save.pet) { qSec(box, 'Evcil dostun'); qRow(box, `${(JR_ICON || {})[save.pet.kind] || '🐾'} ${FAUNA_NAME[save.pet.kind]}`, 'Seni her yerde takip eder.', [['Doğaya bırak', () => { const a = (L.fauna || []).find(x => x.pet); if (a) { a.pet = false; a.fedT = 0; } save.pet = null; renderBuild(); saveGame(); }, true]]); }
+}
+$('bdClose').onclick = () => panelClose('pBuild');
+$('bdBtn').onclick = () => { if (!$('pBuild').hidden) panelClose('pBuild'); else if (L.hub && state === 'play') panelOpen('pBuild', renderBuild, 'bdClose'); $('bdBtn').blur(); };
+
+/* ---------- pets ---------- */
+function petFed(a) {
+  if (!FEEDABLE.has(a.kind) || a.pet) return; save.pc = save.pc || {}; save.pc[a.kind] = (save.pc[a.kind] || 0) + 1;
+  if (save.pc[a.kind] >= 3 && !save.pet) { save.pet = { kind: a.kind }; a.pet = true; a.fedT = 9999; notice(`${FAUNA_NAME[a.kind]} artık senin evcil dostun!`, 'Seni her yerde takip eder. İnşaat menüsünden doğaya bırakabilirsin.'); sfx.win(); burst(a.x, 1.4, a.z, '#ff8fb8', 22, 3); }
+  else if (save.pc[a.kind] === 2 && !save.pet) pop('Bir kez daha → arkadaş!', a.x, 2.8, a.z, '#ffffff', 90);
+}
+function petStep() {
+  if (!L.hub || !L.fauna || !save.pet || L.petDone) return; L.petDone = true;
+  let best = null, bd = 1e9; for (const a of L.fauna) if (a.kind === save.pet.kind) { const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < bd) { bd = d; best = a; } }
+  if (best) { best.pet = true; best.fedT = 9999; best.met = true; best.x = P.x + 2; best.z = P.z + 2; }
+}
+
+/* ---------- sunken treasure ---------- */
+function treasureEnsure() {
+  if (!L.hub || !G.world || !L.ponds || !L.ponds[0] || !activeId) return; const k = dayKey(); if (L.tr && L.tr.k === k) return;
+  if (L.tr) for (const t of L.tr.list) if (t.m.parent) t.m.parent.remove(t.m);
+  save.tr = save.tr && save.tr.k === k ? save.tr : { k, found: [false, false, false] };
+  const pd = L.ponds[0], ux = Math.cos(pd.pier), uz = Math.sin(pd.pier), vx = -uz, vz = ux; let s = 7; for (const ch of k) s = (s * 29 + ch.charCodeAt(0)) | 0; const r = rng(s), list = [];
+  for (let i = 0; i < 3; i++) {
+    const f = 50 + r() * 150, l = (r() - 0.5) * 170, x = pd.x + ux * (pd.r - 49.6 - f) + vx * l, z = pd.z + uz * (pd.r - 49.6 - f) + vz * l, g = new THREE.Group(); g.position.set(x, 0, z);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 26, 6, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); beam.position.y = 13; beam.frustumCulled = false; g.add(beam);
+    const ring = mk('torus', '#ffd23f', [1.1, 1.1, 1.1], [0, 0.4, 0], g, { emissive: '#a07800' }); ring.rotation.x = Math.PI / 2; ring.castShadow = false;
+    mk('box', '#8a5a2b', [0.9, 0.5, 0.6], [0, -0.35, 0], g); mk('box', '#ffd23f', [0.95, 0.12, 0.65], [0, -0.05, 0], g, { emissive: '#8a6400' });
+    g.userData.ring = ring; G.world.add(g); g.visible = !save.tr.found[i]; list.push({ x, z, i, m: g });
+  }
+  L.tr = { k, list };
+}
+function treasureStep() {
+  treasureEnsure(); signEnsure(); if (!L.tr) return;
+  for (const t of L.tr.list) { if (save.tr.found[t.i]) { t.m.visible = false; continue; } t.m.visible = Math.hypot(P.x - t.x, P.z - t.z) < 330; if (t.m.visible) { const rg = t.m.userData.ring; rg.rotation.z += 0.03; rg.position.y = 0.4 + Math.sin(frame * 0.06 + t.i) * 0.12; } }
+}
+const nearTreasure = () => { if (!L || !L.tr || !G.raftOn || !save.tr) return null; for (const t of L.tr.list) if (!save.tr.found[t.i] && Math.hypot(P.x - t.x, P.z - t.z) < 6.5) return t; return null; };
+function getTreasure(t) {
+  if (!t || save.tr.found[t.i]) return; save.tr.found[t.i] = true; t.m.visible = false; const c = 40 + Math.floor(Math.random() * 41);
+  addCoins(c, t.x, 1.8, t.z); save.bal = (save.bal || 0) + 1; let extra = ''; if (Math.random() < 0.4) { save.bait = save.bait || {}; save.bait.golden = (save.bait.golden || 0) + 2; extra = ' + 2 altın yem'; }
+  notice('💎 Batık hazine!', `+${c} para, +1 bal${extra}. Yarın yeni hazineler gelir.`); sfx.win(); burst(t.x, 1, t.z, '#ffd23f', 28, 5); bump('treasure'); dcAdd('treasure'); saveGame();
+}
+
+/* ---------- nature sounds ---------- */
+const AMB = { ready: false, bt: 0, ct: 0 };
+function ambInit() {
+  if (AMB.ready || !ac) return; AMB.ready = true;
+  const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const mkN = (type, f, q) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q || 0.7; const g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(ac.destination); s.start(); return g; };
+  AMB.water = mkN('lowpass', 650); AMB.wind = mkN('bandpass', 380, 0.5); AMB.rain = mkN('highpass', 1800);
+}
+function ambStep() {
+  if (!ac || ac.state !== 'running') return; ambInit(); if (!AMB.water) return;
+  const on = !!(L && L.hub && P && splashDone && state !== 'title'), vol = muted ? 0 : (save.ambVol ?? 1);
+  if (frame % 6 === 0 || !on) {
+    let gw = 0, gwind = 0, grain = 0;
+    if (on) {
+      const ind = indoorsNow(); let dmin = 1e9, big = 0; for (const pd of L.ponds || []) { const d = Math.abs(Math.hypot(P.x - pd.x, P.z - pd.z) - pd.r); if (d < dmin) { dmin = d; big = pd.r > 30 ? 1 : 0; } }
+      gw = Math.max(0, 1 - dmin / 30) * (big ? 0.16 : 0.09) * (ind ? 0.3 : 1);
+      gwind = (0.022 + Math.min(0.06, Math.max(0, P.y) * 0.004) + wxAmt('storm') * 0.12 + wxAmt('snow') * 0.03 + wxAmt('fog') * 0.01) * (ind ? 0.3 : 1);
+      grain = wxAmt('rain') * 0.09 * (ind ? 0.35 : 1);
+    }
+    const t = ac.currentTime; AMB.water.gain.setTargetAtTime(gw * vol, t, 0.4); AMB.wind.gain.setTargetAtTime(gwind * vol, t, 0.5); AMB.rain.gain.setTargetAtTime(grain * vol, t, 0.5);
+  }
+  if (!on || vol <= 0 || indoorsNow()) return;
+  const now = Date.now();
+  if (!isNight() && wxAmt('rain') < 0.2 && wxAmt('snow') < 0.2) { if (now > AMB.bt) { AMB.bt = now + 2500 + Math.random() * 6000; if (Math.max(Math.abs(P.x), Math.abs(P.z)) > 100 || Math.random() < 0.3) { const f = 2400 + Math.random() * 1800; tone(f, 0.08, 'sine', f * 1.3, 0.03 * vol); tone(f * 1.2, 0.07, 'sine', f * 0.9, 0.025 * vol, 0.11); } } }
+  else if (isNight() && wxAmt('rain') < 0.2 && now > AMB.ct) { AMB.ct = now + 900 + Math.random() * 600; for (let i = 0; i < 3; i++) tone(4300, 0.03, 'sine', null, 0.011 * vol, i * 0.06); }
+}
+
 /* ---------- weather ---------- */
-const WX = { clear: '☀ Açık', rain: '🌧 Yağmur', snow: '❄ Kar', fog: '🌫 Sis' };
+const WX = { clear: '☀ Açık', rain: '🌧 Yağmur', storm: '⛈ Fırtına', snow: '❄ Kar', fog: '🌫 Sis' };
+const WXTYPES = ['clear', 'rain', 'storm', 'snow', 'fog'];
 const wxTarget = () => G.wxForce || (clockSynced() && net.hostWx ? net.hostWx.type : wxAuto()); // the administrator's choice, else the room founder's weather, else the same clock-based weather everywhere
-function wxAuto() { const b = Math.floor(Date.now() / 240000), s = Math.sin(b * 12.9898 + 78.233) * 43758.5453, r = s - Math.floor(s); return r < 0.5 ? 'clear' : r < 0.72 ? 'rain' : r < 0.86 ? 'snow' : 'fog'; }
-const wxAmt = t => G.wx && G.wx.type === t ? G.wx.amt : 0;
-function indoorsNow() { return !!(L && L.hub && P && (houseIdxAt(P.x, P.z, P.y) >= 0 || inRemote(P.x, P.z, P.y) || (L.stores && L.stores.some(s => inRect(s, s.D || STORE, P.x, P.z, 0.3))))); }
+function wxAuto() { const b = Math.floor(Date.now() / 240000), s = Math.sin(b * 12.9898 + 78.233) * 43758.5453, r = s - Math.floor(s); return r < 0.5 ? 'clear' : r < 0.68 ? 'rain' : r < 0.78 ? 'storm' : r < 0.9 ? 'snow' : 'fog'; }
+const wxAmt = t => G.wx && (G.wx.type === t || (t === 'rain' && G.wx.type === 'storm')) ? G.wx.amt : 0;
+function indoorsNow() { return !!(L && L.hub && P && (inCabin(P.x, P.z) || houseIdxAt(P.x, P.z, P.y) >= 0 || inRemote(P.x, P.z, P.y) || (L.stores && L.stores.some(s => inRect(s, s.D || STORE, P.x, P.z, 0.3))))); }
 function wxStep() {
   if (!L.hub) return;
   const g = G.wx = G.wx || { type: 'clear', amt: 0 }, want = wxTarget();
-  if (g.type !== want) { g.amt -= DT * 0.5; if (g.amt <= 0) { g.amt = 0; g.type = want; } } else if (want !== 'clear') g.amt = Math.min(1, g.amt + DT * 0.4);
+  if (g.type !== want) { g.amt -= DT * 0.5; if (g.amt <= 0) { g.amt = 0; if ((g.type === 'rain' || g.type === 'storm') && want === 'clear') { G.rbT = 110; G.rbDir = null; if (!indoorsNow()) bump('rainbow'); } g.type = want; } } else if (want !== 'clear') g.amt = Math.min(1, g.amt + DT * 0.4);
   const sn = wxAmt('snow'); G.fp = G.fp || [];
   if (sn > 0.5 && P && !P.dead && P.onGround && !G.sit && !indoorsNow()) {
     G.fpD = (G.fpD || 0) + Math.hypot(P.x - (G.fpX ?? P.x), P.z - (G.fpZ ?? P.z));
@@ -5918,6 +6256,7 @@ function wxStep() {
       f.life = 14; f.m.position.set(px, 0.075, pz); f.m.rotation.set(-Math.PI / 2, yaw, 0); f.m.renderOrder = 2;
     }
   }
+  stormStep(); rainbowStep();
   G.fpX = P.x; G.fpZ = P.z;
   for (const f of G.fp) { if (f.life > 0) { f.life -= DT; f.m.visible = L.hub; f.m.material.opacity = Math.max(0, Math.min(0.6, f.life / 5 * 0.6)); } else f.m.visible = false; }
 }
@@ -5947,22 +6286,43 @@ function wxDraw() {
   if (ss.obj.visible) { const pos = ss.geo.attributes.position.array; for (let i = 0; i < ss.n; i++) { ss.y[i] -= 2.3 * DT; ss.x[i] += Math.sin(frame * 0.02 + i) * 0.7 * DT; if (ss.y[i] < 0) { ss.y[i] = 22 + Math.random() * 4; ss.x[i] = (Math.random() * 2 - 1) * 24; ss.z[i] = (Math.random() * 2 - 1) * 24; } pos[i * 3] = cp.x + ss.x[i]; pos[i * 3 + 1] = base + ss.y[i]; pos[i * 3 + 2] = cp.z + ss.z[i]; } ss.geo.attributes.position.needsUpdate = true; }
   const q = Math.max(0, G.nightN || 0), pl = o.plane; pl.visible = snow > 0.02 && !indoor; if (pl.visible) { pl.position.set(cp.x, 0.06, cp.z); pl.material.opacity = 0.82 * snow; pl.material.color.setRGB(1 - 0.55 * q, 1 - 0.5 * q, 1 - 0.28 * q); }
 }
+function stormStep() { // waves: the boat can capsize in a storm
+  const st = wxAmt('storm');
+  if (st > 0.6 && G.raftOn && P && !P.dead && !G.rc && !indoorsNow()) {
+    G.stormT = (G.stormT || 0) + DT;
+    if (G.stormT > 18 && !G.stormWarn) { G.stormWarn = true; notice('⛈ Dalgalar büyüyor!', 'Fırtınada tekne devrilebilir: karaya dön!'); }
+    if (G.stormT > 30) { G.stormT = 0; G.stormWarn = false; if (Math.random() < 0.6) { G.raftOn = false; G.boatOvr = null; notice('⛈ Dalga tekneyi devirdi!', 'Hemen karaya ya da iskeleye yüz!'); sfx.hurt(); } }
+  } else { G.stormT = 0; G.stormWarn = false; }
+}
+function rainbowStep() {
+  if (G.rbT > 0) G.rbT -= DT;
+  if (!(G.rbT > 0) || !L.hub || !G.scene) { if (G.rbM) G.rbM.visible = false; return; }
+  if (!G.rbM) {
+    const g = new THREE.Group(), cols = ['#ff3b3b', '#ff9a2e', '#ffe63b', '#4cd24c', '#3b9bff', '#6a4cff', '#b04cff'];
+    cols.forEach((c, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(105 - i * 3, 1.6, 6, 56, Math.PI), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, fog: false, depthWrite: false })); m.frustumCulled = false; g.add(m); });
+    G.scene.add(g); G.rbM = g;
+  }
+  const o = Math.min(1, G.rbT / 12) * Math.min(1, (110 - G.rbT) / 6) * 0.55; G.rbM.children.forEach(m => { m.material.opacity = o; });
+  if (!G.rbDir) G.rbDir = [-Math.sin(G.camYaw || 0), -Math.cos(G.camYaw || 0)]; const dd = G.rbDir; G.rbM.visible = true; G.rbM.position.set(P.x + dd[0] * 190, -4, P.z + dd[1] * 190); G.rbM.rotation.set(0, Math.atan2(-dd[0], -dd[1]), 0);
+}
 const WXC = { a: new THREE.Color(), b: new THREE.Color(), n: new THREE.Color('#1b2448') };
 function wxSky(nn) {
   const d = G.day, f = G.scene && G.scene.fog; if (!d || !f) return;
-  const rain = wxAmt('rain'), snow = wxAmt('snow'), fg = wxAmt('fog'), w = Math.max(rain * 0.75, snow * 0.5, fg * 0.85), q = Math.max(0, G.nightN || 0);
+  const rain = wxAmt('rain'), snow = wxAmt('snow'), fg = wxAmt('fog'), stm = wxAmt('storm'), w = Math.max(rain * 0.75, snow * 0.5, fg * 0.85, stm * 0.97), q = Math.max(0, G.nightN || 0);
   if (w < 0.01) { if (G.wxOn) { G.wxOn = false; G.nightN = -1; G.skySig = null; if (G.fogRef) { f.near = G.fogRef[0]; f.far = G.fogRef[1]; } } return; }
   G.wxOn = true;
   G.sun.intensity = d.sun * (1 - 0.7 * q) * (1 - 0.45 * w); G.hemi.intensity = d.hemi * (1 - 0.5 * q) * (1 - 0.1 * w);
   const kf = 1 - 0.7 * fg - 0.3 * Math.max(rain, snow); if (G.fogRef) { f.near = G.fogRef[0] * Math.max(0.12, kf * (fg > 0 ? 0.5 : 1)); f.far = G.fogRef[1] * Math.max(0.22, kf); }
-  const gray = WXC.a.set('#b8c2cc').lerp(WXC.b.set('#2a3144'), q);
-  f.color.copy(d.fog).lerp(WXC.n, q).lerp(gray, Math.min(0.85, w));
+  if (stm > 0.5) { const nowT = Date.now(); if (!G.ltT) G.ltT = nowT + 3000; if (nowT > G.ltT) { G.ltT = nowT + 3500 + Math.random() * 8000; G.flash = 1; G.thunderT = nowT + 400 + Math.random() * 1500; } if (G.thunderT && nowT > G.thunderT) { G.thunderT = 0; if (!indoorsNow()) { tone(70, 1.1, 'sawtooth', 28, 0.2); tone(48, 1.3, 'square', 24, 0.12, 0.1); } else tone(60, 0.9, 'sawtooth', 28, 0.08); } }
+  if (G.flash > 0) { G.hemi.intensity += G.flash * 1.6; G.flash = Math.max(0, G.flash - DT * 3.5); }
+  const gray = WXC.a.set('#b8c2cc').lerp(WXC.b.set('#2a3144'), Math.max(q, stm * 0.75));
+  f.color.copy(d.fog).lerp(WXC.n, q).lerp(gray, Math.min(0.85, w)); if (G.flash > 0) f.color.lerp(WXC.a.set('#ffffff'), G.flash * 0.6);
   if (G.stars && w > 0.4) G.stars.visible = false;
   if (G.sunMesh && w > 0.6) G.sunMesh.visible = false;
   if (G.moonMesh && w > 0.6) G.moonMesh.visible = G.moonHalo.visible = false;
-  const sig = Math.round(w * 25) * 100 + Math.round(q * 40);
+  const sig = Math.round(w * 25) * 100 + Math.round(q * 40) + (stm > 0.5 ? 7 : 0);
   if (G.skyCv && sig !== G.skySig) {
-    G.skySig = sig; const c = G.skyCv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256), gt = WXC.a.set('#9aa6b4').lerp(WXC.b.set('#1c2234'), q), top = d.sky0.clone().lerp(new THREE.Color('#070b22'), q).lerp(gt, Math.min(0.9, w));
+    G.skySig = sig; const c = G.skyCv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256), gt = WXC.a.set('#9aa6b4').lerp(WXC.b.set('#1c2234'), q), top = d.sky0.clone().lerp(new THREE.Color('#070b22'), q).lerp(gt, Math.min(0.9, w)); if (stm > 0.5) top.lerp(WXC.b.set('#10131f'), 0.55);
     gr.addColorStop(0, top.getStyle()); gr.addColorStop(1, d.sky1.clone().lerp(new THREE.Color('#2a3566'), q).lerp(gt, Math.min(0.9, w)).getStyle()); c.fillStyle = gr; c.fillRect(0, 0, 4, 256); G.scene.background.needsUpdate = true;
   }
 }
@@ -6110,7 +6470,7 @@ function faunaStep() {
   for (const a of L.fauna) {
     const d = Math.hypot(P.x - a.x, P.z - a.z), m = a.mesh, spd = { fox: 2.4, deer: 1.7, hedgehog: 0.7, squirrel: 2.8, boar: 2.1, badger: 1.1, owl: 0, duck: 0.9 }[a.kind]; m.visible = d < 65; let moving = false;
     if (a.fedT > 0) { // fed with honey: follows you for a while
-      a.fedT -= DT; if (d > 70) a.fedT = 0;
+      if (a.pet) { a.fedT = 9999; if (d > 45) { const an = Math.random() * 6.28, nx = P.x + Math.sin(an) * 4, nz = P.z + Math.cos(an) * 4; if (canGo(nx, nz, a)) { a.x = nx; a.z = nz; } } } else { a.fedT -= DT; if (d > 70) a.fedT = 0; }
       a.yaw = Math.atan2(P.x - a.x, P.z - a.z);
       if (d > 2.4) {
         const sp = spd * 1.9 * DT; let ok = false;
@@ -6137,7 +6497,7 @@ function faunaStep() {
     if (a.kind === 'owl') { const dy = d < 28 ? angDiff(Math.atan2(P.x - a.x, P.z - a.z), 0) : 0; u.head.rotation.y += (Math.max(-2.2, Math.min(2.2, dy)) - u.head.rotation.y) * 0.1; }
     u.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(frame * 0.22 + (i % 2 ? Math.PI : 0) + (i > 1 ? 1.6 : 0)) * 0.5 : 0; });
     if (a.kind !== 'owl') u.head.rotation.x = moving ? 0 : Math.sin(frame * 0.04 + a.id) * 0.12; if (u.tail) u.tail.rotation.y = Math.sin(frame * 0.08 + a.id) * 0.3;
-    if (a.fedT > 0 && frame % 40 === 0) pop('♥', a.x, 1.8, a.z, '#ff6b8a', 40);
+    if (a.fedT > 0 && frame % (a.pet ? 300 : 40) === 0) pop(a.pet ? '♥ ' + FAUNA_NAME[a.kind] : '♥', a.x, 1.8, a.z, '#ff6b8a', 40);
   }
 }
 $('admBtn').onclick = () => { if (pAdm.hidden) openAdm(); else closeAdm(); };
@@ -6384,7 +6744,7 @@ function renderNet() {
   $('lobbyState').textContent = net.on && net.lobbyMode ? `Lobidesin · ${net.players.size + 1} oyuncu` : G.lobbyStatus === 'closed' ? 'Lobi şu an kapalı.' : G.lobbyStatus === 'banned' ? 'Lobiden yasaklısın.' : net.on ? 'Bir odadasın.' : 'Lobiye bağlı değilsin.';
   $('nLeave').hidden = !(isFull() || G.leaveUntil > Date.now());
   $('mgStart').hidden = !net.on || !!G.mg || !!G.rc || !isFull();
-  for (const id of ['rcRun', 'rcBoat', 'rcFish']) $(id).hidden = !net.on || !!G.mg || !!G.rc || !(L && L.hub) || !isFull();
+  for (const id of ['rcRun', 'rcBoat', 'rcFish', 'rcFlag', 'rcTeam']) $(id).hidden = !net.on || !!G.mg || !!G.rc || !(L && L.hub) || !isFull();
   $('rcHint').hidden = !net.on || isFull();
   $('chatBtn').hidden = !net.on; if (!net.on) chatBar.hidden = true;
   $('lobbyJoin').hidden = net.on || G.lobbyBusy; $('nInvite').parentElement.hidden = !!net.lobbyMode;
@@ -6459,17 +6819,17 @@ function drawRemoteTags() {
     if (!p.mesh || !p.mesh.visible) continue;
     const q = scr(p.rx, p.ry + 2.15 * (p.sc || 1), p.rz); if (!q) continue;
     const fr = save.friends.some(f => f.code === p.c);
-    txt(p.n + (fr ? ' ★' : '') + (p.ag ? ' · ' + heightCm(p.ag) + ' cm' : ''), q.x, q.y, 18, fr ? '#9dffb0' : '#ffffff', 'center');
+    txt(p.n + (p.bd ? ' ' + p.bd : '') + (fr ? ' ★' : '') + (p.ag ? ' · ' + heightCm(p.ag) + ' cm' : ''), q.x, q.y, 18, fr ? '#9dffb0' : '#ffffff', 'center');
     if (G.frozen && G.frozen[p.c] && G.frozen[p.c].until > Date.now()) txt('⏳ ' + mmss(G.frozen[p.c].until - Date.now()), q.x, q.y - 24, 20, '#ff8a80', 'center');
     if (p.say && Date.now() < p.say.until) { ctx.font = '17px "Nunito", sans-serif'; const w = ctx.measureText(p.say.t).width + 24; ctx.fillStyle = 'rgba(255,255,255,0.92)'; rr(q.x - w / 2, q.y - 52, w, 30, 12); ctx.fill(); txt(p.say.t, q.x, q.y - 31, 17, '#4a2c17', 'center'); }
   }
-  txt(`👥 ${net.room} · ${net.players.size + 1} oyuncu`, 24, 84, 18, '#c9f2c0');
+  txt(`👥 ${net.room} · ${net.players.size + 1} oyuncu`, 14, 128, 16, '#c9f2c0');
 }
 
 /* ---------- quest panel ---------- */
 const pQuest = $('pQuests'); let questPaused = false;
 function renderQuests() {
-  const list = $('questList'); list.innerHTML = '';
+  const list = $('questList'); list.innerHTML = ''; dailyRows(list);
   const order = q => questReady(q) ? 0 : save.qdone.includes(q.id) ? 2 : 1;
   for (const q of [...QUESTS].sort((a, b) => order(a) - order(b))) {
     const v = Math.min(q.goal, statOf(q)), done = save.qdone.includes(q.id), ready = questReady(q);
@@ -6499,6 +6859,7 @@ function syncSettings() {
   $('setMusic').checked = save.music !== false; $('setMuteAll').checked = muted;
   $('setMusicVol').value = Math.round((save.musicVol ?? 1) * 100); $('vMusic').textContent = $('setMusicVol').value + '%';
   $('setSfxVol').value = Math.round((save.sfxVol ?? 1) * 100); $('vSfx').textContent = $('setSfxVol').value + '%';
+  $('setAmbVol').value = Math.round((save.ambVol ?? 1) * 100); $('vAmb').textContent = $('setAmbVol').value + '%';
   $('setView').value = Math.round((save.viewDist || 1) * 100); $('vView').textContent = viewWord(save.viewDist || 1) + ' · ' + $('setView').value + '%';
   $('setHomeRow').hidden = !save.homeFree; $('setQual').value = save.quality || 'high'; $('setAge').value = save.age || ''; $('vAge').textContent = save.age ? `· boy ${heightCm(save.age)} cm` : '';
   $('setCam').value = Math.round((save.camSens || 1) * 100); $('vCam').textContent = $('setCam').value + '%';
@@ -6522,6 +6883,7 @@ $('setMusic').onchange = e => { save.music = e.target.checked; musicVol(); };
 $('setMuteAll').onchange = e => { muted = e.target.checked; musicVol(); };
 $('setMusicVol').oninput = e => { save.musicVol = e.target.value / 100; $('vMusic').textContent = e.target.value + '%'; musicVol(); };
 $('setSfxVol').oninput = e => { save.sfxVol = e.target.value / 100; $('vSfx').textContent = e.target.value + '%'; };
+$('setAmbVol').oninput = e => { save.ambVol = e.target.value / 100; $('vAmb').textContent = e.target.value + '%'; };
 $('setSfxVol').onchange = () => sfx.coin();
 $('setView').oninput = e => { save.viewDist = e.target.value / 100; $('vView').textContent = viewWord(save.viewDist) + ' · ' + e.target.value + '%'; applyView(); };
 $('setAge').oninput = e => {
@@ -6697,6 +7059,7 @@ if (!USE3D) {
     if (!pWard.hidden) paintBear($('wPrev'), { outfit: trying, walk: Math.sin(frame * 0.15) * 6, flap: Math.sin(frame * 0.3) * 3 + 3, wave: Math.sin(frame * 0.4) * 2 }, 2.9, 165, 305);
     if (state !== 'title' && state !== 'play') frame++;
     if (ac && splashDone) { const bb = L.boss; const fight = !L.hub && bb && bb.active && !bb.defeated; playSong(L.hub || state === 'title' ? 'hub' : fight ? 'boss' : 'lv' + (L.tut ? 0 : lvlIdx), fight ? BOSS_KEY[lvlIdx] || 0 : 0); }
+    try { ambStep(); } catch (e) {}
     draw3(state === 'play' ? accum / (1000 / 60) : 1, dtMs);
     requestAnimationFrame(loop);
   };
