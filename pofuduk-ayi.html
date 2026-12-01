@@ -221,8 +221,8 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 #tpBtn { position: fixed; z-index: 5; top: calc(40% - 104px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); height: 42px; padding: 0 10px; border-radius: 12px; border: 3px solid var(--bark); background: #d9ecff; color: var(--bark); font-family: var(--display); font-size: 0.9rem; cursor: pointer; }
 #tpBtn[hidden] { display: none; }
 #reqBox, #mgBox, #rcBox { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); background: rgba(40, 26, 12, .94); color: #fff; border: 3px solid #ffd23f; border-radius: 14px; padding: 10px 14px; text-align: center; width: max-content; max-width: min(92vw, 440px); }
-#reqBox { top: calc(12px + env(safe-area-inset-top, 0px)); }
-#mgBox, #rcBox { top: calc(58px + env(safe-area-inset-top, 0px)); }
+#reqBox { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+#mgBox, #rcBox { top: calc(172px + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 340px); overflow: auto; }
 #reqBox[hidden], #mgBox[hidden], #rcBox[hidden], #specBtn[hidden], #mgBox [hidden], #rcBox [hidden] { display: none !important; }
 #reqBox .fr2, #mgBox .keys, #mgBox .acts, #rcBox .acts { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
 #mgBox .mk { width: 50px; height: 50px; border-radius: 12px; border: 3px solid #fff; font-weight: 800; font-size: 18px; color: #222; cursor: pointer; }
@@ -510,6 +510,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <button class="btn" id="rcRun" type="button">🏃 Koşu yarışı başlat</button>
         <button class="btn" id="rcBoat" type="button">🛶 Tekne yarışı başlat</button>
         <button class="btn" id="rcFish" type="button">🎣 Balık yarışması başlat</button>
+        <p class="small" id="rcHint" hidden>🏁 Yarışmaları yalnızca yönetici başlatır. Başlayınca burada ve ekranın üstünde davet görürsün.</p>
       </div>
       <details class="box" id="direct">
         <summary><b>Kodla bağlan (sunucusuz oda)</b></summary>
@@ -1266,16 +1267,17 @@ function drawHud() {
     const im = avatar.photo && avImage(avatar.photo); if (im) ctx.drawImage(im, cx - r, cy - r, 2 * r, 2 * r); else { ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.fillText(avatar.sel || '🐻', cx, cy + 1); } ctx.restore();
     txt(save.name, 72, 83, 20, '#fff4dc'); if (save.age) txt(`${save.age} yaş · ${heightCm(save.age)} cm`, 72, 101, 14, '#ffe8bf'); }
   let hx = 30 + save.maxHp * 34 + 4;
-  drawHoneyJar(hx, 33, 1.15); txt(bigNum(L.hub ? save.bal || 0 : honey), hx + 16, 42, 26); hx += 70;
-  drawCoin(hx, 32, 1.1); txt(bigNum(save.coins), hx + 16, 42, 26); hx += 80;
+  const hStr = bigNum(L.hub ? save.bal || 0 : honey), cStr = bigNum(save.coins);
+  drawHoneyJar(hx, 33, 1.15); txt(hStr, hx + 16, 42, 26); hx += Math.max(70, 40 + hStr.length * 15);
+  drawCoin(hx, 32, 1.1); txt(cStr, hx + 16, 42, 26); hx += Math.max(80, 40 + cStr.length * 15);
   ctx.fillStyle = (SPECIES[save.species] || SPECIES.brown).fur; ctx.beginPath(); ctx.arc(hx - 8, 22, 5, 0, 7); ctx.arc(hx + 8, 22, 5, 0, 7); ctx.arc(hx, 32, 11, 0, 7); ctx.fill();
   ctx.fillStyle = '#d9a066'; ctx.beginPath(); ctx.ellipse(hx, 36, 6, 4, 0, 0, 7); ctx.fill();
   txt('× ' + lives, hx + 16, 42, 26);
-  if (L.hub) txt('🪵 ' + bigNum(save.wood || 0), hx + 96, 42, 24);
+  if (L.hub) txt('🪵 ' + bigNum(save.wood || 0), hx + 36 + String(lives).length * 16 + 46, 42, 24);
   const so = Math.max(0, Math.round(66 / Math.max(0.3, (glc.clientWidth || VW) / VW)) - 60); // on small screens the round buttons are bigger than the picture: keep these texts below them
   txt(L.hub ? 'Bal Köyü' : L.tut ? 'Öğretici' : `${lvlIdx + 1}/${LEVELS.length}`, VW - 14, 78 + so, 22, '#fff4dc', 'right');
   if (L.hub && net.on && net.lobbyMode) txt(`🌍 Lobi · ${net.players.size + 1} oyuncu`, VW - 14, 126 + so, 18, '#9fd0ff', 'right');
-  if (L.hub && G.drown && G.drown.t > 0.15) { const f = Math.min(1, G.drown.t / 2.8); ctx.fillStyle = 'rgba(20,50,90,0.85)'; rr(VW / 2 - 130, 128, 260, 30, 12); ctx.fill(); ctx.fillStyle = '#ff6b6b'; rr(VW / 2 - 124, 134, Math.max(8, 248 * f), 18, 8); ctx.fill(); txt('🌊 Batıyorsun! Karaya çık!', VW / 2, 112, 20, '#ffffff', 'center'); }
+  if (L.hub && G.drown && G.drown.t > 0.15) { const f = Math.min(1, G.drown.t / 2.8); ctx.fillStyle = 'rgba(20,50,90,0.85)'; rr(VW / 2 - 130, 196, 260, 30, 12); ctx.fill(); ctx.fillStyle = '#ff6b6b'; rr(VW / 2 - 124, 202, Math.max(8, 248 * f), 18, 8); ctx.fill(); txt('🌊 Batıyorsun! Karaya çık!', VW / 2, 182, 20, '#ffffff', 'center'); }
   if (L.hub && L.ponds && L.ponds[0] && state === 'play') { const pd = L.ponds[0], dx = pd.x - P.x, dz = pd.z - P.z, dd = Math.hypot(dx, dz) - pd.r; if (dd > 12) { const dirs = ['doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı', 'kuzey', 'kuzeydoğu']; txt(`🏞 Büyük Göl: ${dirs[(Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) + 8) % 8]}, ${Math.round(dd)} adım`, 14, 150, 16, '#bfeaff', 'left'); txt('🎣 Olta Tüccarı gölün kıyısında', 14, 172, 14, '#bfeaff', 'left'); } }
   const wxTag = (L.hub && G.wx && G.wx.type !== 'clear' && G.wx.amt > 0.4 ? ' ' + WX[G.wx.type].split(' ')[0] : '') + (L.hub && L.pack && isNight() ? ' 🐺' : '');
   if (L.hub) txt((isNight() ? `☾ Gece · sabaha ${mmss(clockLeft() * 1000)}${clockTag()}` : `☀ Gündüz · geceye ${mmss(clockLeft() * 1000)}${clockTag()}`) + wxTag, VW - 14, 102 + so, 18, isNight() ? '#c9d6ff' : '#fff27a', 'right');
@@ -1329,9 +1331,9 @@ function drawHud() {
     ctx.globalAlpha = 1;
   }
   if (sleepT) { const a = Math.max(0, 1 - Math.abs(sleepT - 75) / 75); ctx.globalAlpha = a * 0.96; ctx.fillStyle = '#0b0f24'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = Math.min(1, a * 1.4); txt('Zzz...', VW / 2, VH / 2, 54, '#c9d6ff', 'center'); ctx.globalAlpha = 1; }
-  if (L.babies) { const f = L.babies.filter(b => b.st === 'follow').length; if (f) txt(`Peşindeki yavru: ${f} · Anne Tavşan'a götür!`, VW / 2, VH - 128, 20, '#ffd6e6', 'center'); }
+  if (L.babies) { const f = L.babies.filter(b => b.st === 'follow').length; if (f) txt(`Peşindeki yavru: ${f} · Anne Tavşan'a götür!`, VW / 2, VH - 156, 20, '#ffd6e6', 'center'); }
   if (!L.hub && !L.tut) { const gc = (save.gold[lvlIdx] || []).filter(Boolean).length; drawHoneyJar(VW - 128, 72, 0.9); txt(`${gc}/3`, VW - 70, 80, 20, '#ffd23f', 'right'); }
-  if (questBanner > 0) { ctx.globalAlpha = Math.min(1, questBanner / 25); txt('Görev tamamlandı: ' + questName, VW / 2, VH - 70, 26, '#ffd23f', 'center'); txt('Ödülünü almak için Görevler düğmesine bas (G)', VW / 2, VH - 44, 16, '#fff4dc', 'center'); ctx.globalAlpha = 1; }
+  if (questBanner > 0) { ctx.globalAlpha = Math.min(1, questBanner / 25); txt('Görev tamamlandı: ' + questName, VW / 2, VH - 96, 26, '#ffd23f', 'center'); txt('Ödülünü almak için Görevler düğmesine bas (G)', VW / 2, VH - 68, 16, '#fff4dc', 'center'); ctx.globalAlpha = 1; }
   if (itemBanner > 0) {
     ctx.globalAlpha = Math.min(1, itemBanner / 30);
     txt('YENİ EŞYA: TAHTA BALTA!', VW / 2, 180, 50, '#ffd23f', 'center');
@@ -4825,7 +4827,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v111'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v113'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -4923,7 +4925,7 @@ const certText = c => ['grant', c.code, c.pk, c.perms, c.until, c.ts, c.nonce].m
 function certValid(c) { try { return !!c && typeof c === 'object' && typeof c.sig === 'string' && typeof c.perms === 'string' && typeof c.pk === 'string' && +c.until > +c.ts && Date.now() < +c.until + 6 * 3600 * 1000 && Date.now() > +c.ts - 6 * 3600 * 1000 && verifyAdmin(new TextEncoder().encode(certText(c)), b64u8(c.sig)); } catch (e) { return false; } }
 const modCan = cmd => !!(G.mod && G.mod.exp > Date.now() && G.mod.cert.perms.split(',').includes(cmd));
 const admCan = cmd => !!G.admin || modCan(cmd);
-const FULL_PERMS = 'full,warn,say,mute,unmute,kick,kill,ban,unban,freeze,unfreeze,gift,close,time,weather,bring,scare,allowleave'; // everything except giving authority to others
+const FULL_PERMS = 'full,warn,say,mute,unmute,kick,kill,ban,unban,freeze,unfreeze,gift,close,time,weather,race,bring,scare,allowleave'; // everything except giving authority to others
 const isInvis = () => isFull() && (save.invis || !!G.spec);
 const isFull = () => !!G.admin || !!(G.mod && G.mod.exp > Date.now() && G.mod.cert.perms.split(',').includes('full'));
 function fullStart() { // somebody else got full authority: the same powers, nothing of it is saved
@@ -5011,6 +5013,7 @@ function admApply(o, mine) {
   else if (o.cmd === 'revoke') { delete G.mods[o.code]; G.revoked.add(o.code); if (me && G.mod) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin alındı', 'Artık moderatör değilsin.'); } }
   else if (o.cmd === 'scare') { if (me) { G.scareUntil = Date.now() + 8000; try { sfx.howl(); } catch (e) {} } }
   else if (o.cmd === 'bring') { if (me && P && !P.dead) { const [bx, bz, by, blv] = String(o.msg || '').split(','); if (blv === lvKey() && Number.isFinite(+bx) && Number.isFinite(+bz)) { if (L.hub) { const s = groundSpot(+bx, +bz); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true, hang: null, vine: null }); } else Object.assign(P, { x: +bx, z: +bz, y: Math.max(0, +by || 0) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; burst(P.x, P.y + 0.8, P.z, '#9fd0ff', 14, 3); notice('Yönetici seni ışınladı', ''); } } }
+  else if (o.cmd === 'race') { try { const m = JSON.parse(String(o.msg || '')); if (m && (m.k === 'start' || m.k === 'rc_start')) gameMsg(m, true); } catch (e) {} }
   else if (o.cmd === 'weather') { G.wxForce = ['clear', 'rain', 'snow', 'fog'].includes(o.msg) ? o.msg : null; if (!G.admin) notice('Hava değişti', 'Yönetici havayı değiştirdi.'); }
   else if (o.cmd === 'time') { const target = o.msg === 'night' ? DAY_S + 1 : 1; save.clock = target; if (net.hostClock) net.hostClock = Object.assign({}, net.hostClock, { ck: target, t: Date.now() }); if (!G.admin) notice(o.msg === 'night' ? 'Yönetici geceyi başlattı' : 'Yönetici gündüzü başlattı', ''); }
   else if (o.cmd === 'unfreeze') { if (G.frozen) delete G.frozen[o.code]; if (me) G.freezeUntil = 0; }
@@ -5271,12 +5274,12 @@ function rcCourse(type) { // the checkpoints of a course, and where everybody st
 function rcStart(type) {
   if (!net.on || G.mg || G.rc || !L.hub) return;
   if (type === 'boat' && !L.raft) return notice('Tekne yarışı', 'Bu yarış için büyük göl lazım.');
-  sendGame({ k: 'rc_start', id: save.code + Date.now().toString(36), m: save.code, mn: save.name, ty: type }); closeNet();
+  if (admSend('race', { msg: JSON.stringify({ k: 'rc_start', id: save.code + Date.now().toString(36), m: save.code, mn: save.name, ty: type }) })) closeNet();
 }
-function raceMsg(o) {
+function raceMsg(o, signed) {
   const g = G.rc;
   if (o.k === 'rc_start') {
-    if (g || G.mg || !o.id || !net.on || !['run', 'boat', 'fish'].includes(o.ty)) return;
+    if (!signed || g || G.mg || !o.id || !net.on || !['run', 'boat', 'fish'].includes(o.ty)) return;
     const ng = G.rc = { id: String(o.id).slice(0, 30), type: o.ty, master: String(o.m), mine: String(o.m) === save.code, joined: new Map(), res: new Map(), me: false, stage: 'invite', timers: [], score: 0, count: 0, cp: 0, t0: 0 };
     audio(); mgArmRc(ng);
     if (ng.mine) { ng.me = true; ng.joined.set(save.code, save.name); rcShow(RC_NAME[ng.type], 'Katılacaklar için 12 saniye bekleniyor...', false); ng.timers.push(setTimeout(() => rcGo(ng), 12000)); }
@@ -5360,11 +5363,11 @@ function sendGame(o) {
   gameMsg(o);
 }
 function takeGame(txt) { let o; try { o = JSON.parse(txt); } catch (e) { return; } if (o && typeof o === 'object') gameMsg(o); }
-function gameMsg(o) {
-  if (typeof o.k === 'string' && o.k.startsWith('rc_')) return raceMsg(o);
+function gameMsg(o, signed) {
+  if (typeof o.k === 'string' && o.k.startsWith('rc_')) return raceMsg(o, signed);
   const g = G.mg;
   if (o.k === 'start') {
-    if (g || G.rc || !o.id || !net.on) return;
+    if (!signed || g || G.rc || !o.id || !net.on) return; // only an administrator's signed command starts a game
     const ng = G.mg = { id: String(o.id).slice(0, 30), master: String(o.m), mine: String(o.m) === save.code, joined: new Map(), res: new Map(), me: false, stage: 'invite', r: 0, seq: [], alive: [], names: {}, timers: [] };
     audio(); $('mgKeys').hidden = true; mgArm(ng);
     if (ng.mine) { ng.me = true; ng.joined.set(save.code, save.name); $('mgJoin').hidden = true; mgSay('Herkesin katılması için 12 saniye bekleniyor...'); ng.timers.push(setTimeout(() => mgBegin(ng), 12000)); }
@@ -5429,7 +5432,7 @@ function mgJudge(g, r) {
   if (done) sendGame({ k: 'end', id: g.id, win, names: g.names, r, solo });
   else { g.alive = surv; g.timers.push(setTimeout(() => mgRound(g, r + 1), 2500)); }
 }
-$('mgStart').onclick = () => { if (!net.on || G.mg) return; sendGame({ k: 'start', id: save.code + Date.now().toString(36), m: save.code, mn: save.name }); closeNet(); };
+$('mgStart').onclick = () => { if (!net.on || G.mg || G.rc) return; if (admSend('race', { msg: JSON.stringify({ k: 'start', id: save.code + Date.now().toString(36), m: save.code, mn: save.name }) })) closeNet(); };
 $('mgJoin').onclick = () => { const g = G.mg; if (!g || g.me) return; g.me = true; $('mgJoin').hidden = true; mgSay('Katıldın! Yarış başlayınca notaları dinle.'); sendGame({ k: 'join', id: g.id, c: save.code, n: save.name }); };
 $('mgClose').onclick = () => { const g = G.mg; if (!g) return $('mgBox').hidden = true; if (g.mine && g.stage !== 'done') sendGame({ k: 'end', id: g.id, win: [], names: {}, r: g.r, x: 1 }); mgEnd(0); };
 
@@ -6380,8 +6383,9 @@ function renderNet() {
   $('nTip').hidden = true;
   $('lobbyState').textContent = net.on && net.lobbyMode ? `Lobidesin · ${net.players.size + 1} oyuncu` : G.lobbyStatus === 'closed' ? 'Lobi şu an kapalı.' : G.lobbyStatus === 'banned' ? 'Lobiden yasaklısın.' : net.on ? 'Bir odadasın.' : 'Lobiye bağlı değilsin.';
   $('nLeave').hidden = !(isFull() || G.leaveUntil > Date.now());
-  $('mgStart').hidden = !net.on || !!G.mg || !!G.rc;
-  for (const id of ['rcRun', 'rcBoat', 'rcFish']) $(id).hidden = !net.on || !!G.mg || !!G.rc || !(L && L.hub);
+  $('mgStart').hidden = !net.on || !!G.mg || !!G.rc || !isFull();
+  for (const id of ['rcRun', 'rcBoat', 'rcFish']) $(id).hidden = !net.on || !!G.mg || !!G.rc || !(L && L.hub) || !isFull();
+  $('rcHint').hidden = !net.on || isFull();
   $('chatBtn').hidden = !net.on; if (!net.on) chatBar.hidden = true;
   $('lobbyJoin').hidden = net.on || G.lobbyBusy; $('nInvite').parentElement.hidden = !!net.lobbyMode;
   if (net.on) { $('nRoomTitle').textContent = 'Oda: ' + net.room + ' · ' + (net.players.size + 1) + ' oyuncu' + (net.mode === 'claude' ? ' · claude.ai ağı' : ''); $('nInvite').value = inviteText(); renderPlayers(true); }
