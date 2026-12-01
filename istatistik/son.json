@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-01T09:00:35Z",
- "tr_saat": "01.12.2026 12:00",
+ "tarih": "2026-12-01T12:00:34Z",
+ "tr_saat": "01.12.2026 15:00",
  "toplam": {
-  "reels": 21016,
+  "reels": 21017,
   "gonderi": 0,
-  "short": 12147,
+  "short": 12149,
   "youtube_video": 0,
-  "hikaye": 2115,
-  "toplam": 35278,
+  "hikaye": 2141,
+  "toplam": 35307,
   "begeni": 310,
   "yorum": 30
  },
- "fark": 32,
+ "fark": 29,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -158,7 +158,7 @@
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.instagram.com/reel/Df8Gek5DMrG/",
-    "izlenme": 305,
+    "izlenme": 306,
     "erisim": 252
    },
    {
@@ -366,16 +366,17 @@
    "id": "18174569200475862",
    "tarih": "2026-12-01T07:26:54Z",
    "baslik": "Shaker siphon for garden hose",
-   "izlenme": 0,
-   "erisim": 0,
-   "okundu": false
+   "izlenme": 9,
+   "erisim": 7,
+   "okundu": true,
+   "yanit": 0
   },
   {
    "id": "17880426285576443",
    "tarih": "2026-12-01T05:06:52Z",
    "baslik": "Toothpick Gun (Compliant mechanism)",
-   "izlenme": 11,
-   "erisim": 10,
+   "izlenme": 15,
+   "erisim": 14,
    "okundu": true,
    "yanit": 0
   },
@@ -383,8 +384,8 @@
    "id": "17881477656633953",
    "tarih": "2026-11-30T16:47:02Z",
    "baslik": "Toothbrush Travel Case",
-   "izlenme": 20,
-   "erisim": 15,
+   "izlenme": 24,
+   "erisim": 19,
    "okundu": true,
    "yanit": 0
   },
@@ -392,8 +393,8 @@
    "id": "17908964190355906",
    "tarih": "2026-11-30T14:27:23Z",
    "baslik": "fidget star",
-   "izlenme": 24,
-   "erisim": 19,
+   "izlenme": 29,
+   "erisim": 23,
    "okundu": true,
    "yanit": 0
   },
@@ -401,8 +402,8 @@
    "id": "18136204717753182",
    "tarih": "2026-11-30T12:07:03Z",
    "baslik": "Tablet Dock for Magnetic Cable",
-   "izlenme": 26,
-   "erisim": 22,
+   "izlenme": 30,
+   "erisim": 26,
    "okundu": true,
    "yanit": 0
   },
@@ -761,7 +762,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 272,
+    "izlenme": 273,
     "begeni": 2,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -851,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1303,
+    "izlenme": 1304,
     "begeni": 19,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -931,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 12:00",
-  "govde": "Toplam 35.278 (+32) · Reels 21.016 · Short 12.147 · Hikaye 2.115 (2 bugün) · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.502"
+  "baslik": "📊 İzlenme raporu 15:00",
+  "govde": "Toplam 35.307 (+29) · Reels 21.017 · Short 12.149 · Hikaye 2.141 (2 bugün) · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.502"
  }
 }
