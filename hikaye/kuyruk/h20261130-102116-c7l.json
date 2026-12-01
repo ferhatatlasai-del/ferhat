@@ -1,7 +1,7 @@
 {
   "id": "h20261130-102116-c7l",
   "kaynak": "uretim",
-  "durum": "yayinlaniyor",
+  "durum": "yayinda",
   "olusturma": "2026-11-30T10:21:16.000Z",
   "gorsel": "hikaye/gorseller/h20261130-102116-c7l.mp4",
   "baslik": "Toothpick Gun (Compliant mechanism)",
@@ -21,7 +21,9 @@
     "sorunlar": []
   },
   "yayin": {
-    "tarih": "2026-12-01T05:05:26Z"
+    "tarih": "2026-12-01T05:06:52Z",
+    "medya_kimligi": "17880426285576443",
+    "link": "https://www.instagram.com/stories/gurtechs3d/4042315440851371973"
   },
   "hata": "",
   "deneme": 0,
