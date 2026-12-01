@@ -1307,6 +1307,7 @@ function drawHud() {
   { const now = Date.now(), lines = chatLog.filter(m => now - m.at < 14000).slice(-6);
     lines.forEach((m, i) => { ctx.globalAlpha = Math.min(1, (14000 - (now - m.at)) / 2000); txt(`${m.n}: ${m.t}`, 14, 292 + i * 22, 17, m.self ? '#ffe9a0' : '#ffffff', 'left'); }); ctx.globalAlpha = 1; }
   if (G.mySay && Date.now() < G.mySay.until && state === 'play' && !P.dead) { const q = scr(P.x, P.y + 2.6, P.z); if (q) { const w = ctx.measureText(G.mySay.t).width + 24; ctx.fillStyle = 'rgba(255,255,255,0.92)'; rr(q.x - w / 2, q.y - 22, w, 30, 12); ctx.fill(); txt(G.mySay.t, q.x, q.y - 1, 17, '#4a2c17', 'center'); } }
+  txt(GAME_VER, 8, VH - 6, 11, 'rgba(255,255,255,0.55)', 'left');
   if (isInvis()) txt('👻 Görünmezsin', VW / 2, 62, 20, '#cfd8ff', 'center');
   if (G.gift && !isFull()) txt(`🎁 Sınırsız para ve bal: ${mmss(G.gift.until - Date.now())}`, VW / 2, 34, 22, '#ffd23f', 'center');
   if (G.freezeUntil > Date.now()) { ctx.fillStyle = 'rgba(120,20,20,0.82)'; rr(VW / 2 - 190, 170, 380, 96, 18); ctx.fill(); txt('CEZALISIN', VW / 2, 202, 26, '#ffd9d4', 'center'); txt(mmss(G.freezeUntil - Date.now()), VW / 2, 245, 40, '#ffffff', 'center'); }
@@ -2168,6 +2169,12 @@ function buildForest(W, F) {
   const grp0 = new THREE.Group(); W.add(grp0); G.forestGroup = grp0;
   // grass under the forest, outside the village ground
   const FR = F.FR + 12, a = 150, floor = (cx, cz, w, d) => { const m = mkBase('box', '#2f6b3a', [w, 3, d], [cx, -1.5, cz], W); m.castShadow = false; m.receiveShadow = true; };
+  { // a bright meadow district round the village: the lobby is five times bigger now
+    const MD = 360, mm = (x0, z0, x1, z1) => { const m = mkBase('box', '#5cc04a', [x1 - x0, 0.03, z1 - z0], [(x0 + x1) / 2, 0.015, (z0 + z1) / 2], W); m.castShadow = false; m.receiveShadow = true; };
+    mm(-MD, -MD, MD, -a); mm(-MD, a, MD, MD); mm(-MD, -a, -a, a); mm(a, -a, MD, a);
+    const rm = rng(444), cols = ['#ff5fa2', '#ffd23f', '#ffffff', '#b28dff'], per = 700, dm = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc3 = new THREE.Vector3(), ps3 = new THREE.Vector3();
+    for (const col of cols) { const im = new THREE.InstancedMesh(G.geo.tetra, mat(col, null), per); let n = 0; while (n < per) { const x = (rm() * 2 - 1) * MD, z = (rm() * 2 - 1) * MD; if (Math.max(Math.abs(x), Math.abs(z)) < a + 2) continue; const sz = 0.12 + rm() * 0.12; dm.compose(ps3.set(x, 0.07, z), qq.setFromEuler(new THREE.Euler(0, rm() * 6.28, 0)), sc3.set(sz * 1.6, sz, sz * 1.6)); im.setMatrixAt(n++, dm); } im.castShadow = false; im.frustumCulled = false; W.add(im); G.tufts.push(im); }
+  }
   floor(0, -(a + FR) / 2, 2 * FR, FR - a); floor(0, (a + FR) / 2, 2 * FR, FR - a); floor(-(a + FR) / 2, 0, FR - a, 2 * a); floor((a + FR) / 2, 0, FR - a, 2 * a);
   // two template firs with vertex colours: a full one near the village and a cheaper one for the far forest
   const mkTpl = parts => {
@@ -2664,6 +2671,8 @@ function buildHub() {
       if (e <= FRn - 2 || e > FRx - 3) continue;
       pts.push([x, z, 1.25 + fp() * 1.15, fp() * 6.283, 0.82 + fp() * 0.32, 1]);
     }
+    const keepSome = t => { const e = Math.max(Math.abs(t[0]), Math.abs(t[1])); if (e <= 150 || e > 360) return true; const hh = Math.abs(Math.sin(t[0] * 12.9898 + t[1] * 78.233) * 43758.5453) % 1; return hh < 0.1; }; // beyond the village the forest opens into a meadow
+    for (let i = pts.length - 1; i >= 0; i--) if (!keepSome(pts[i])) pts.splice(i, 1);
     forestInfo = { pts, FR: FRx };
     const FL = FRx + 12; // solid ground under the forest (the green slabs are drawn separately)
     for (const b of [[-FL, -FL, FL, -R], [-FL, R, FL, FL], [-FL, -R, -R, R], [R, -R, FL, R]]) boxes.push({ x0: b[0], z0: b[1], x1: b[2], z1: b[3], y0: -3, y1: 0, kind: 'deco', on: true });
@@ -2713,7 +2722,7 @@ function buildHub() {
   { // the big lake lies in the forest, away from the village; its trees are cleared
     const rl = 52 + rrp() * 6, homes = [mansion].concat(remotes).filter(Boolean);
     for (let i = 0; i < 3000 && !ponds.length; i++) {
-      const x = (rrp() * 2 - 1) * 420, z = (rrp() * 2 - 1) * 420;
+      const x = (rrp() * 2 - 1) * 300, z = (rrp() * 2 - 1) * 300;
       if (Math.max(Math.abs(x), Math.abs(z)) < R + rl + 16 || homes.some(o => Math.hypot(x - o.x, z - o.z) < rl + 25)) continue;
       ponds.push({ id: 0, x, z, r: rl, pier: Math.atan2(-z, -x) });
     }
@@ -4480,6 +4489,7 @@ function draw3(alpha, dtMs) {
       const ch = pk.chest, qc = Math.hypot(ch.x - P.x, ch.z - P.z) < 40 ? scr(ch.x, ch.y + 2.2, ch.z) : null;
       if (qc) txt(left ? `⏱ ${mmss(left)}` : `Hazine Sandığı · ${pk.reward} para`, qc.x, qc.y, 18, left ? '#bfe6ff' : '#ffd23f', 'center');
     }
+    for (const pd of L.ponds || []) { const dd = Math.hypot(pd.x - P.x, pd.z - P.z), qp = pd.r > 30 && dd > 40 ? scr(pd.x, 5, pd.z) : null; if (qp && qp.y > 100 && qp.y < VH - 60) txt(`🏞 Büyük Göl · ${Math.round(dd)} adım`, qp.x, qp.y, 22, '#bfeaff', 'center'); }
     if (L.tackle) { const qt = Math.hypot(L.tackle.x - P.x, L.tackle.z - P.z) < 45 ? scr(L.tackle.x, 3.4, L.tackle.z) : null; if (qt && labelOk(qt)) txt('Olta Tüccarı', qt.x, qt.y, 20, '#bfeaff', 'center'); }
     for (const s of L.stores) { const qs = Math.hypot(s.x - P.x, s.z - P.z) < 60 ? scr(s.x, (s.D || STORE).h + (s.D || STORE).rise + 1.1, s.z) : null; if (qs) if (labelOk(qs)) txt(s.name, qs.x, qs.y, 20, '#ffd23f', 'center'); }
     { const rq = Math.hypot(L.roomHub.x - P.x, L.roomHub.z - P.z) < 20 ? scr(L.roomHub.x, 6.0, L.roomHub.z) : null; if (rq && labelOk(rq)) txt('Oda Merkezi', rq.x, rq.y, 20, '#9fd0ff', 'center'); }
@@ -4676,7 +4686,7 @@ function mapView(c, bb, [vx, vy, vw, vh], side, me, opt, fs) {
     for (const [ox, oy] of cand) { const r = { x0: px + ox - tw / 2, x1: px + ox + tw / 2, y0: py + oy - th / 2, y1: py + oy + th / 2 }; if (used.some(u => r.x0 < u.x1 && r.x1 > u.x0 && r.y0 < u.y1 && r.y1 > u.y0)) continue; used.push(r); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = Math.max(3, size / 5); c.strokeStyle = '#3d2a1a'; c.strokeText(t, px + ox, py + oy); c.fillStyle = col; c.fillText(t, px + ox, py + oy); return; }
   };
   if (!opt.strip) { const [sx, sz] = T(me.x, me.z), sw = fs * (opt.board ? 1.1 : 0.9) * 3, sy = sz - (opt.strip ? fs * 0.45 : fs * 0.6) * 2.6; used.push({ x0: sx - sw / 2, x1: sx + sw / 2, y0: sy - fs * 0.6, y1: sy + fs * 0.6 }); } // 'Sen' keeps its place
-  if (L.hub && L.RB) rect({ x0: -L.RB, x1: L.RB, z0: -L.RB, z1: L.RB }, '#2f6b3a'); // the forest
+  if (L.hub && L.RB) { rect({ x0: -L.RB, x1: L.RB, z0: -L.RB, z1: L.RB }, '#2f6b3a'); rect({ x0: -360, x1: 360, z0: -360, z1: 360 }, '#5cc04a'); } // the forest, and the meadow in its middle
   const ground = L.boxes.filter(b => b.kind === 'ground').sort((a, b) => (b.x1 - b.x0) * (b.z1 - b.z0) - (a.x1 - a.x0) * (a.z1 - a.z0));
   for (const b of ground) rect(b, (b.theme || L.def).grass);
   if (L.paths) { c.strokeStyle = '#d9b27a'; c.lineCap = 'round'; c.lineWidth = Math.max(2, 1.7 * sc); for (const pa of L.paths) { const [ax, ay] = T(pa.x0, pa.z0), [bx, by] = T(pa.x1, pa.z1); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); } }
@@ -4699,7 +4709,7 @@ function mapView(c, bb, [vx, vy, vw, vh], side, me, opt, fs) {
       c.strokeStyle = '#3d2a1a'; c.lineWidth = 1; c.strokeRect(-HOUSE.hw * sc, -HOUSE.hd * sc, 2 * HOUSE.hw * sc, 2 * HOUSE.hd * sc); c.restore();
     }
     if (!opt.board) for (const t of L.turtles || []) dot(t.x, t.z, 3, '#5aa65e', '#2c5c44');
-    if (!opt.board) for (const pd of L.ponds || []) dot(pd.x, pd.z, 4.5, '#4aa3df', '#1b5a8a');
+    if (!opt.board) for (const pd of L.ponds || []) dot(pd.x, pd.z, Math.max(4.5, pd.r * sc), '#4aa3df', '#1b5a8a');
     if (!opt.board) for (const r of L.rabbits || []) dot(r.x, r.z, 2.6, '#eadfce', '#6b5a48');
     for (const b of L.babies || []) if (b.st !== 'home') dot(b.x, b.z, fs * 0.38, '#ff8fb8', '#8a2d55');
     for (const pt of L.portals) { dot(pt.x, pt.z, fs * 0.62, pt.locked ? '#9a9a9a' : LEVELS[pt.i].grass, pt.locked ? '#555' : '#3d2a1a'); label(String(pt.i + 1), pt.x, pt.z, fs * 0.8, pt.locked ? '#dddddd' : '#ffffff'); }
@@ -4754,7 +4764,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v103'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v104'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
