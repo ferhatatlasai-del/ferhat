@@ -1268,6 +1268,7 @@ function drawHud() {
   txt(L.hub ? 'Bal Köyü' : L.tut ? 'Öğretici' : `${lvlIdx + 1}/${LEVELS.length}`, VW - 14, 78 + so, 22, '#fff4dc', 'right');
   if (L.hub && net.on && net.lobbyMode) txt(`🌍 Lobi · ${net.players.size + 1} oyuncu`, VW - 14, 126 + so, 18, '#9fd0ff', 'right');
   if (L.hub && G.drown && G.drown.t > 0.15) { const f = Math.min(1, G.drown.t / 2.8); ctx.fillStyle = 'rgba(20,50,90,0.85)'; rr(VW / 2 - 130, 128, 260, 30, 12); ctx.fill(); ctx.fillStyle = '#ff6b6b'; rr(VW / 2 - 124, 134, Math.max(8, 248 * f), 18, 8); ctx.fill(); txt('🌊 Batıyorsun! Karaya çık!', VW / 2, 112, 20, '#ffffff', 'center'); }
+  if (L.hub && L.ponds && L.ponds[0] && state === 'play') { const pd = L.ponds[0], dx = pd.x - P.x, dz = pd.z - P.z, dd = Math.hypot(dx, dz) - pd.r; if (dd > 12) { const dirs = ['doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı', 'kuzey', 'kuzeydoğu']; txt(`🏞 Büyük Göl: ${dirs[(Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) + 8) % 8]}, ${Math.round(dd)} adım`, 14, 150, 16, '#bfeaff', 'left'); txt('🎣 Olta Tüccarı gölün kıyısında', 14, 172, 14, '#bfeaff', 'left'); } }
   const wxTag = (L.hub && G.wx && G.wx.type !== 'clear' && G.wx.amt > 0.4 ? ' ' + WX[G.wx.type].split(' ')[0] : '') + (L.hub && L.pack && isNight() ? ' 🐺' : '');
   if (L.hub) txt((isNight() ? `☾ Gece · sabaha ${mmss(clockLeft() * 1000)}${clockTag()}` : `☀ Gündüz · geceye ${mmss(clockLeft() * 1000)}${clockTag()}`) + wxTag, VW - 14, 102 + so, 18, isNight() ? '#c9d6ff' : '#fff27a', 'right');
   const b = L.boss;
@@ -2721,13 +2722,15 @@ function buildHub() {
   const ponds = [], rrp = rng(61);
   { // the big lake lies in the forest, away from the village; its trees are cleared
     const rl = 52 + rrp() * 6, homes = [mansion].concat(remotes).filter(Boolean);
+    ponds.push({ id: 0, x: 0, z: R - 25 + rl, r: rl, pier: -Math.PI / 2 }); // fixed spot: straight south of the spawn point, its near shore just inside the empty forest band of the village
     for (let i = 0; i < 3000 && !ponds.length; i++) {
       const x = (rrp() * 2 - 1) * 300, z = (rrp() * 2 - 1) * 300;
       if (Math.max(Math.abs(x), Math.abs(z)) < R + rl + 16 || homes.some(o => Math.hypot(x - o.x, z - o.z) < rl + 25)) continue;
       ponds.push({ id: 0, x, z, r: rl, pier: Math.atan2(-z, -x) });
     }
     if (!ponds.length) ponds.push({ id: 0, x: 0, z: -230, r: rl, pier: Math.PI / 2 });
-    const q = ponds[0]; forestInfo.pts = forestInfo.pts.filter(t => Math.hypot(t[0] - q.x, t[1] - q.z) > q.r + 11);
+    const q = ponds[0]; forestInfo.pts = forestInfo.pts.filter(t => Math.hypot(t[0] - q.x, t[1] - q.z) > q.r + 11 && !(Math.abs(t[0]) < 7 && t[1] > 100 && t[1] < q.z)); // and a lane through the trees
+    paths.push({ x0: 0, z0: 32, x1: 0, z1: q.z - q.r - 2 });
   }
   for (let pass = 0; pass < 3 && ponds.length < 2; pass++) { // a smaller pond inside the village
     const sc = [1, 0.84, 0.68][pass];
@@ -2739,6 +2742,8 @@ function buildHub() {
     }
   }
   for (const pd of ponds) for (const t of trees) if (Math.hypot(t.x - pd.x, t.z - pd.z) < pd.r + 1.8) t.gone = true; // the lakes are cleared of trees
+  let tackle2 = null; // a second fishing-tackle trader at the village pond
+  if (ponds[1]) { const pd = ponds[1], a = pd.pier + 0.8, x = pd.x + Math.cos(a) * (pd.r + 4.6), z = pd.z + Math.sin(a) * (pd.r + 4.6); tackle2 = { x, z, yaw: Math.atan2(-x, 40 - z) }; for (const t of trees) if (Math.hypot(t.x - x, t.z - z) < 4) t.gone = true; const tb2 = localRect(tackle2, -1.8, 0.5, 1.8, 1.5, 0, 1.0); delete tb2.mf; boxes.push(tb2); }
   let tackle = null; // the fishing-tackle trader's stall stands on the shore of the big lake
   if (ponds.length) {
     const pd = ponds[0];
@@ -2747,7 +2752,7 @@ function buildHub() {
     for (const t of trees) if (Math.hypot(t.x - tackle.x, t.z - tackle.z) < 4) t.gone = true;
     const tb = localRect(tackle, -1.8, 0.5, 1.8, 1.5, 0, 1.0); delete tb.mf; boxes.push(tb);
   }
-  return { def: HUB, hub: true, forest: forestInfo, ponds, tackle, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
+  return { def: HUB, hub: true, forest: forestInfo, ponds, tackle, tackle2, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
 }
 function mkBoss(type, c) {
   const base = { type, c, x: c.x, z: c.zc - 3, y: c.y, vx: 0, vz: 0, vy: 0, t: 0, inv: 0, active: false, defeated: false, deadT: 0, yaw: 0, tx: 0, tz: 0, state: type === 'mush' ? 'walk' : type === 'queen' ? 'hover' : 'aim' };
@@ -4081,6 +4086,7 @@ function buildScene() {
     for (const r of L.rabbits) { r.mesh = rabbitModel(r.fur); r.mesh.scale.setScalar(r.s); W.add(r.mesh); }
     for (const pd of L.ponds || []) pondMesh(pd, W);
     if (L.tackle) tackleMesh(L.tackle, W);
+    if (L.tackle2) tackleMesh(L.tackle2, W);
     L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - (pd.r > 30 ? 17.6 : 7.6); L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: raftModel() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
     L.frogs = []; for (const pd of L.ponds || []) for (let k = 0; k < 4; k++) { const fr = { id: pd.id * 4 + k, pd, ta: k * 1.57 + 0.4, y: 0, hop: 0, hopLen: 0.4, wait: Math.random() * 2, goneT: 0, yaw: 0, tx: 0, tz: 0 }; fr.x = pd.x + Math.cos(fr.ta) * (pd.r + 1.2); fr.z = pd.z + Math.sin(fr.ta) * (pd.r + 1.2); fr.tx = fr.x; fr.tz = fr.z; fr.mesh = pondFrogModel(); fr.mesh.visible = false; W.add(fr.mesh); L.frogs.push(fr); }
     L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
@@ -4490,7 +4496,7 @@ function draw3(alpha, dtMs) {
       if (qc) txt(left ? `⏱ ${mmss(left)}` : `Hazine Sandığı · ${pk.reward} para`, qc.x, qc.y, 18, left ? '#bfe6ff' : '#ffd23f', 'center');
     }
     for (const pd of L.ponds || []) { const dd = Math.hypot(pd.x - P.x, pd.z - P.z), qp = pd.r > 30 && dd > 40 ? scr(pd.x, 5, pd.z) : null; if (qp && qp.y > 100 && qp.y < VH - 60) txt(`🏞 Büyük Göl · ${Math.round(dd)} adım`, qp.x, qp.y, 22, '#bfeaff', 'center'); }
-    if (L.tackle) { const qt = Math.hypot(L.tackle.x - P.x, L.tackle.z - P.z) < 45 ? scr(L.tackle.x, 3.4, L.tackle.z) : null; if (qt && labelOk(qt)) txt('Olta Tüccarı', qt.x, qt.y, 20, '#bfeaff', 'center'); }
+    for (const T of [L.tackle, L.tackle2]) if (T) { const qt = Math.hypot(T.x - P.x, T.z - P.z) < 45 ? scr(T.x, 3.4, T.z) : null; if (qt && labelOk(qt)) txt('Olta Tüccarı', qt.x, qt.y, 20, '#bfeaff', 'center'); }
     for (const s of L.stores) { const qs = Math.hypot(s.x - P.x, s.z - P.z) < 60 ? scr(s.x, (s.D || STORE).h + (s.D || STORE).rise + 1.1, s.z) : null; if (qs) if (labelOk(qs)) txt(s.name, qs.x, qs.y, 20, '#ffd23f', 'center'); }
     { const rq = Math.hypot(L.roomHub.x - P.x, L.roomHub.z - P.z) < 20 ? scr(L.roomHub.x, 6.0, L.roomHub.z) : null; if (rq && labelOk(rq)) txt('Oda Merkezi', rq.x, rq.y, 20, '#9fd0ff', 'center'); }
     const qt = Math.hypot(L.tutGate.x - P.x, L.tutGate.z - P.z) < 18 ? scr(L.tutGate.x, 4.3, L.tutGate.z) : null; if (qt && labelOk(qt)) txt(save.tutDone ? 'Öğretici ✓' : 'Öğretici', qt.x, qt.y, 20, '#ffd23f', 'center');
@@ -4764,7 +4770,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v104'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v105'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -5013,7 +5019,8 @@ function tpPlaces() {
   (L.parks || []).forEach(pk => out.push([`Bulut parkuru ${pk.id}`, pk.cx, pk.cz + pk.rad + 4]));
   out.push(['Orman: kuzey', 0, -170], ['Orman: güney', 0, 170], ['Orman: doğu', 170, 0], ['Orman: batı', -170, 0], ['Dünyanın köşesi', 200, 200], ['Uzak orman: kuzey', 0, -420], ['Uzak orman: güney', 0, 420], ['Uzak orman: doğu', 420, 0], ['Uzak orman: batı', -420, 0], ['Çok uzak orman: kuzey', 0, -700], ['Çok uzak orman: güney', 0, 700], ['Çok uzak orman: doğu', 700, 0], ['Çok uzak orman: batı', -700, 0], ['Haritanın köşesi', 780, 780]);
   for (const q of L.ponds || []) out.push([q.id === 0 ? 'Büyük göl (iskele)' : 'Küçük göl', q.x + Math.cos(q.pier) * (q.r + 3), q.z + Math.sin(q.pier) * (q.r + 3)]);
-  if (L.tackle) out.push(['Olta Tüccarı', L.tackle.x + Math.sin(L.tackle.yaw) * 3.5, L.tackle.z + Math.cos(L.tackle.yaw) * 3.5]);
+  if (L.tackle) out.push(['Olta Tüccarı (büyük göl)', L.tackle.x + Math.sin(L.tackle.yaw) * 3.5, L.tackle.z + Math.cos(L.tackle.yaw) * 3.5]);
+  if (L.tackle2) out.push(['Olta Tüccarı (köy göleti)', L.tackle2.x + Math.sin(L.tackle2.yaw) * 3.5, L.tackle2.z + Math.cos(L.tackle2.yaw) * 3.5]);
   return out;
 }
 function groundSpot(x, z) { // where the feet stand at (x, z): on the ground, on a low platform, on a mountain top; never inside a wall, trunk or mountain
@@ -5545,7 +5552,7 @@ function actCtx() {
   if (G.drown && G.drown.t > 0.3) return null; // no time for fishing while sinking
   if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : G.fish.st === 'cast' ? '🎣 Olta atılıyor...' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
   if (G.reel) return { lab: '🎣 Balık çekiliyor...', fn: () => {} };
-  if (L.tackle && Math.hypot(P.x - L.tackle.x, P.z - L.tackle.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
+  for (const T of [L.tackle, L.tackle2]) if (T && Math.hypot(P.x - T.x, P.z - T.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
   if (L.raft && !G.raftOn && Math.hypot(P.x - L.raft.dx, P.z - L.raft.dz) < 3.4 && P.y < 1) return { lab: '🛶 Sala bin', fn: () => { G.raftOn = true; P.x = L.raft.dx; P.z = L.raft.dz; P.vx = P.vz = 0; sfx.box(); notice('🛶 Saldasın', 'Gölde yüzebilir ve oradan balık tutabilirsin. Kıyıya yürüyünce inersin.'); } };
   const pd = nearPond(); if (pd && !indoorsNow()) return { lab: (save.bag || []).length >= BAG_MAX ? '🎣 Çanta dolu!' : '🎣 Balık tut', fn: fishPress };
   const sp = nearSpot(); if (sp) return { lab: sp.lab, fn: () => doSpot(sp) };
