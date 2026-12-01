@@ -865,6 +865,9 @@ const QUESTS = [
   { id: 'decor', name: 'Konak Süsleyici', desc: "Bal Dükkânı'ndan konağın için 3 eşya al", stat: 'decor', goal: 3, reward: 40 },
   { id: 'fauna', name: 'Orman Dostu', desc: 'Ormandaki 12 hayvanın (geyik, tilki, kirpi, sincap) yanına git ve onlarla tanış', stat: 'fauna', goal: 12, reward: 50 },
   { id: 'fauna2', name: 'Orman Uzmanı', desc: '21 hayvanın hepsiyle tanış: geyik, tilki, kirpi, sincap, yaban domuzu, porsuk, baykuş ve gölün ördekleri', stat: 'fauna', goal: 21, reward: 100 },
+  { id: 'wood', name: 'Oduncu', desc: 'Baltayla ağaç kes: 20 odun topla', stat: 'wood', goal: 20, reward: 30 },
+  { id: 'bigtree', name: 'Dev Ağaç Avcısı', desc: '3 büyük ağacı kes (her biri 5 odun verir)', stat: 'bigtree', goal: 3, reward: 40 },
+  { id: 'boat', name: 'Kaptan', desc: 'Sal, Kayık, Yelkenli ve Motorlu tekneyi al', stat: 'boat', goal: 4, reward: 120 },
   { id: 'fish', name: 'Balıkçı', desc: "10 balık yakala (Bal Köyü'ndeki göletlerde)", stat: 'fish', goal: 10, reward: 30 },
   { id: 'fishkind', name: 'Balık Koleksiyoncusu', desc: '5 farklı balık türü yakala', stat: 'fishkind', goal: 5, reward: 60 },
   { id: 'frog', name: 'Kurbağa Dostu', desc: 'Yağmurlu havada göletlerin kıyısında 6 kurbağa yakala', stat: 'frog', goal: 6, reward: 30 },
@@ -1264,6 +1267,7 @@ function drawHud() {
   ctx.fillStyle = (SPECIES[save.species] || SPECIES.brown).fur; ctx.beginPath(); ctx.arc(hx - 8, 22, 5, 0, 7); ctx.arc(hx + 8, 22, 5, 0, 7); ctx.arc(hx, 32, 11, 0, 7); ctx.fill();
   ctx.fillStyle = '#d9a066'; ctx.beginPath(); ctx.ellipse(hx, 36, 6, 4, 0, 0, 7); ctx.fill();
   txt('× ' + lives, hx + 16, 42, 26);
+  if (L.hub) txt('🪵 ' + (save.wood || 0), hx + 96, 42, 24);
   const so = Math.max(0, Math.round(66 / Math.max(0.3, (glc.clientWidth || VW) / VW)) - 60); // on small screens the round buttons are bigger than the picture: keep these texts below them
   txt(L.hub ? 'Bal Köyü' : L.tut ? 'Öğretici' : `${lvlIdx + 1}/${LEVELS.length}`, VW - 14, 78 + so, 22, '#fff4dc', 'right');
   if (L.hub && net.on && net.lobbyMode) txt(`🌍 Lobi · ${net.players.size + 1} oyuncu`, VW - 14, 126 + so, 18, '#9fd0ff', 'right');
@@ -1458,6 +1462,7 @@ function mergeHub() {
   const m = L.mansion; if (m) for (const o of [...(m.doors || []).map(d => d.g), ...(m.fish || []), m.jet, m.glow, m.globe, m.hammock, m.lampHalo]) if (o) keep.add(o);
   for (const o of G.tufts || []) keep.add(o);
   if (L.raft && L.raft.mesh) keep.add(L.raft.mesh);
+  for (const bt of L.bigTrees || []) if (bt.mesh) keep.add(bt.mesh);
   const t0 = performance.now(), r = mergeStatic(G.world, keep);
   G.mergeInfo = { ...r, ms: Math.round(performance.now() - t0) };
 }
@@ -2752,7 +2757,21 @@ function buildHub() {
     for (const t of trees) if (Math.hypot(t.x - tackle.x, t.z - tackle.z) < 4) t.gone = true;
     const tb = localRect(tackle, -1.8, 0.5, 1.8, 1.5, 0, 1.0); delete tb.mf; boxes.push(tb);
   }
-  return { def: HUB, hub: true, forest: forestInfo, ponds, tackle, tackle2, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
+  const bigTrees = [], rb = rng(2024); // huge trees: five logs each
+  const bigOk = (x, z) => !ponds.some(q => Math.hypot(x - q.x, z - q.z) < q.r + 6) && !(tackle && Math.hypot(x - tackle.x, z - tackle.z) < 9) && !(tackle2 && Math.hypot(x - tackle2.x, z - tackle2.z) < 9) && !(Math.abs(x) < 7 && z > 20 && z < 200) && bigTrees.every(o => Math.hypot(x - o.x, z - o.z) > 10);
+  for (let i = 0; i < 9000 && bigTrees.length < 150; i++) {
+    const inside = bigTrees.length < 30; let x, z;
+    if (inside) { x = (rb() - 0.5) * 2 * (R - 30); z = (rb() - 0.5) * 2 * (R - 30); if (!(clear(x, z) && offPath(x, z) && offMan(x, z) && houses.every(hs => Math.hypot(x - hs.x, z - hs.z) > 9))) continue; }
+    else { x = (rb() * 2 - 1) * 350; z = (rb() * 2 - 1) * 350; const e = Math.max(Math.abs(x), Math.abs(z)); if (e < R + 6) continue; }
+    if (!bigOk(x, z)) continue;
+    bigTrees.push({ id: bigTrees.length, x, z, s: 2.3 + rb() * 0.8, kind: rb() < 0.35 ? 'autumn' : 'green' });
+  }
+  for (const bt of bigTrees) {
+    for (const t of trees) if (Math.hypot(t.x - bt.x, t.z - bt.z) < 4.5 * bt.s / 2.5 + 2) t.gone = true;
+    boxes.push({ x0: bt.x - 0.55 * bt.s, x1: bt.x + 0.55 * bt.s, z0: bt.z - 0.55 * bt.s, z1: bt.z + 0.55 * bt.s, y0: 0, y1: 8, kind: 'deco', on: true });
+  }
+  forestInfo.pts = forestInfo.pts.filter(t => bigTrees.every(bt => Math.hypot(t[0] - bt.x, t[1] - bt.z) > 4.5 * bt.s / 2.5 + 1));
+  return { def: HUB, hub: true, forest: forestInfo, ponds, tackle, tackle2, bigTrees, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
 }
 function mkBoss(type, c) {
   const base = { type, c, x: c.x, z: c.zc - 3, y: c.y, vx: 0, vz: 0, vy: 0, t: 0, inv: 0, active: false, defeated: false, deadT: 0, yaw: 0, tx: 0, tz: 0, state: type === 'mush' ? 'walk' : type === 'queen' ? 'hover' : 'aim' };
@@ -3463,6 +3482,27 @@ function takeHit(txt) {
   hurt(num(m.kx, 30), num(m.kz, 30));
   pop(`${clip(m.n, 14) || 'Biri'} sana vurdu!`, P.x, P.y + 2.4, P.z, '#ff8a80', 90);
 }
+const CHOP_HITS = [0, 7, 5, 4, 3, 2, 1]; // swings a tree needs, by axe (the diamond axe: one swing)
+function chopTree(inArc) {
+  const need0 = CHOP_HITS[Math.max(1, Math.min(6, save.axe | 0))] || 7; let best = null, bd = 1e9;
+  const test = (key, x, z, y, rad, big, ref) => { if (!inArc(x, z, y, rad)) return; const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; best = { key, x, z, big, ref }; } };
+  const now = Date.now(); G.chopCd = G.chopCd || {}; G.chopHit = G.chopHit || {};
+  for (const t of L.bigTrees || []) if (!(t.regrow > now)) test('b' + t.id, t.x, t.z, 0, 0.55 * t.s + 0.5, true, t);
+  (L.trees || []).forEach((t, i) => { if (!t.gone) test('v' + i, t.x, t.z, t.y || 0, 0.5 * (t.s || 1) + 0.6, false, null); });
+  const F = L.forest; if (F && Math.max(Math.abs(P.x), Math.abs(P.z)) > 100) { if (!F.grid) treeHit(0, 0, 0); const cx = Math.floor(P.x / 8), cz = Math.floor(P.z / 8); for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) { const a = F.grid.get(i + ',' + j); if (a) for (const n of a) { const t = F.pts[n]; test('f' + n, t[0], t[1], 0, 0.5 * t[2] + 0.6, false, null); } } }
+  if (!best) return false;
+  if (G.chopCd[best.key] > now) { pop('Bu ağaç yeniden büyüyor...', best.x, 2.4, best.z, '#d9d9d9', 50); sfx.clank(); return true; }
+  let c = G.chopHit[best.key]; if (!c || now - c.t > 4500) c = G.chopHit[best.key] = { n: 0, t: 0 }; c.n++; c.t = now;
+  const need = best.big ? need0 * 2 : need0; sfx.cut(); burst(best.x, 1.2, best.z, '#a8743d', 8, 2.5); if (best.ref) best.ref.wob = 1;
+  pop(`🪓 ${Math.min(c.n, need)}/${need}`, best.x, 2.6, best.z, '#ffd9a0', 40);
+  if (c.n >= need) {
+    G.chopHit[best.key] = null; G.chopCd[best.key] = now + 150000; const n = best.big ? 5 : 2;
+    save.wood = (save.wood || 0) + n; sfx.coin(); burst(best.x, 1.0, best.z, '#c08a4e', 22, 4); pop(`+${n} 🪵 odun`, best.x, 3.2, best.z, '#ffffff', 90);
+    if (best.big) { bump('bigtree'); best.ref.crown.visible = false; best.ref.regrow = now + 150000; best.ref.mesh.rotation.z = 0; }
+    bump('wood', n);
+  }
+  return true;
+}
 function axeHit() {
   const a = AXES[save.axe], full = P.combo === 4, dmg = isFull() && save.god ? 99 : (P.combo === 3 ? 2 : 1) + (a.dmg || 0);
   const range = a.range + (P.combo === 3 ? 0.3 : 0) + (full ? 0.2 : 0) + (a.glow ? (a.diamond ? 1.3 : 0.9) : 0);
@@ -3488,6 +3528,7 @@ function axeHit() {
     if (o.kind === 'crate') { addCoins(2, (o.x0 + o.x1) / 2, o.y1 + 0.4, (o.z0 + o.z1) / 2); burst((o.x0 + o.x1) / 2, o.y0 + 0.5, (o.z0 + o.z1) / 2, '#a8743d', 16, 4); }
     else { sfx.cut(); bump('bush'); burst((o.x0 + o.x1) / 2, o.y0 + 1.2, (o.z0 + o.z1) / 2, '#3f8a35', 22, 4); }
   }
+  if (L.hub && chopTree(inArc)) hit = true;
   if (a.glow) burst(P.x + fx * 2, P.y + 0.6, P.z + fz * 2, a.spark || '#fff27a', a.diamond ? 18 : 10, a.diamond ? 3.2 : 2.5);
   if (P.combo === 3) { shake = Math.max(shake, 8); burst(P.x + fx * 1.2, P.y + 0.1, P.z + fz * 1.2, '#c9a27a', 14, 3); }
   if (hit) { shake = Math.max(shake, 4); sfx.hit(); }
@@ -4087,7 +4128,8 @@ function buildScene() {
     for (const pd of L.ponds || []) pondMesh(pd, W);
     if (L.tackle) tackleMesh(L.tackle, W);
     if (L.tackle2) tackleMesh(L.tackle2, W);
-    L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - (pd.r > 30 ? 17.6 : 7.6); L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: raftModel() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
+    for (const bt of L.bigTrees || []) { bt.mesh = bigTreeModel(bt.s, bt.kind); bt.mesh.position.set(bt.x, 0, bt.z); bt.mesh.rotation.y = bt.id * 1.7; bt.crown = bt.mesh.userData.crown; bt.regrow = 0; W.add(bt.mesh); }
+    L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - (pd.r > 30 ? 17.6 : 7.6); L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: boatModel(boatNow()), bid: boatNow() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
     L.frogs = []; for (const pd of L.ponds || []) for (let k = 0; k < 4; k++) { const fr = { id: pd.id * 4 + k, pd, ta: k * 1.57 + 0.4, y: 0, hop: 0, hopLen: 0.4, wait: Math.random() * 2, goneT: 0, yaw: 0, tx: 0, tz: 0 }; fr.x = pd.x + Math.cos(fr.ta) * (pd.r + 1.2); fr.z = pd.z + Math.sin(fr.ta) * (pd.r + 1.2); fr.tx = fr.x; fr.tz = fr.z; fr.mesh = pondFrogModel(); fr.mesh.visible = false; W.add(fr.mesh); L.frogs.push(fr); }
     L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
     { const n = 420, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, e = 0.08 + Math.random() * 1.4; pos.set([Math.cos(a) * Math.cos(e) * 150, Math.sin(e) * 150, Math.sin(a) * Math.cos(e) * 150], k * 3); }
@@ -4402,7 +4444,7 @@ function render3D(alpha = 1, dtMs = 16.667) {
   }
   const br = G.bear, pp = br.userData.parts;
   br.visible = !(P.inv > 0 && !P.dead && Math.floor(P.inv / 5) % 2);
-  br.position.set(PX, PY - (G.drown && L.hub ? Math.min(1, G.drown.t / 2.8) * 1.15 : 0), PZ); br.scale.setScalar(heightScale(save.age));
+  br.position.set(PX, PY - (G.drown && L.hub ? G.drown.dip * 0.85 + Math.min(1, G.drown.t / 2.8) * 0.45 : 0), PZ); br.scale.setScalar(heightScale(save.age));
   const spf = Math.max(0, P.spin - alpha), flip = P.spin > 0 ? (1 - spf / 30) * Math.PI * 2 : 0;
   const yawI = P.oyaw === undefined ? P.yaw : P.oyaw + angDiff(P.yaw, P.oyaw) * alpha;
   pp.flip.rotation.set(flip, yawI, 0, 'YXZ');
@@ -4770,7 +4812,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v105'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v106'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -5304,6 +5346,23 @@ const BAITS = [
   { id: 'golden', n: 'Altın yem', ic: '✨', price: 40, pack: 3, wait: 0.6, rare: 2.4, desc: 'Hem çabuk gelir hem nadir balık çeker.' },
 ];
 const BAG_MAX = 15, TANK_MAX = 8;
+const BOATS = [
+  { id: 0, n: 'Sal', price: 10, wood: 4, k: 0.8, desc: 'Ucuz ve yavaş: ilk teknen. Gölde yüzdürür.' },
+  { id: 1, n: 'Kayık', price: 80, wood: 15, k: 1.0, desc: 'Kürekli kayık: yürüyüş hızında yüzer.' },
+  { id: 2, n: 'Yelkenli', price: 250, wood: 40, k: 1.3, desc: 'Rüzgârı yakalar: yürümekten daha hızlı!' },
+  { id: 3, n: 'Motorlu tekne', price: 650, wood: 90, k: 1.7, desc: 'Motorlu ve çok hızlı: gölü bir uçtan öbür uca uçar.' },
+];
+const boatNow = () => Math.max(0, Math.min(BOATS.length - 1, save.boat >= 0 ? save.boat : 0));
+function boatModel(id) { // the boat at the pier: bigger and better the more you pay
+  if (id === 0) return raftModel();
+  const g = new THREE.Group(), hull = id === 1 ? '#8a5a2b' : id === 2 ? '#f4f0e6' : '#e8eef2', trim = id === 1 ? '#6b4220' : id === 2 ? '#2b6cb0' : '#e63946';
+  mk('sph', hull, [0.95, 0.4, 1.9], [0, 0.18, 0], g); mk('sph', '#c9a35a', [0.78, 0.2, 1.6], [0, 0.34, 0], g); mk('box', trim, [1.9, 0.07, 0.08], [0, 0.46, 1.0], g).rotation.y = 0; mk('box', trim, [0.07, 0.07, 3.0], [0.8, 0.46, 0], g); mk('box', trim, [0.07, 0.07, 3.0], [-0.8, 0.46, 0], g);
+  mk('cone', hull, [0.3, 0.55, 0.3], [0, 0.35, 2.0], g).rotation.x = Math.PI / 2;
+  if (id === 1) { for (const z of [-0.5, 0.5]) mk('box', '#a8743d', [1.2, 0.1, 0.3], [0, 0.5, z], g); for (const s of [-1, 1]) { const o = mk('cyl', '#5c3a1c', [0.04, 1.8, 0.04], [s * 0.95, 0.75, 0.1], g); o.rotation.z = s * 0.6; mk('box', '#a8743d', [0.2, 0.04, 0.45], [s * 1.62, 0.2, 0.1], g); } }
+  if (id === 2) { mk('cyl', '#5c3a1c', [0.07, 3.6, 0.07], [0, 2.0, 0.2], g); mk('box', '#ffffff', [0.05, 2.5, 1.5], [0, 2.2, -0.6], g); mk('box', '#2b6cb0', [0.06, 2.4, 0.18], [0, 2.2, -0.6], g); mk('box', '#e63946', [0.04, 0.3, 0.5], [0, 3.85, 0.4], g); mk('box', '#a8743d', [1.1, 0.1, 0.3], [0, 0.5, -0.9], g); }
+  if (id === 3) { mk('box', '#ffffff', [1.2, 0.8, 1.2], [0, 0.85, 0.3], g); mk('box', '#6ff0ff', [1.1, 0.35, 0.05], [0, 1.0, 0.92], g, { emissive: '#2aa0b0' }); mk('box', trim, [1.3, 0.1, 1.3], [0, 1.3, 0.3], g); mk('cyl', '#444444', [0.12, 0.8, 0.12], [0, 0.4, -1.55], g); mk('box', '#222222', [0.3, 0.5, 0.2], [0, 0.4, -1.7], g); mk('cyl', '#9aa3ad', [0.04, 0.9, 0.04], [0, 1.65, 0.1], g); }
+  return g;
+}
 const FACTS = ['Bir arı bütün hayatında yalnızca yarım çay kaşığı kadar bal yapar.', 'Geyiklerin boynuzları her yıl dökülür ve yeniden uzar.', 'Tilkiler kuyruğunu battaniye gibi burnuna sarıp ısınır.', 'Bir kirpinin sırtında beş bin kadar diken olabilir.', 'Sincaplar sakladıkları palamutların bir kısmını unutur; böylece yeni ağaçlar büyür.', 'Ayılar kışın uzun bir uykuya yatar: buna kış uykusu denir.', 'Bal doğru saklanırsa yıllarca bozulmaz.', 'Arılar çiçekten çiçeğe uçarken bitkilerin tohum yapmasına yardım eder.', 'Kurbağalar derileriyle de nefes alabilir.', 'Her kar tanesi altı köşelidir.', 'Ay, Dünya\'nın etrafında yaklaşık 27 günde bir tur atar.', 'Ateşböcekleri vücutlarında ışık üretir.', 'Kutup ayısının derisi aslında siyahtır.', 'Balıkların iç kulakları vardır; suyun titreşimini hisseder.', 'Tilkiler karanlıkta gözlerindeki yansıtıcı tabaka sayesinde iyi görür.', 'Yağmur damlaları bulutlardan yere yaklaşık yarım dakikada iner.'];
 function pondMesh(pd, W) {
   const c = (g, col, s, p, o) => { const m = mk(g, col, s, p, W, o); m.castShadow = false; return m; };
@@ -5493,35 +5552,54 @@ function sitStep() {
   P.vx = P.vy = P.vz = 0;
 }
 const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - (pd.r > 30 ? 14.8 : 5.8) && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
+function bigTreeStep() {
+  const now = Date.now();
+  for (const bt of L.bigTrees || []) {
+    if (!bt.mesh) continue;
+    if (bt.wob > 0) { bt.mesh.rotation.z = Math.sin(frame * 1.3) * 0.05 * bt.wob; bt.wob -= 0.06; if (bt.wob <= 0) bt.mesh.rotation.z = 0; }
+    if (bt.regrow && now > bt.regrow) { bt.regrow = 0; bt.crown.visible = true; bt.grow = 0; }
+    if (bt.grow !== undefined && bt.grow < 1) { bt.grow = Math.min(1, bt.grow + DT / 2); bt.crown.scale.setScalar(0.2 + 0.8 * bt.grow); }
+  }
+}
+function bigTreeModel(s, kind) { // a huge old tree: five swings of wood
+  const g = new THREE.Group(), cr = grp(g), au = kind === 'autumn', cols = au ? ['#e0902a', '#d9742a', '#f0b43a'] : ['#3a8a45', '#4fa356', '#2f7f3b'];
+  mk('cyl', '#6b4226', [0.5 * s, 3.4 * s, 0.5 * s], [0, 1.7 * s, 0], g); mk('cone', '#6b4226', [0.85 * s, 0.9 * s, 0.85 * s], [0, 0.35 * s, 0], g);
+  for (const [x, y, z, r, c] of [[0, 4.4, 0, 2.0, 0], [1.4, 3.7, 0.5, 1.4, 1], [-1.3, 3.8, -0.5, 1.5, 2], [0.2, 5.4, 0.3, 1.3, 1], [-0.3, 3.5, 1.5, 1.2, 0]]) mk('ico', cols[c], [r * s, r * 0.9 * s, r * s], [x * s, y * s, z * s], cr);
+  g.userData = { crown: cr }; return g;
+}
 function raftStep() {
   const rf = L.raft; if (!rf || !P) return;
   const inLake = !P.dead && Math.hypot(P.x - rf.pd.x, P.z - rf.pd.z) < rf.pd.r - 0.6;
   if (G.raftOn && !inLake) G.raftOn = false; // walked out of the lake: the raft goes back to the pier
+  if (rf.bid !== boatNow()) { const old = rf.mesh; rf.mesh = boatModel(boatNow()); rf.bid = boatNow(); rf.mesh.position.copy(old.position); rf.mesh.rotation.copy(old.rotation); if (old.parent) old.parent.remove(old); G.world.add(rf.mesh); } // upgraded: a new boat
   const m = rf.mesh;
   if (G.raftOn) { m.position.set(P.x, 0.09 + Math.sin(frame * 0.05) * 0.02, P.z); m.rotation.y += angDiff(P.yaw || 0, m.rotation.y) * 0.08; m.rotation.z = Math.sin(frame * 0.04) * 0.025; if (frame % 20 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.1, P.z, '#bfeaff', 2, 1); }
   else { m.position.set(rf.dx, 0.09 + Math.sin(frame * 0.04) * 0.015, rf.dz); m.rotation.set(0, Math.PI / 2 - rf.pd.pier, Math.sin(frame * 0.03) * 0.02); }
 }
-function drownStep() { // the big lake is deep: swim out quickly or you sink and drown (the raft and the pier are safe)
-  const g = G.drown = G.drown || { t: 0 };
+function drownStep() { // the lakes are deep: you fall in, swim out quickly or you sink and drown (the boat and the pier are safe)
+  const g = G.drown = G.drown || { t: 0, dip: 0, in: false };
   let deep = false;
-  if (L.ponds && P && !P.dead && !G.sit && !isFull() && !G.raftOn && P.y < 0.6) for (const pd of L.ponds) if (pd.r > 30 && Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.6 && !onPier(pd, P.x, P.z)) { deep = true; break; }
-  if (deep) { g.t += DT; if (g.t > 0.4 && frame % 6 === 0) burst(P.x, 0.2, P.z, '#bfeaff', 3, 1.2); if (!g.warned) { g.warned = true; notice('🌊 Göl derin!', 'Batıyorsun! Hemen karaya ya da sala çık!'); } if (g.t > 2.8) { g.t = 0; g.warned = false; sfx.hurt(); kill(); } }
+  if (L.ponds && P && !P.dead && !G.sit && !isFull() && !G.raftOn && P.y < 0.6) for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.6 && !onPier(pd, P.x, P.z)) { deep = true; break; }
+  if (deep && !g.in) { g.in = true; sfx.hit(); burst(P.x, 0.3, P.z, '#bfeaff', 26, 4); pop('💦 Şpllaş!', P.x, P.y + 2.2, P.z, '#bfeaff', 60); }
+  if (!deep && g.in) { g.in = false; if (g.dip > 0.3) { burst(P.x, 0.3, P.z, '#bfeaff', 14, 3); } }
+  g.dip += ((deep ? 1 : 0) - g.dip) * Math.min(1, DT * 7); // the bear drops in at once
+  if (deep) { g.t += DT; if (frame % 6 === 0) burst(P.x, 0.2, P.z, '#bfeaff', 3, 1.2); if (!g.warned) { g.warned = true; notice('🌊 Göl derin!', 'Düştün! Hemen karaya, iskeleye ya da tekneye çık!'); } if (g.t > 2.8) { g.t = 0; g.warned = false; sfx.hurt(); kill(); } }
   else { g.t = Math.max(0, g.t - DT * 3); if (g.t === 0) g.warned = false; }
-  if (P && P.dead) { g.t = 0; g.warned = false; }
+  if (P && P.dead) { g.t = 0; g.warned = false; g.in = false; }
 }
 function wadeStep() { // the village pond is shallow: walking in it is slow and splashes
   raftStep(); drownStep();
   if (!L.ponds || !P || P.dead || G.sit || P.y > 0.45) { G.wPx = undefined; return; }
   for (const pd of L.ponds) {
     if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.2 && !onPier(pd, P.x, P.z)) {
-      if (G.wPx !== undefined && Math.hypot(P.x - G.wPx, P.z - G.wPz) < 3) { const k = G.raftOn ? 0.8 : 0.55; P.x = G.wPx + (P.x - G.wPx) * k; P.z = G.wPz + (P.z - G.wPz) * k; if (!G.raftOn && frame % 8 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.12, P.z, '#bfeaff', 3, 1.4); }
+      if (G.wPx !== undefined && Math.hypot(P.x - G.wPx, P.z - G.wPz) < 3) { const k = G.raftOn ? BOATS[boatNow()].k : 0.55; P.x = G.wPx + (P.x - G.wPx) * k; P.z = G.wPz + (P.z - G.wPz) * k; if (!G.raftOn && frame % 8 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.12, P.z, '#bfeaff', 3, 1.4); }
       break;
     }
   }
   G.wPx = P.x; G.wPz = P.z;
 }
 function houseAnim() {
-  wadeStep();
+  wadeStep(); bigTreeStep();
   for (const m of [L.mansion].concat(L.remotes || [])) {
     if (!m) continue;
     if (m.globe) { m.globeSpin = (m.globeSpin || 0.012) * 0.985; if (m.globeSpin < 0.012) m.globeSpin = 0.012; m.globe.rotation.y += m.globeSpin; }
@@ -5553,7 +5631,7 @@ function actCtx() {
   if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : G.fish.st === 'cast' ? '🎣 Olta atılıyor...' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
   if (G.reel) return { lab: '🎣 Balık çekiliyor...', fn: () => {} };
   for (const T of [L.tackle, L.tackle2]) if (T && Math.hypot(P.x - T.x, P.z - T.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
-  if (L.raft && !G.raftOn && Math.hypot(P.x - L.raft.dx, P.z - L.raft.dz) < 3.4 && P.y < 1) return { lab: '🛶 Sala bin', fn: () => { G.raftOn = true; P.x = L.raft.dx; P.z = L.raft.dz; P.vx = P.vz = 0; sfx.box(); notice('🛶 Saldasın', 'Gölde yüzebilir ve oradan balık tutabilirsin. Kıyıya yürüyünce inersin.'); } };
+  if (L.raft && !G.raftOn && Math.hypot(P.x - L.raft.dx, P.z - L.raft.dz) < 4.8 && P.y < 1) { if (!(save.boats || []).length) return { lab: '🛶 Tekne gerekli: Olta Tüccarı satar', fn: () => notice('🛶 Tekne yok', 'Olta Tüccarı ucuz bir sal satıyor. Odun keserek de tekneni geliştirebilirsin.') }; return { lab: `🛶 ${BOATS[boatNow()].n} ile yüz`, fn: () => { G.raftOn = true; P.x = L.raft.dx; P.z = L.raft.dz; P.vx = P.vz = 0; sfx.box(); notice(`🛶 ${BOATS[boatNow()].n}`, 'Gölde yüzebilir ve oradan balık tutabilirsin. Kıyıya yürüyünce inersin.'); } }; }
   const pd = nearPond(); if (pd && !indoorsNow()) return { lab: (save.bag || []).length >= BAG_MAX ? '🎣 Çanta dolu!' : '🎣 Balık tut', fn: fishPress };
   const sp = nearSpot(); if (sp) return { lab: sp.lab, fn: () => doSpot(sp) };
   if (net.on && !G.mg && rugUnder()) return { lab: '🎹 Melodi yarışı başlat', fn: () => $('mgStart').click() };
@@ -5589,6 +5667,14 @@ function renderTackle() {
     const own = save.rods.includes(r.id), use = (save.rod || 0) === r.id;
     qRow(box, r.n, r.desc, own ? [[use ? 'Kullanılıyor ✓' : 'Kullan', () => { save.rod = r.id; again(); }, use]] : [[`Satın al · ${r.price}`, () => { if (save.coins < r.price) return notice('Yeterli paran yok', `${r.n} ${r.price} para.`); save.coins -= r.price; save.rods.push(r.id); save.rod = r.id; sfx.coin(); again(); }]], use);
   }
+  qSec(box, 'Tekneler (sıra sıra geliştirilir)');
+  save.boats = save.boats || [];
+  for (const bt of BOATS) {
+    const own = save.boats.includes(bt.id), use = boatNow() === bt.id && save.boats.length > 0, next = bt.id === save.boats.length;
+    qRow(box, `${bt.n} · ${bt.price} para + ${bt.wood} 🪵`, bt.desc, own ? [[use ? 'Kullanılıyor ✓' : 'Kullan', () => { save.boat = bt.id; again(); }, use]] : next ? [[`Satın al`, () => { if (save.coins < bt.price || (save.wood || 0) < bt.wood) return notice('Yetmiyor', `${bt.n} için ${bt.price} para ve ${bt.wood} odun lazım. Baltayla ağaç kes!`); save.coins -= bt.price; save.wood -= bt.wood; save.boats.push(bt.id); save.boat = bt.id; bump('boat', 1, bt.id); sfx.flag(); again(); }]] : [['Önce öncekini al', () => {}, true]], use || (!own && !next));
+  }
+  qSec(box, `Odun: ${save.wood || 0} 🪵`);
+  qRow(box, `🪵 ${save.wood || 0} odun`, 'Odunla tekne yaparsın ya da satarsın (1 odun = 2 para). Baltayla ağaç kesince odun çıkar: normal ağaçtan 2, büyük ağaçtan 5.', [[`Hepsini sat · ${(save.wood || 0) * 2}`, () => { if (!(save.wood || 0)) return; save.coins += save.wood * 2; save.wood = 0; sfx.coin(); again(); }]], !(save.wood || 0));
   qSec(box, 'Yemler');
   qRow(box, 'Yemsiz', 'Yem kullanma.', [[!save.baitSel ? 'Seçili ✓' : 'Seç', () => { save.baitSel = ''; again(); }, !save.baitSel]], !save.baitSel);
   for (const b of BAITS) {
