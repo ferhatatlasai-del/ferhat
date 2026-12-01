@@ -210,7 +210,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 .tb.on { background: color-mix(in srgb, var(--honey) 70%, transparent); }
 #setBtn { position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 52px);
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: var(--cream); color: var(--bark); font-family: var(--display); font-size: 1.25rem; cursor: pointer; }
-#pSettings, #pQuests, #pMap, #pNet, #pAdm, #pJr { z-index: 7; }
+#pSettings, #pQuests, #pMap, #pNet, #pAdm, #pJr, #pTackle, #pTank { z-index: 7; }
 #admBtn { position: fixed; z-index: 5; top: calc(40% + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   width: 42px; height: 42px; border-radius: 12px; border: 3px solid var(--bark); background: #ffd9d4; color: var(--bark); font-size: 1.15rem; cursor: pointer; }
 #admBtn[hidden], #chatBtn[hidden] { display: none; }
@@ -558,7 +558,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <div class="fr2"><button class="btn" id="admDay" type="button">Gündüzü başlat</button><button class="btn" id="admNight" type="button">Geceyi başlat</button><button class="btn" id="admSay" type="button">Herkese duyuru</button><button class="btn" id="admScareAll" type="button">Herkese korku</button><button class="btn alt" id="admClose" type="button">Lobiyi kapat</button></div>
       </div>
       <div class="box" id="admWxBox">
-        <h3>Hava durumu (yalnızca sende)</h3>
+        <h3>Hava durumu (lobideki herkeste)</h3>
         <select id="admWx" aria-label="Hava durumu"><option value="">Otomatik (herkeste aynı)</option><option value="clear">Açık</option><option value="rain">Yağmur</option><option value="snow">Kar</option><option value="fog">Sis</option></select>
       </div>
       <div class="box" id="admTpBox">
@@ -597,6 +597,24 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
     <div class="quests" id="jrList"></div>
     <p class="small">Hayvanlarla tanış, balık tut, kurbağa yakala: defterin kendiliğinden dolar.</p>
     <button class="btn primary" id="jrClose" type="button">Kapat</button>
+  </div>
+</div>
+
+<div class="panel" id="pTackle" hidden>
+  <div class="card wide">
+    <h2>🎣 Olta Tüccarı</h2>
+    <p class="small" id="tkHead"></p>
+    <div class="quests" id="tkList"></div>
+    <button class="btn primary" id="tkClose" type="button">Kapat</button>
+  </div>
+</div>
+
+<div class="panel" id="pTank" hidden>
+  <div class="card wide">
+    <h2>🐠 Akvaryum</h2>
+    <p class="small" id="tkHead2"></p>
+    <div class="quests" id="tkList2"></div>
+    <button class="btn primary" id="tkClose2" type="button">Kapat</button>
   </div>
 </div>
 
@@ -846,6 +864,7 @@ const QUESTS = [
   { id: 'wolf', name: 'Kurt Kovucu', desc: "Geceleri Bal Köyü'ne gelen kurtlardan 5 tanesini yen", stat: 'wolf', goal: 5, reward: 40 },
   { id: 'decor', name: 'Konak Süsleyici', desc: "Bal Dükkânı'ndan konağın için 3 eşya al", stat: 'decor', goal: 3, reward: 40 },
   { id: 'fauna', name: 'Orman Dostu', desc: 'Ormandaki 12 hayvanın (geyik, tilki, kirpi, sincap) yanına git ve onlarla tanış', stat: 'fauna', goal: 12, reward: 50 },
+  { id: 'fauna2', name: 'Orman Uzmanı', desc: '21 hayvanın hepsiyle tanış: geyik, tilki, kirpi, sincap, yaban domuzu, porsuk, baykuş ve gölün ördekleri', stat: 'fauna', goal: 21, reward: 100 },
   { id: 'fish', name: 'Balıkçı', desc: "10 balık yakala (Bal Köyü'ndeki göletlerde)", stat: 'fish', goal: 10, reward: 30 },
   { id: 'fishkind', name: 'Balık Koleksiyoncusu', desc: '5 farklı balık türü yakala', stat: 'fishkind', goal: 5, reward: 60 },
   { id: 'frog', name: 'Kurbağa Dostu', desc: 'Yağmurlu havada göletlerin kıyısında 6 kurbağa yakala', stat: 'frog', goal: 6, reward: 30 },
@@ -951,6 +970,8 @@ addEventListener('keydown', e => {
   if (!pSet.hidden) { if (e.code === 'Escape') closeSettings(); return; }
   if (!pQuest.hidden) { if (e.code === 'Escape' || e.code === 'KeyG') closeQuests(); return; }
   if (!$('pJr').hidden) { if (e.code === 'Escape') closeJr(); return; }
+  if (!$('pTackle').hidden) { if (e.code === 'Escape') panelClose('pTackle'); return; }
+  if (!$('pTank').hidden) { if (e.code === 'Escape') panelClose('pTank'); return; }
   if (e.code === 'KeyX' && splashDone && !e.repeat && state === 'play') { $('actBtn').click(); return; }
   if (e.code === 'KeyG' && splashDone) { openQuests(); return; }
   if (!pMap.hidden) { if (e.code === 'Escape' || e.code === 'KeyH') closeMap(); return; }
@@ -1764,8 +1785,7 @@ function mansionModel(parent, h) {
   h.fish = [];
   if (d.includes('aquarium')) {
     box(trim, 1.2, 0.6, 2.2, -5.3, 0.3, -0.9); box('#9fe2ff', 1.15, 1.0, 2.15, -5.3, 1.1, -0.9, { transparent: true, opacity: 0.5, emissive: '#1a5a7a' }); box('#e8d39a', 1.1, 0.1, 2.1, -5.3, 0.65, -0.9);
-    const mine = !h.decor ? FISH.filter(x => x.id !== 'boot' && (save.fish || {})[x.id]).map(x => x.col) : [], cols = mine.length ? mine : ['#ff7b3d', '#ffd23f', '#ff5fa2', '#7fd3ff', '#ffffff'];
-    for (let k = 0; k < cols.length; k++) { const f = mk('sph', cols[k], [0.1, 0.08, 0.16], [-5.3, 0.9 + k * 0.1, -0.9], t, { emissive: '#3a2a00' }); f.userData = { k, y: 0.85 + (k % 3) * 0.18 }; h.fish.push(f); }
+    h.tankT = t; tankFill(h);
   }
   if (d.includes('piano')) {
     const pz = zb + 0.55; box('#1a1a1a', 2.0, 0.85, 1.0, -4.6, 0.82, pz); box('#1a1a1a', 2.0, 0.6, 0.15, -4.6, 1.5, pz - 0.42);
@@ -2670,13 +2690,26 @@ function buildHub() {
     }
   }
   const ponds = [], rrp = rng(61);
-  for (let i = 0; ponds.length < 2 && i < 12000; i++) {
-    const relax = i > 6000, x = (rrp() - 0.5) * 2 * 100, z = (rrp() - 0.5) * 2 * 100, r = 4.2 + rrp() * 1.4;
-    if (Math.hypot(x, z) < (relax ? 20 : 38) || portals.some(q => Math.hypot(x - q.x, z - q.z) < r + 11) || ponds.some(q => Math.hypot(x - q.x, z - q.z) < (relax ? 40 : 70))) continue;
-    let ok = true; for (let k = 0; k < 10 && ok; k++) { const a = k / 10 * 6.283, px = x + Math.cos(a) * (r + 1.2), pz = z + Math.sin(a) * (r + 1.2); ok = clear(px, pz) && offPath(px, pz) && offMan(px, pz); }
-    if (ok && clear(x, z) && freeOf(x, z, r + 2.5)) ponds.push({ id: ponds.length, x, z, r });
+  for (let pass = 0; pass < 3 && ponds.length < 2; pass++) {
+    const sc = [1, 0.8, 0.62][pass];
+    for (let i = 0; i < 14000 && ponds.length < 2; i++) {
+      const big = ponds.length === 0, r = (big ? 11 + rrp() * 2 : 8 + rrp() * 1.5) * sc, x = (rrp() - 0.5) * 2 * 100, z = (rrp() - 0.5) * 2 * 100, relax = i > 7000;
+      if (Math.hypot(x, z) < (relax ? 20 : 40) + r || portals.some(q => Math.hypot(x - q.x, z - q.z) < r + 12) || houses.some(hs => Math.hypot(x - hs.x, z - hs.z) < r + 7) || ponds.some(q => Math.hypot(x - q.x, z - q.z) < q.r + r + (relax ? 25 : 45))) continue;
+      let ok = true; for (let k = 0; k < 18 && ok; k++) { const a = k / 18 * 6.283, px = x + Math.cos(a) * (r + 1.4), pz = z + Math.sin(a) * (r + 1.4); ok = clear(px, pz) && offPath(px, pz) && offMan(px, pz); }
+      if (ok && clear(x, z)) ponds.push({ id: ponds.length, x, z, r, pier: Math.atan2(-z, -x) });
+    }
   }
-  return { def: HUB, hub: true, forest: forestInfo, ponds, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
+  for (const pd of ponds) for (const t of trees) if (Math.hypot(t.x - pd.x, t.z - pd.z) < pd.r + 1.8) t.gone = true; // the lakes are cleared of trees
+  let tackle = null; // the fishing-tackle trader's stall stands on the shore of the big lake
+  if (ponds.length) {
+    const pd = ponds[0];
+    for (let k = 0; k < 30 && !tackle; k++) { const a = pd.pier + (k % 2 ? 1 : -1) * (0.7 + Math.floor(k / 2) * 0.3), x = pd.x + Math.cos(a) * (pd.r + 4.6), z = pd.z + Math.sin(a) * (pd.r + 4.6); if (clear(x, z) && offMan(x, z) && houses.every(hs => Math.hypot(x - hs.x, z - hs.z) > 8) && portals.every(q => Math.hypot(x - q.x, z - q.z) > 9)) tackle = { x, z, yaw: Math.atan2(-x, 40 - z) }; }
+    tackle = tackle || { x: pd.x + Math.cos(pd.pier + 0.8) * (pd.r + 4.6), z: pd.z + Math.sin(pd.pier + 0.8) * (pd.r + 4.6), yaw: 0 };
+    tackle.yaw = Math.atan2(-tackle.x, 40 - tackle.z);
+    for (const t of trees) if (Math.hypot(t.x - tackle.x, t.z - tackle.z) < 4) t.gone = true;
+    const tb = localRect(tackle, -1.8, 0.5, 1.8, 1.5, 0, 1.0); delete tb.mf; boxes.push(tb);
+  }
+  return { def: HUB, hub: true, forest: forestInfo, ponds, tackle, RB: forestInfo.FR - 6, R, boxes, items: hitems, enemies: [], trees, paths, start: { x: 0, y: 0, z: 50 }, checkpoints: [], cpActive: null, goal, boss: null, bossCp: null, arena: null, shots: [], killY: -14, portals, shop, ward, smith, board, tutGate, roomHub, houses, turtles, parks, mts, burrow, rabbits, babies, mansion, remotes, stores, honeyShop };
 }
 function mkBoss(type, c) {
   const base = { type, c, x: c.x, z: c.zc - 3, y: c.y, vx: 0, vz: 0, vy: 0, t: 0, inv: 0, active: false, defeated: false, deadT: 0, yaw: 0, tx: 0, tz: 0, state: type === 'mush' ? 'walk' : type === 'queen' ? 'hover' : 'aim' };
@@ -4002,6 +4035,7 @@ function buildScene() {
     for (const t of L.turtles) { t.mesh = turtleModel(t.hue); t.mesh.scale.setScalar(t.s); W.add(t.mesh); }
     for (const r of L.rabbits) { r.mesh = rabbitModel(r.fur); r.mesh.scale.setScalar(r.s); W.add(r.mesh); }
     for (const pd of L.ponds || []) pondMesh(pd, W);
+    if (L.tackle) tackleMesh(L.tackle, W);
     L.frogs = []; for (const pd of L.ponds || []) for (let k = 0; k < 4; k++) { const fr = { id: pd.id * 4 + k, pd, ta: k * 1.57 + 0.4, y: 0, hop: 0, hopLen: 0.4, wait: Math.random() * 2, goneT: 0, yaw: 0, tx: 0, tz: 0 }; fr.x = pd.x + Math.cos(fr.ta) * (pd.r + 1.2); fr.z = pd.z + Math.sin(fr.ta) * (pd.r + 1.2); fr.tx = fr.x; fr.tz = fr.z; fr.mesh = pondFrogModel(); fr.mesh.visible = false; W.add(fr.mesh); L.frogs.push(fr); }
     L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
     { const n = 420, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, e = 0.08 + Math.random() * 1.4; pos.set([Math.cos(a) * Math.cos(e) * 150, Math.sin(e) * 150, Math.sin(a) * Math.cos(e) * 150], k * 3); }
@@ -4409,6 +4443,7 @@ function draw3(alpha, dtMs) {
       const ch = pk.chest, qc = Math.hypot(ch.x - P.x, ch.z - P.z) < 40 ? scr(ch.x, ch.y + 2.2, ch.z) : null;
       if (qc) txt(left ? `⏱ ${mmss(left)}` : `Hazine Sandığı · ${pk.reward} para`, qc.x, qc.y, 18, left ? '#bfe6ff' : '#ffd23f', 'center');
     }
+    if (L.tackle) { const qt = Math.hypot(L.tackle.x - P.x, L.tackle.z - P.z) < 45 ? scr(L.tackle.x, 3.4, L.tackle.z) : null; if (qt && labelOk(qt)) txt('Olta Tüccarı', qt.x, qt.y, 20, '#bfeaff', 'center'); }
     for (const s of L.stores) { const qs = Math.hypot(s.x - P.x, s.z - P.z) < 60 ? scr(s.x, (s.D || STORE).h + (s.D || STORE).rise + 1.1, s.z) : null; if (qs) if (labelOk(qs)) txt(s.name, qs.x, qs.y, 20, '#ffd23f', 'center'); }
     { const rq = Math.hypot(L.roomHub.x - P.x, L.roomHub.z - P.z) < 20 ? scr(L.roomHub.x, 6.0, L.roomHub.z) : null; if (rq && labelOk(rq)) txt('Oda Merkezi', rq.x, rq.y, 20, '#9fd0ff', 'center'); }
     const qt = Math.hypot(L.tutGate.x - P.x, L.tutGate.z - P.z) < 18 ? scr(L.tutGate.x, 4.3, L.tutGate.z) : null; if (qt && labelOk(qt)) txt(save.tutDone ? 'Öğretici ✓' : 'Öğretici', qt.x, qt.y, 20, '#ffd23f', 'center');
@@ -4682,7 +4717,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v100'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v101'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -4698,7 +4733,7 @@ function myStateBase() {
   const r2 = v => Math.round(v * 100) / 100;
   return { n: save.name, c: save.code, lv: state === 'title' ? '' : lvKey(), x: P ? r2(P.x) : 0, y: P ? r2(P.y) : 0, z: P ? r2(P.z) : 0, yw: P ? r2(P.yaw) : 0,
     sp: P ? r2(Math.hypot(P.vx, P.vz)) : 0, air: P ? (P.onGround ? 0 : 1) : 0, fl: P ? Math.round(P.spin || 0) : 0, at: P && P.atkT > 0 ? 1 : 0,
-    g: save.gender, s: G.admin ? 'wolf' : save.species, o: save.outfit, a: save.axe, av: avatar.sel || '', ag: save.age || 0, wv, iv: isInvis() && net.myId ? 1 : undefined, as: isInvis() && net.myId ? lookProof() : undefined, ck: net.host ? Math.round((save.clock || 0) * 10) / 10 : undefined };
+    g: save.gender, s: G.admin ? 'wolf' : save.species, o: save.outfit, a: save.axe, av: avatar.sel || '', ag: save.age || 0, wv, iv: isInvis() && net.myId ? 1 : undefined, as: isInvis() && net.myId ? lookProof() : undefined, ck: net.host ? Math.round((save.clock || 0) * 10) / 10 : undefined, wx: net.host ? wxTarget() : undefined };
 }
 // remote players: keep only well-formed values
 function takePlayer(id, st) {
@@ -4711,6 +4746,7 @@ function takePlayer(id, st) {
   if (Array.isArray(st.wv)) { p.wv = st.wv.slice(0, 4).filter(a => Array.isArray(a)).map(a => [num(a[0], 400), num(a[1], 400), num(a[2], 100), a[3] ? 1 : 0]); p.wvT = Date.now(); }
   { const now = Date.now(); if (pt0 && px0 !== undefined) { const dt = (now - pt0) / 1000; if (dt > 0.01 && dt < 0.6) { p.vx = Math.max(-30, Math.min(30, (p.x - px0) / dt)); p.vz = Math.max(-30, Math.min(30, (p.z - pz0) / dt)); } } p.tt = now; }
   if (p.h && Number.isFinite(+st.ck) && +st.ck >= 0 && +st.ck < CYC + 1) net.hostClock = { ck: +st.ck, t: Date.now(), id }; // the founder's time of day
+  if (p.h && ['clear', 'rain', 'snow', 'fog'].includes(st.wx)) net.hostWx = { type: st.wx, t: Date.now() }; // and weather
   p.sc = heightScale(p.ag);
   if (Array.isArray(st.hm) && st.hm.length === 3) { // this player's house
     const hx = num(st.hm[0], 200), hz = num(st.hm[1], 200), hd2 = Math.max(0, Math.min(3, Math.round(num(st.hm[2], 3)))), dc = clip(st.dc, 90), ow = clip(st.ow, 140), sig = [hx, hz, hd2, dc, ow].join('|');
@@ -4730,7 +4766,7 @@ function netReset() {
   try { if (net.nroom) net.nroom.leave(); } catch (e) {}
   try { if (net.peer) net.peer.destroy(); } catch (e) {}
   net.tok = null; for (const c of net.mqs || []) { try { if (c.connected && net.mqTopic) c.publish(net.mqTopic, 'bye'); c.end(true); } catch (e) {} }
-  Object.assign(net, { on: false, mode: null, lobbyMode: false, room: '', roomCode: null, host: false, peer: null, conn: null, nroom: null, mqs: [], mqTopic: null, lostMsg: 0, hostClock: null }); net.conns = new Set();
+  Object.assign(net, { on: false, mode: null, lobbyMode: false, room: '', roomCode: null, host: false, peer: null, conn: null, nroom: null, mqs: [], mqTopic: null, lostMsg: 0, hostClock: null, hostWx: null }); net.conns = new Set();
   if (net.lobby) net.lobby.presence({ c: save.code, n: save.name, r: null }).catch(() => {});
   renderNet();
 }
@@ -4779,7 +4815,7 @@ const certText = c => ['grant', c.code, c.pk, c.perms, c.until, c.ts, c.nonce].m
 function certValid(c) { try { return !!c && typeof c === 'object' && typeof c.sig === 'string' && typeof c.perms === 'string' && typeof c.pk === 'string' && +c.until > +c.ts && Date.now() < +c.until + 6 * 3600 * 1000 && Date.now() > +c.ts - 6 * 3600 * 1000 && verifyAdmin(new TextEncoder().encode(certText(c)), b64u8(c.sig)); } catch (e) { return false; } }
 const modCan = cmd => !!(G.mod && G.mod.exp > Date.now() && G.mod.cert.perms.split(',').includes(cmd));
 const admCan = cmd => !!G.admin || modCan(cmd);
-const FULL_PERMS = 'full,warn,say,mute,unmute,kick,kill,ban,unban,freeze,unfreeze,gift,close,time,bring,scare,allowleave'; // everything except giving authority to others
+const FULL_PERMS = 'full,warn,say,mute,unmute,kick,kill,ban,unban,freeze,unfreeze,gift,close,time,weather,bring,scare,allowleave'; // everything except giving authority to others
 const isInvis = () => isFull() && (save.invis || !!G.spec);
 const isFull = () => !!G.admin || !!(G.mod && G.mod.exp > Date.now() && G.mod.cert.perms.split(',').includes('full'));
 function fullStart() { // somebody else got full authority: the same powers, nothing of it is saved
@@ -4867,6 +4903,7 @@ function admApply(o, mine) {
   else if (o.cmd === 'revoke') { delete G.mods[o.code]; G.revoked.add(o.code); if (me && G.mod) { fullEnd(); G.mod = null; $('admBtn').hidden = true; closeAdm(); notice('Yetkin alındı', 'Artık moderatör değilsin.'); } }
   else if (o.cmd === 'scare') { if (me) { G.scareUntil = Date.now() + 8000; try { sfx.howl(); } catch (e) {} } }
   else if (o.cmd === 'bring') { if (me && P && !P.dead) { const [bx, bz, by, blv] = String(o.msg || '').split(','); if (blv === lvKey() && Number.isFinite(+bx) && Number.isFinite(+bz)) { if (L.hub) { const s = groundSpot(+bx, +bz); Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, ox: s.x, oz: s.z, oy: s.y + 0.02, vx: 0, vy: 0, vz: 0, onGround: true, hang: null, vine: null }); } else Object.assign(P, { x: +bx, z: +bz, y: Math.max(0, +by || 0) + 0.2, vx: 0, vy: 0, vz: 0 }); G.ct = null; burst(P.x, P.y + 0.8, P.z, '#9fd0ff', 14, 3); notice('Yönetici seni ışınladı', ''); } } }
+  else if (o.cmd === 'weather') { G.wxForce = ['clear', 'rain', 'snow', 'fog'].includes(o.msg) ? o.msg : null; if (!G.admin) notice('Hava değişti', 'Yönetici havayı değiştirdi.'); }
   else if (o.cmd === 'time') { const target = o.msg === 'night' ? DAY_S + 1 : 1; save.clock = target; if (net.hostClock) net.hostClock = Object.assign({}, net.hostClock, { ck: target, t: Date.now() }); if (!G.admin) notice(o.msg === 'night' ? 'Yönetici geceyi başlattı' : 'Yönetici gündüzü başlattı', ''); }
   else if (o.cmd === 'unfreeze') { if (G.frozen) delete G.frozen[o.code]; if (me) G.freezeUntil = 0; }
   else if (o.cmd === 'gift') { if (!isFull()) { const u = +o.until || 0; if (u > Date.now()) { if (!G.gift) G.gift = { coins: save.coins, bal: save.bal || 0 }; G.gift.until = u; notice('Yönetici hediyesi', 'Sınırsız para ve bal!'); } else if (G.gift) endGift(); } }
@@ -5193,22 +5230,51 @@ $('mgClose').onclick = () => { const g = G.mg; if (!g) return $('mgBox').hidden 
 
 /* ---------- fishing, ponds and frogs ---------- */
 const FISH = [
-  { id: 'sardine', n: 'Sardalya', ic: '🐟', col: '#7fd3ff', w: 34, coin: 1, len: [8, 16], note: 'Sürüler halinde yüzer.' },
-  { id: 'trout', n: 'Alabalık', ic: '🐠', col: '#ff7b3d', w: 26, coin: 3, len: [20, 40], note: 'Temiz, soğuk sularda yaşamayı sever.' },
-  { id: 'carp', n: 'Sazan', ic: '🐟', col: '#ffd23f', w: 18, coin: 4, len: [30, 70], note: 'Gölette uzun yıllar yaşayabilir.' },
-  { id: 'puffer', n: 'Balon balığı', ic: '🐡', col: '#ff5fa2', w: 12, coin: 6, len: [15, 30], note: 'Korkunca su çekip balon gibi şişer.' },
-  { id: 'golden', n: 'Altın balık', ic: '🌟', col: '#fff27a', w: 4, coin: 20, len: [12, 25], note: 'Çok nadirdir: yakalayan şanslıdır!' },
-  { id: 'boot', n: 'Eski bot', ic: '🥾', col: '#8a6a4a', w: 6, coin: 0, len: [25, 30], note: 'Balık değil ama ilginç bir buluntu.' },
+  { id: 'sardine', n: 'Sardalya', ic: '🐟', col: '#7fd3ff', w: 34, coin: 1, len: [8, 16], facts: ['Sardalyalar binlercesiyle dev sürüler halinde yüzer.', 'Sardalya küçük planktonlarla beslenir.'] },
+  { id: 'trout', n: 'Alabalık', ic: '🐠', col: '#ff7b3d', w: 26, coin: 3, len: [20, 40], facts: ['Alabalık temiz ve oksijeni bol soğuk suyu sever.', 'Alabalıklar akıntıya karşı yüzmekte çok başarılıdır.'] },
+  { id: 'carp', n: 'Sazan', ic: '🐟', col: '#ffd23f', w: 18, coin: 4, len: [30, 70], facts: ['Sazanlar 40 yıldan fazla yaşayabilir.', 'Sazanın dişleri ağzında değil, boğazının içindedir.'] },
+  { id: 'puffer', n: 'Balon balığı', ic: '🐡', col: '#ff5fa2', w: 12, coin: 6, len: [15, 30], facts: ['Balon balığı korkunca su yutup balon gibi şişer.', 'Balon balıklarının çoğunun vücudu zehirlidir.'] },
+  { id: 'golden', n: 'Altın balık', ic: '🌟', col: '#fff27a', w: 4, coin: 20, len: [12, 25], facts: ['Altın balık yüzyıllardır evcilleştirilen bir sazan türüdür.', 'Altın balığın rengi yaşlandıkça solabilir.'] },
+  { id: 'boot', n: 'Eski bot', ic: '🥾', col: '#8a6a4a', w: 6, coin: 0, len: [25, 30], facts: ['Göle atılan çöpler su canlılarına zarar verir.', 'Doğayı temiz tutmak hepimizin işi!'] },
 ];
+const RODS = [
+  { id: 0, n: 'Bambu Olta', price: 0, wait: 1, win: 1.4, rare: 1, col: '#c9a35a', desc: 'Başlangıç oltan.' },
+  { id: 1, n: 'Fiberglas Olta', price: 60, wait: 0.72, win: 1.9, rare: 1.3, col: '#4dabf7', desc: 'Balık daha çabuk gelir, çekmek için daha çok vaktin olur.' },
+  { id: 2, n: 'Altın Olta', price: 150, wait: 0.5, win: 2.5, rare: 1.8, col: '#ffd23f', desc: 'En hızlı olta: nadir balıklar için şansı yüksek.' },
+];
+const BAITS = [
+  { id: 'worm', n: 'Solucan', ic: '🪱', price: 10, pack: 5, wait: 0.8, rare: 1, desc: 'Balık daha çabuk gelir.' },
+  { id: 'cheese', n: 'Peynir', ic: '🧀', price: 25, pack: 5, wait: 1, rare: 1.6, desc: 'Nadir balık şansını artırır.' },
+  { id: 'golden', n: 'Altın yem', ic: '✨', price: 40, pack: 3, wait: 0.6, rare: 2.4, desc: 'Hem çabuk gelir hem nadir balık çeker.' },
+];
+const BAG_MAX = 15, TANK_MAX = 8;
 const FACTS = ['Bir arı bütün hayatında yalnızca yarım çay kaşığı kadar bal yapar.', 'Geyiklerin boynuzları her yıl dökülür ve yeniden uzar.', 'Tilkiler kuyruğunu battaniye gibi burnuna sarıp ısınır.', 'Bir kirpinin sırtında beş bin kadar diken olabilir.', 'Sincaplar sakladıkları palamutların bir kısmını unutur; böylece yeni ağaçlar büyür.', 'Ayılar kışın uzun bir uykuya yatar: buna kış uykusu denir.', 'Bal doğru saklanırsa yıllarca bozulmaz.', 'Arılar çiçekten çiçeğe uçarken bitkilerin tohum yapmasına yardım eder.', 'Kurbağalar derileriyle de nefes alabilir.', 'Her kar tanesi altı köşelidir.', 'Ay, Dünya\'nın etrafında yaklaşık 27 günde bir tur atar.', 'Ateşböcekleri vücutlarında ışık üretir.', 'Kutup ayısının derisi aslında siyahtır.', 'Balıkların iç kulakları vardır; suyun titreşimini hisseder.', 'Tilkiler karanlıkta gözlerindeki yansıtıcı tabaka sayesinde iyi görür.', 'Yağmur damlaları bulutlardan yere yaklaşık yarım dakikada iner.'];
 function pondMesh(pd, W) {
   const c = (g, col, s, p, o) => { const m = mk(g, col, s, p, W, o); m.castShadow = false; return m; };
-  c('cyl', '#e6d29a', [pd.r + 0.9, 0.03, pd.r + 0.9], [pd.x, 0.03, pd.z]);
+  c('cyl', '#e6d29a', [pd.r + 1.1, 0.03, pd.r + 1.1], [pd.x, 0.03, pd.z]);
   c('cyl', '#3aa7d8', [pd.r, 0.05, pd.r], [pd.x, 0.05, pd.z], { transparent: true, opacity: 0.88, emissive: '#0e4f78' });
-  const r = rng(pd.id * 7 + 3);
-  for (let k = 0; k < 12; k++) { const a = r() * 6.283, d = pd.r + 0.7 + r() * 0.5; c('ico', '#9a9a95', [0.22 + r() * 0.2, 0.16, 0.22 + r() * 0.2], [pd.x + Math.cos(a) * d, 0.1, pd.z + Math.sin(a) * d]); }
-  for (let k = 0; k < 4; k++) { const a = r() * 6.283, d = r() * (pd.r - 1.2); c('cyl', '#3f9f4a', [0.4, 0.02, 0.4], [pd.x + Math.cos(a) * d, 0.09, pd.z + Math.sin(a) * d]); c('sph', '#ff8fc8', [0.1, 0.07, 0.1], [pd.x + Math.cos(a) * d, 0.13, pd.z + Math.sin(a) * d]); }
-  for (let k = 0; k < 9; k++) { const a = r() * 6.283, d = pd.r + 0.4; const x = pd.x + Math.cos(a) * d, z = pd.z + Math.sin(a) * d; for (let q = 0; q < 3; q++) c('cone', '#4f9d3a', [0.07, 0.9 + r() * 0.5, 0.07], [x + (q - 1) * 0.12, 0.5, z + (r() - 0.5) * 0.15]); c('cyl', '#7a4a24', [0.06, 0.4, 0.06], [x, 1.0, z]); }
+  c('cyl', '#2a86b8', [pd.r * 0.55, 0.051, pd.r * 0.55], [pd.x, 0.055, pd.z], { transparent: true, opacity: 0.5, emissive: '#0a3a5a' });
+  const r = rng(pd.id * 7 + 3), n = Math.round(pd.r / 4.4);
+  for (let k = 0; k < Math.round(pd.r * 2.4); k++) { const a = r() * 6.283, d = pd.r + 0.8 + r() * 0.6; c('ico', '#9a9a95', [0.22 + r() * 0.25, 0.16, 0.22 + r() * 0.25], [pd.x + Math.cos(a) * d, 0.1, pd.z + Math.sin(a) * d]); }
+  for (let k = 0; k < Math.round(pd.r * 1.1); k++) { const a = r() * 6.283, d = r() * (pd.r - 1.5); c('cyl', '#3f9f4a', [0.4, 0.02, 0.4], [pd.x + Math.cos(a) * d, 0.09, pd.z + Math.sin(a) * d]); if (k % 2) c('sph', '#ff8fc8', [0.1, 0.07, 0.1], [pd.x + Math.cos(a) * d, 0.13, pd.z + Math.sin(a) * d]); }
+  for (let k = 0; k < Math.round(pd.r * 1.5); k++) { const a = r() * 6.283; if (Math.abs(Math.atan2(Math.sin(a - pd.pier), Math.cos(a - pd.pier))) < 0.28) continue; const d = pd.r + 0.4, x = pd.x + Math.cos(a) * d, z = pd.z + Math.sin(a) * d; for (let q = 0; q < 3; q++) c('cone', '#4f9d3a', [0.07, 0.9 + r() * 0.5, 0.07], [x + (q - 1) * 0.12, 0.5, z + (r() - 0.5) * 0.15]); c('cyl', '#7a4a24', [0.06, 0.4, 0.06], [x, 1.0, z]); }
+  // a wooden pier reaching into the lake
+  const pg = grp(W, pd.x, 0, pd.z); pg.rotation.y = -pd.pier; const len = 7, xc = pd.r - len / 2 + 1.4;
+  mk('box', '#a8743d', [len, 0.05, 1.8], [xc, 0.1, 0], pg).castShadow = false;
+  for (let k = 0; k < 14; k++) mk('box', '#7b5028', [0.05, 0.052, 1.8], [xc - len / 2 + 0.25 + k * 0.5, 0.101, 0], pg).castShadow = false;
+  for (const dx of [-len / 2 + 0.3, 0, len / 2 - 0.3]) for (const dz of [-0.85, 0.85]) mk('cyl', '#5c3a1c', [0.07, 0.9, 0.07], [xc + dx, 0.4, dz], pg);
+  for (const dz of [-0.85, 0.85]) mk('box', '#7b5028', [len, 0.06, 0.06], [xc, 0.78, dz], pg);
+}
+function tackleMesh(T, W) { // the fishing-tackle trader: stall, parasol, rods, crates and a friendly bear
+  const g = grp(W, T.x, 0, T.z); g.rotation.y = T.yaw;
+  mk('box', '#8a5a2b', [3.4, 0.9, 0.9], [0, 0.45, 1.0], g); mk('box', '#a8743d', [3.5, 0.08, 1.0], [0, 0.92, 1.0], g);
+  for (const s of [-1, 1]) { mk('cyl', '#5c3a1c', [0.07, 2.6, 0.07], [s * 1.6, 1.3, -0.4], g); mk('cyl', '#5c3a1c', [0.07, 2.6, 0.07], [s * 1.6, 1.3, 1.5], g); }
+  mk('cone', '#3b82c4', [2.4, 0.7, 2.0], [0, 2.95, 0.55], g); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; mk('box', '#ffffff', [0.18, 0.04, 0.9], [Math.sin(a) * 0.8, 2.72, 0.55 + Math.cos(a) * 0.7], g).rotation.y = a; }
+  const npc = npcBear('#8a6a4a', '#3b82c4'); npc.scale.setScalar(0.62); npc.position.set(0, 0, 0.2); g.add(npc);
+  mk('cyl', '#c9a35a', [0.04, 2.2, 0.04], [-1.2, 1.1, -0.2], g).rotation.z = 0.12; mk('cyl', '#4dabf7', [0.04, 2.3, 0.04], [-0.9, 1.15, -0.25], g).rotation.z = 0.2; mk('cyl', '#ffd23f', [0.04, 2.4, 0.04], [-0.6, 1.2, -0.3], g).rotation.z = 0.28;
+  mk('box', '#c9a35a', [0.7, 0.35, 0.5], [1.15, 1.12, 1.0], g); for (const x of [1.0, 1.2, 1.35]) mk('sph', '#7fd3ff', [0.08, 0.05, 0.16], [x, 1.32, 1.0], g);
+  mk('sph', '#e8c79a', [0.18, 0.12, 0.18], [0.5, 1.02, 1.1], g); mk('sph', '#c0392b', [0.1, 0.1, 0.1], [0.78, 1.04, 1.1], g);
+  mk('box', '#fff4dc', [1.4, 0.45, 0.06], [0, 2.2, 1.55], g); mk('box', '#3b82c4', [1.3, 0.35, 0.07], [0, 2.2, 1.56], g);
 }
 function pondFrogModel() {
   const g = new THREE.Group(), b = grp(g);
@@ -5233,39 +5299,93 @@ function frogStep() {
     m.position.set(f.x, f.y, f.z); m.rotation.y = f.yaw;
   }
 }
-const nearPond = () => { if (!L || !L.ponds || !P) return null; for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r + 3.6 && P.y < 1.5) return pd; return null; };
-function fishStart(pd) {
-  const a = Math.atan2(P.x - pd.x, P.z - pd.z);
-  G.fish = { st: 'wait', t: 2.5 + Math.random() * 4.5, pd, bx: pd.x + Math.sin(a) * (pd.r - 1.5), bz: pd.z + Math.cos(a) * (pd.r - 1.5) };
-  P.yaw = Math.atan2(G.fish.bx - P.x, G.fish.bz - P.z); sfx.swing(); pop('Olta atıldı...', P.x, P.y + 2.4, P.z, '#bfeaff', 80);
+const nearPond = () => { if (!L || !L.ponds || !P || G.reel) return null; for (const pd of L.ponds) if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r + 3.6 && P.y < 1.5) return pd; return null; };
+const lineBetween = (m, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.hypot(dx, dy, dz) || 0.001; m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.scale.set(0.012, len, 0.012); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / len, dy / len, dz / len)); m.visible = true; };
+function rodEnsure() {
+  const rd = RODS[save.rod || 0];
+  if (G.rod && (G.rod.col !== rd.col || G.rod.g.parent !== G.world)) { if (G.rod.g.parent) G.rod.g.parent.remove(G.rod.g); if (G.rod.line.parent) G.rod.line.parent.remove(G.rod.line); G.rod = null; }
+  if (G.rod) return G.rod;
+  const g = new THREE.Group(), pole = grp(g);
+  mk('cyl', rd.col, [0.032, 2.2, 0.032], [0, 0, 1.1], pole).rotation.x = Math.PI / 2; mk('cyl', '#5c3a1c', [0.045, 0.5, 0.045], [0, 0, 0.1], pole).rotation.x = Math.PI / 2; mk('cyl', '#444444', [0.08, 0.1, 0.08], [0.07, -0.05, 0.45], pole).rotation.z = Math.PI / 2;
+  const line = mk('cyl', '#ffffff', [1, 1, 1], [0, 0, 0], null); line.castShadow = false; G.world.add(g, line); G.rod = { g, line, col: rd.col }; return G.rod;
 }
-function fishEnd(msg) { G.fish = null; if (G.bobber) G.bobber.visible = false; if (msg) notice('Balık tutma', msg); }
+function rodPose(el) {
+  const r = rodEnsure(), yw = P.yaw || 0, hx = P.x + Math.cos(yw) * 0.3 + Math.sin(yw) * 0.15, hy = P.y + 0.85, hz = P.z - Math.sin(yw) * 0.3 + Math.cos(yw) * 0.15;
+  r.g.visible = true; r.g.position.set(hx, hy, hz); r.g.rotation.set(-el, yw, 0, 'YXZ');
+  return [hx + Math.sin(yw) * Math.cos(el) * 2.2, hy + Math.sin(el) * 2.2, hz + Math.cos(yw) * Math.cos(el) * 2.2];
+}
+function fishHide() { if (G.rod) { G.rod.g.visible = false; G.rod.line.visible = false; } if (G.bobber) G.bobber.visible = false; }
+function fishStart(pd) {
+  if ((save.bag || []).length >= BAG_MAX) return notice('Balık çantan dolu!', 'Balıkları akvaryuma koy ya da Olta Tüccarı\'na sat.');
+  const rod = RODS[save.rod || 0], bait = BAITS.find(b => b.id === save.baitSel && ((save.bait || {})[b.id] || 0) > 0);
+  if (bait) save.bait[bait.id]--;
+  const dx = pd.x - P.x, dz = pd.z - P.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, Lc = d > pd.r ? d - pd.r + 2.4 : Math.min(5.5, d + pd.r - 1.4);
+  G.fish = { st: 'cast', ct: 0, t: 1, wait: (2.5 + Math.random() * 4.5) * rod.wait * (bait ? bait.wait : 1), win: rod.win, rare: rod.rare * (bait ? bait.rare : 1), pd, bx: P.x + ux * Lc, bz: P.z + uz * Lc, rel: null };
+  P.yaw = Math.atan2(ux, uz); sfx.swing(); if (bait) pop(`${bait.ic} ${bait.n} takıldı`, P.x, P.y + 2.4, P.z, '#ffffff', 80);
+}
+function fishEnd(msg) { G.fish = null; if (!G.reel) fishHide(); if (msg) notice('Balık tutma', msg); }
 function fishCatch() {
-  const f = G.fish, tot = FISH.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot, fi = FISH[0];
-  for (const x of FISH) { r -= x.w; if (r < 0) { fi = x; break; } }
+  const f = G.fish, w = FISH.map(x => x.w * (x.id === 'puffer' || x.id === 'golden' ? f.rare : x.id === 'boot' ? 1 / f.rare : 1)), tot = w.reduce((s, x) => s + x, 0);
+  let r = Math.random() * tot, fi = FISH[0]; for (let i = 0; i < FISH.length; i++) { r -= w[i]; if (r < 0) { fi = FISH[i]; break; } }
   const len = Math.round(fi.len[0] + Math.random() * (fi.len[1] - fi.len[0]));
   save.fish = save.fish || {}; save.fishBest = save.fishBest || {}; save.fish[fi.id] = (save.fish[fi.id] || 0) + 1;
   const rec = save.fish[fi.id] > 1 && len > (save.fishBest[fi.id] || 0); if (len > (save.fishBest[fi.id] || 0)) save.fishBest[fi.id] = len;
-  if (fi.coin) addCoins(fi.coin, P.x, P.y + 2.2, P.z);
+  const fact = fi.facts[(save.fish[fi.id] - 1) % fi.facts.length];
+  if (fi.id === 'boot') notice('🥾 Eski bot! Çöpe attın', fact); else { (save.bag = save.bag || []).push({ id: fi.id, len }); notice(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, fact); }
   pop(`${fi.ic} ${fi.n} · ${len} cm${rec ? ' · REKOR!' : ''}`, P.x, P.y + 2.9, P.z, '#ffffff', 130); sfx.coin(); burst(f.bx, 0.3, f.bz, '#9fe2ff', 14, 2.5);
-  G.fish = null; if (G.bobber) G.bobber.visible = false;
+  G.reel = { fi, len, u: 0, from: [f.bx, 0.1, f.bz] }; G.fish = null;
   if (fi.id !== 'boot') { bump('fish'); bump('fishkind', 1, fi.id); } else saveGame();
 }
 function fishPress() {
   const f = G.fish;
+  if (G.reel) return;
   if (!f) { const pd = nearPond(); if (pd) fishStart(pd); return; }
+  if (f.st === 'cast') return;
   if (f.st === 'wait') fishEnd('Çok erken çektin, balık kaçtı!'); else fishCatch();
 }
-function fishStep() {
-  const f = G.fish; if (!f) return;
-  if (P.dead || Math.hypot(P.x - f.pd.x, P.z - f.pd.z) > f.pd.r + 5.5) return fishEnd(P.dead ? '' : 'Çok uzaklaştın, olta toplandı.');
-  f.t -= DT;
-  if (f.st === 'wait' && f.t <= 0) { f.st = 'bite'; f.t = 1.4; sfx.honey(); tone(880, 0.12, 'triangle', null, 0.08); }
-  else if (f.st === 'bite' && f.t <= 0) return fishEnd('Balık kaçtı... Bir dahaki sefere daha hızlı ol!');
-  if (!G.bobber || G.bobber.parent !== G.world) { G.bobber = new THREE.Group(); mk('sph', '#ffffff', [0.12, 0.12, 0.12], [0, 0, 0], G.bobber); mk('sph', '#e63946', [0.12, 0.07, 0.12], [0, 0.07, 0], G.bobber); G.world.add(G.bobber); }
-  G.bobber.visible = true; G.bobber.position.set(f.bx, 0.09 + (f.st === 'bite' ? Math.sin(frame * 0.9) * 0.1 - 0.08 : Math.sin(frame * 0.1) * 0.02), f.bz);
+function reelStep(rl) {
+  rl.u += DT / 0.9; const u = Math.min(1, rl.u), tip = rodPose(0.95 + Math.sin(u * Math.PI) * 0.75), hand = [P.x, P.y + 1.3, P.z];
+  const pos = [rl.from[0] + (hand[0] - rl.from[0]) * u, rl.from[1] + (hand[1] - rl.from[1]) * u + Math.sin(u * Math.PI) * 1.7, rl.from[2] + (hand[2] - rl.from[2]) * u];
+  if (rl.fi.id !== 'boot' || true) { if (!rl.mesh || rl.mesh.parent !== G.world) { rl.mesh = fishModel(rl.fi.id, rl.len); rl.mesh.scale.multiplyScalar(2.2); G.world.add(rl.mesh); } rl.mesh.position.set(pos[0], pos[1], pos[2]); rl.mesh.rotation.set(0.5 * Math.sin(u * 9), Math.atan2(hand[0] - pos[0], hand[2] - pos[2]), 0.6 * Math.sin(u * 12)); }
+  lineBetween(G.rod.line, tip, pos); if (G.bobber) G.bobber.visible = false;
+  if (u >= 1) { if (rl.mesh && rl.mesh.parent) rl.mesh.parent.remove(rl.mesh); G.reel = null; fishHide(); }
 }
-
+function fishStep() {
+  const f = G.fish, rl = G.reel;
+  if (rl) { if (P.dead) { if (rl.mesh && rl.mesh.parent) rl.mesh.parent.remove(rl.mesh); G.reel = null; fishHide(); } else reelStep(rl); }
+  if (!f) return;
+  if (P.dead || Math.hypot(P.x - f.pd.x, P.z - f.pd.z) > f.pd.r + 6.5) return fishEnd(P.dead ? '' : 'Çok uzaklaştın, olta toplandı.');
+  f.t -= DT; let el = 0.95, bob = [f.bx, 0.09, f.bz];
+  if (f.st === 'cast') {
+    f.ct += DT; const u = Math.min(1, f.ct / 0.7); el = 2.0 - 1.05 * (1 - Math.pow(1 - u, 2));
+    const tip0 = rodPose(el); if (u < 0.3) bob = tip0; else { if (!f.rel) f.rel = tip0.slice(); const w = (u - 0.3) / 0.7; bob = [f.rel[0] + (f.bx - f.rel[0]) * w, f.rel[1] + (0.09 - f.rel[1]) * w + Math.sin(w * Math.PI) * 2.2, f.rel[2] + (f.bz - f.rel[2]) * w]; }
+    if (u >= 1) { f.st = 'wait'; f.t = f.wait; burst(f.bx, 0.1, f.bz, '#bfeaff', 10, 2); sfx.box(); }
+  } else {
+    if (f.st === 'wait' && f.t <= 0) { f.st = 'bite'; f.t = f.win; sfx.honey(); tone(880, 0.12, 'triangle', null, 0.08); }
+    else if (f.st === 'bite' && f.t <= 0) return fishEnd('Balık kaçtı... Bir dahaki sefere daha hızlı ol!');
+    el = f.st === 'bite' ? 0.95 + Math.sin(frame * 1.7) * 0.09 : 0.95 + Math.sin(frame * 0.05) * 0.02; if (f.st === 'bite') bob[1] += Math.sin(frame * 0.9) * 0.1 - 0.08; else bob[1] += Math.sin(frame * 0.1) * 0.02;
+  }
+  if (f.st !== 'cast') rodPose(el);
+  const tip = [P.x, P.y, P.z]; { const r = G.rod.g; r.updateMatrixWorld(true); const v = new THREE.Vector3(0, 0, 2.2).applyMatrix4(r.matrixWorld); tip[0] = v.x; tip[1] = v.y; tip[2] = v.z; }
+  if (!G.bobber || G.bobber.parent !== G.world) { G.bobber = new THREE.Group(); mk('sph', '#ffffff', [0.12, 0.12, 0.12], [0, 0, 0], G.bobber); mk('sph', '#e63946', [0.12, 0.07, 0.12], [0, 0.07, 0], G.bobber); G.world.add(G.bobber); }
+  G.bobber.visible = true; G.bobber.position.set(bob[0], bob[1], bob[2]); lineBetween(G.rod.line, tip, bob);
+}
+function fishModel(id, len) {
+  const fi = FISH.find(x => x.id === id) || FISH[0], s = Math.min(1.25, 0.5 + len / 70), g = new THREE.Group(), o = { emissive: id === 'golden' ? '#8a6a00' : '#2a2a2a' };
+  mk('sph', fi.col, [0.09 * s, 0.075 * s, 0.17 * s], [0, 0, 0], g, o);
+  if (id === 'puffer') mk('sph', fi.col, [0.12 * s, 0.11 * s, 0.14 * s], [0, 0, 0.02 * s], g, o);
+  mk('cone', fi.col, [0.07 * s, 0.14 * s, 0.02], [0, 0, -0.2 * s], g, o).rotation.x = Math.PI / 2;
+  mk('cone', fi.col, [0.03 * s, 0.09 * s, 0.01], [0, 0.085 * s, -0.02 * s], g, o);
+  for (const sx of [-1, 1]) { mk('sph', '#ffffff', [0.028 * s, 0.028 * s, 0.015], [sx * 0.06 * s, 0.025 * s, 0.12 * s], g); mk('sph', '#14100c', [0.015 * s, 0.015 * s, 0.01], [sx * 0.063 * s, 0.025 * s, 0.135 * s], g); }
+  return g;
+}
+function tankFill(h) { // the fish that live in the aquarium
+  const t = h.tankT; if (!t) return;
+  for (const f of h.fish || []) if (f.parent) f.parent.remove(f);
+  h.fish = []; const own = !h.decor, list = own ? (save.tank || []) : [];
+  const items = list.length ? list : (own ? [{ id: 'sardine', len: 12 }, { id: 'trout', len: 26 }] : [{ id: 'sardine', len: 12 }, { id: 'trout', len: 28 }, { id: 'puffer', len: 18 }, { id: 'carp', len: 40 }, { id: 'golden', len: 15 }]);
+  items.forEach((x, k) => { const f = fishModel(x.id, x.len); f.userData = { k, y: 0.85 + (k % 3) * 0.18 }; t.add(f); h.fish.push(f); });
+}
 /* ---------- house spots: sit, read, spin, lamp ---------- */
 function houseSpots(m) {
   const d = m.decor || save.decor || [], c = Math.cos(m.yaw), sn = Math.sin(m.yaw), T = (lx, lz) => [m.x + lx * c + lz * sn, m.z - lx * sn + lz * c], F = (fx, fz) => Math.atan2(fx * c + fz * sn, -fx * sn + fz * c), out = [];
@@ -5274,6 +5394,7 @@ function houseSpots(m) {
   if (d.includes('hammock')) add({ k: 'sit', lab: '🛏 Hamağa yat', y: 0.52, yaw: F(0, 1), r: 2.0, zzz: true }, -0.7, -5.75);
   if (d.includes('bookcase')) add({ k: 'book', lab: '📚 Kitap oku', r: 1.4 }, 6.3, -2.2);
   if (d.includes('globe')) add({ k: 'globe', lab: '🌍 Küreyi çevir', r: 1.5 }, 5.6, -1.4);
+  if (d.includes('aquarium') && m === L.mansion) add({ k: 'tank', lab: '🐠 Akvaryum (balık koy / al)', r: 1.8 }, -3.7, -0.9);
   if (d.includes('mushlamp')) add({ k: 'lamp', lab: '💡 Lambayı aç / kapat', r: 1.4 }, 6.65, 3.75);
   return out;
 }
@@ -5290,6 +5411,7 @@ function doSpot(s) {
   if (s.k === 'sit') { G.sit = { fx: Math.sin(s.yaw), fz: Math.cos(s.yaw) }; Object.assign(P, { x: s.x, z: s.z, y: s.y + 0.02, vx: 0, vy: 0, vz: 0, yaw: s.yaw, onGround: true }); G.ct = null; sfx.honey(); if (s.zzz) pop('Zzz...', P.x, P.y + 2.4, P.z, '#cfd8ff', 90); }
   else if (s.k === 'book') { const t = FACTS[Math.floor(Math.random() * FACTS.length)]; sfx.flag(); notice('📚 Biliyor muydun?', t); }
   else if (s.k === 'globe') { s.m.globeSpin = 0.28; sfx.honey(); const t = FACTS[Math.floor(Math.random() * FACTS.length)]; notice('🌍 Biliyor muydun?', t); }
+  else if (s.k === 'tank') panelOpen('pTank', renderTank, 'tkClose2');
   else if (s.k === 'lamp') { s.m.lampOn = !s.m.lampOn; if (s.m.lampHalo) s.m.lampHalo.visible = s.m.lampOn; sfx.box(); }
 }
 function sitStop() { const s = G.sit; if (!s) return; G.sit = null; P.x += s.fx * 1.1; P.z += s.fz * 1.1; P.y += 0.05; P.vy = 0; }
@@ -5299,7 +5421,19 @@ function sitStep() {
   if (keys.left || keys.right || keys.fwd || keys.back || keys.jump || Math.hypot(stick.x, stick.y) > 0.3) { sitStop(); return; }
   P.vx = P.vy = P.vz = 0;
 }
+const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - 5.8 && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
+function wadeStep() { // the lake is shallow: walking in it is slow and splashes
+  if (!L.ponds || !P || P.dead || G.sit || P.y > 0.45) { G.wPx = undefined; return; }
+  for (const pd of L.ponds) {
+    if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.2 && !onPier(pd, P.x, P.z)) {
+      if (G.wPx !== undefined) { P.x = G.wPx + (P.x - G.wPx) * 0.55; P.z = G.wPz + (P.z - G.wPz) * 0.55; if (frame % 8 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.12, P.z, '#bfeaff', 3, 1.4); }
+      break;
+    }
+  }
+  G.wPx = P.x; G.wPz = P.z;
+}
 function houseAnim() {
+  wadeStep();
   for (const m of [L.mansion].concat(L.remotes || [])) {
     if (!m) continue;
     if (m.globe) { m.globeSpin = (m.globeSpin || 0.012) * 0.985; if (m.globeSpin < 0.012) m.globeSpin = 0.012; m.globe.rotation.y += m.globeSpin; }
@@ -5315,7 +5449,8 @@ const rugUnder = () => {
   }
   return null;
 };
-const nearAnimal = () => { for (const a of L.fauna || []) if (a.met && !(a.fedT > 0) && a.mesh.visible && Math.hypot(P.x - a.x, P.z - a.z) < 4.2) return a; return null; };
+const FEEDABLE = new Set(['deer', 'fox', 'hedgehog', 'squirrel', 'boar', 'badger']);
+const nearAnimal = () => { for (const a of L.fauna || []) if (a.met && FEEDABLE.has(a.kind) && !(a.fedT > 0) && a.mesh.visible && Math.hypot(P.x - a.x, P.z - a.z) < 4.2) return a; return null; };
 function feedAnimal(a) {
   if (!isFull() && (save.bal || 0) < 1) return notice('Yeterli balın yok', 'Hayvanı beslemek için 1 bal gerekir.');
   if (!isFull()) save.bal -= 1;
@@ -5326,8 +5461,10 @@ function feedAnimal(a) {
 function actCtx() {
   if (!L || !L.hub || state !== 'play' || !P || P.dead || sleepT) return null;
   if (G.sit) return { lab: '🧍 Kalk', fn: sitStop };
-  if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
-  const pd = nearPond(); if (pd && !indoorsNow()) return { lab: '🎣 Balık tut', fn: fishPress };
+  if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : G.fish.st === 'cast' ? '🎣 Olta atılıyor...' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
+  if (G.reel) return { lab: '🎣 Balık çekiliyor...', fn: () => {} };
+  if (L.tackle && Math.hypot(P.x - L.tackle.x, P.z - L.tackle.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
+  const pd = nearPond(); if (pd && !indoorsNow()) return { lab: (save.bag || []).length >= BAG_MAX ? '🎣 Çanta dolu!' : '🎣 Balık tut', fn: fishPress };
   const sp = nearSpot(); if (sp) return { lab: sp.lab, fn: () => doSpot(sp) };
   if (net.on && !G.mg && rugUnder()) return { lab: '🎹 Melodi yarışı başlat', fn: () => $('mgStart').click() };
   const a = nearAnimal(); if (a) return { lab: '🍯 Besle (1 bal)', fn: () => feedAnimal(a) };
@@ -5341,9 +5478,56 @@ function actSync() {
 }
 $('actBtn').onclick = () => { if (G.actFn) G.actFn(); $('actBtn').blur(); };
 
+/* ---------- the trader's counter and the aquarium ---------- */
+const panelPaused = {};
+function panelOpen(id, render, focusId) { audio(); unlockMouse(); if (state === 'play') { state = 'pause'; panelPaused[id] = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; } render(); $(id).hidden = false; setTimeout(() => $(focusId).focus(), 50); }
+function panelClose(id) { $(id).hidden = true; if (panelPaused[id]) { panelPaused[id] = false; state = 'play'; } saveGame(); }
+function qRow(box, title, sub, buttons, dim) {
+  const row = document.createElement('div'); row.className = 'quest' + (dim ? ' done' : ''); const info = document.createElement('div'); info.innerHTML = '<b></b><small></small>'; info.querySelector('b').textContent = title; info.querySelector('small').textContent = sub;
+  const bs = document.createElement('div'); bs.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end';
+  for (const [t, fn, alt] of buttons) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (alt ? ' alt' : ''); b.textContent = t; b.onclick = fn; bs.append(b); }
+  row.append(info, bs); box.append(row);
+}
+const qSec = (box, t) => { const e = document.createElement('h3'); e.textContent = t; e.style.margin = '10px 0 4px'; box.append(e); };
+const fishPrice = f => { const fi = FISH.find(x => x.id === f.id); return Math.round((fi ? fi.coin : 0) + f.len / 12); };
+function renderTackle() {
+  const box = $('tkList'); box.textContent = ''; save.rods = save.rods || [0]; save.bait = save.bait || {}; save.bag = save.bag || [];
+  $('tkHead').textContent = `Merhaba! Paran: ${save.coins} · Çantandaki balık: ${save.bag.length}/${BAG_MAX} · Akvaryumdaki balık: ${(save.tank || []).length}/${TANK_MAX}`;
+  const again = () => { renderTackle(); saveGame(); };
+  qSec(box, 'Oltalar');
+  for (const r of RODS) {
+    const own = save.rods.includes(r.id), use = (save.rod || 0) === r.id;
+    qRow(box, r.n, r.desc, own ? [[use ? 'Kullanılıyor ✓' : 'Kullan', () => { save.rod = r.id; again(); }, use]] : [[`Satın al · ${r.price}`, () => { if (save.coins < r.price) return notice('Yeterli paran yok', `${r.n} ${r.price} para.`); save.coins -= r.price; save.rods.push(r.id); save.rod = r.id; sfx.coin(); again(); }]], use);
+  }
+  qSec(box, 'Yemler');
+  qRow(box, 'Yemsiz', 'Yem kullanma.', [[!save.baitSel ? 'Seçili ✓' : 'Seç', () => { save.baitSel = ''; again(); }, !save.baitSel]], !save.baitSel);
+  for (const b of BAITS) {
+    const n = save.bait[b.id] || 0, sel = save.baitSel === b.id;
+    qRow(box, `${b.ic} ${b.n} · elinde ${n}`, b.desc, [[`${b.pack} adet · ${b.price}`, () => { if (save.coins < b.price) return notice('Yeterli paran yok', `${b.n} ${b.price} para.`); save.coins -= b.price; save.bait[b.id] = n + b.pack; sfx.coin(); again(); }], [sel ? 'Seçili ✓' : 'Seç', () => { save.baitSel = b.id; again(); }, sel]], false);
+  }
+  qSec(box, `Balık çantan (${save.bag.length}/${BAG_MAX})`);
+  if (!save.bag.length) { const e = document.createElement('p'); e.className = 'small'; e.textContent = 'Çantan boş. Gölde balık tut!'; box.append(e); }
+  save.bag.forEach((f, i) => { const fi = FISH.find(x => x.id === f.id); qRow(box, `${fi.ic} ${fi.n} · ${f.len} cm`, `Değeri: ${fishPrice(f)} para`, [[`Sat · ${fishPrice(f)}`, () => { save.coins += fishPrice(f); save.bag.splice(i, 1); sfx.coin(); again(); }]], false); });
+  if (save.bag.length > 1) qRow(box, 'Hepsini sat', `Toplam ${save.bag.reduce((s, f) => s + fishPrice(f), 0)} para`, [['Hepsini sat', () => { save.coins += save.bag.reduce((s, f) => s + fishPrice(f), 0); save.bag = []; sfx.coin(); again(); }]], false);
+  const tip = document.createElement('p'); tip.className = 'small'; tip.textContent = 'İpucu: En güzel balıkları satma; evindeki akvaryuma koyabilirsin.'; box.append(tip);
+}
+$('tkClose').onclick = () => panelClose('pTackle');
+function renderTank() {
+  const box = $('tkList2'); box.textContent = ''; save.bag = save.bag || []; save.tank = save.tank || [];
+  $('tkHead2').textContent = `Akvaryumda ${save.tank.length}/${TANK_MAX} balık var. Çantanda ${save.bag.length} balık var.`;
+  const again = () => { tankFill(L.mansion); renderTank(); saveGame(); };
+  qSec(box, 'Akvaryumdakiler');
+  if (!save.tank.length) { const e = document.createElement('p'); e.className = 'small'; e.textContent = 'Akvaryum boş. Çantandan bir balık koy!'; box.append(e); }
+  save.tank.forEach((f, i) => { const fi = FISH.find(x => x.id === f.id); qRow(box, `${fi.ic} ${fi.n} · ${f.len} cm`, fi.facts[i % fi.facts.length], [['Çantaya al', () => { if (save.bag.length >= BAG_MAX) return notice('Çantan dolu', ''); save.bag.push(save.tank.splice(i, 1)[0]); again(); }, true]], false); });
+  qSec(box, 'Çantandakiler');
+  if (!save.bag.length) { const e = document.createElement('p'); e.className = 'small'; e.textContent = 'Çantan boş.'; box.append(e); }
+  save.bag.forEach((f, i) => { const fi = FISH.find(x => x.id === f.id); qRow(box, `${fi.ic} ${fi.n} · ${f.len} cm`, fi.facts[i % fi.facts.length], [['Akvaryuma koy', () => { if (save.tank.length >= TANK_MAX) return notice('Akvaryum dolu', `En fazla ${TANK_MAX} balık sığar.`); save.tank.push(save.bag.splice(i, 1)[0]); sfx.flag(); again(); }]], false); });
+}
+$('tkClose2').onclick = () => panelClose('pTank');
+
 /* ---------- nature journal ---------- */
 const pJr = $('pJr'); let jrPaused = false;
-const JR_ICON = { deer: '🦌', fox: '🦊', hedgehog: '🦔', squirrel: '🐿️' }, JR_NOTE = { deer: 'Erkeklerin boynuzu her yıl dökülüp yeniden çıkar. Dişiler boynuzsuzdur.', fox: 'Kabarık kuyruğunu battaniye gibi kullanır.', hedgehog: 'Korkunca kıvrılıp diken topuna dönüşür.', squirrel: 'Sakladığı palamutları unutur, böylece yeni ağaçlar büyür.' };
+const JR_ICON = { deer: '🦌', fox: '🦊', hedgehog: '🦔', squirrel: '🐿️', boar: '🐗', badger: '🦡', owl: '🦉', duck: '🦆' }, JR_NOTE = { deer: 'Erkeklerin boynuzu her yıl dökülüp yeniden çıkar. Dişiler boynuzsuzdur.', fox: 'Kabarık kuyruğunu battaniye gibi kullanır.', hedgehog: 'Korkunca kıvrılıp diken topuna dönüşür.', squirrel: 'Sakladığı palamutları unutur, böylece yeni ağaçlar büyür.' };
 function renderJr() {
   const box = $('jrList'); box.textContent = '';
   const sec = t => { const e = document.createElement('h3'); e.textContent = t; e.style.margin = '10px 0 4px'; box.append(e); };
@@ -5354,9 +5538,9 @@ function renderJr() {
   };
   const met = new Set((save.stats || {}).fauna || []);
   sec('Orman hayvanları');
-  for (const k of Object.keys(FAUNA_NAME)) { const total = FAUNA_KINDS.filter(x => x === k).length, seen = FAUNA_KINDS.filter((x, i) => x === k && met.has(i)).length; card(JR_ICON[k], seen ? FAUNA_NAME[k] : '???', `${seen}/${total}`, JR_NOTE[k], seen > 0); }
+  for (const k of Object.keys(FAUNA_NAME)) { const ids = FAUNA_KINDS.map((x, i) => x === k ? i : -1).filter(i => i >= 0), seen = ids.filter(i => met.has(i)); card(JR_ICON[k], seen.length ? FAUNA_NAME[k] : '???', `${seen.length}/${ids.length}`, seen.map(i => FAUNA_FACTS[i]).join(' '), seen.length > 0); }
   sec('Balıklar');
-  for (const f of FISH) { const n = (save.fish || {})[f.id] || 0, best = (save.fishBest || {})[f.id]; card(f.ic, n ? f.n : '???', n ? `${n}×` : '—', `${f.note} Rekorun: ${best || '-'} cm.`, n > 0); }
+  for (const f of FISH) { const n = (save.fish || {})[f.id] || 0, best = (save.fishBest || {})[f.id]; card(f.ic, n ? f.n : '???', n ? `${n}×` : '—', `${f.facts.slice(0, Math.min(f.facts.length, n)).join(' ')} Rekorun: ${best || '-'} cm.`, n > 0); }
   sec('Diğer');
   const fr = ((save.stats || {}).frog || []).length, fd = (save.stats || {}).feed || 0;
   card('🐸', 'Kurbağalar', `${fr}/8`, 'Yağmurlu havada göletlerin kıyısında çıkarlar.', fr > 0); card('🍯', 'Beslediğin hayvanlar', `${fd}×`, 'Dost olduğun hayvanlara bal verince seni takip eder.', fd > 0);
@@ -5364,16 +5548,17 @@ function renderJr() {
 function openJr() { audio(); unlockMouse(); if (state === 'play') { state = 'pause'; jrPaused = true; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; } renderJr(); pJr.hidden = false; setTimeout(() => $('jrClose').focus(), 50); }
 function closeJr() { pJr.hidden = true; if (jrPaused) { jrPaused = false; state = 'play'; } }
 $('jrBtn').onclick = () => { if (pJr.hidden) openJr(); else closeJr(); }; $('jrClose').onclick = closeJr;
-$('admWx').onchange = e => { G.wxForce = e.target.value || null; };
+$('admWx').onchange = e => { const v = e.target.value; if (net.on && net.mqTopic) { if (admSend('weather', { msg: v })) admNote(v ? 'Hava lobideki herkeste değişti.' : 'Hava yine otomatik (herkeste aynı).', true); } else G.wxForce = v || null; };
 
 /* ---------- weather ---------- */
 const WX = { clear: '☀ Açık', rain: '🌧 Yağmur', snow: '❄ Kar', fog: '🌫 Sis' };
+const wxTarget = () => G.wxForce || (clockSynced() && net.hostWx ? net.hostWx.type : wxAuto()); // the administrator's choice, else the room founder's weather, else the same clock-based weather everywhere
 function wxAuto() { const b = Math.floor(Date.now() / 240000), s = Math.sin(b * 12.9898 + 78.233) * 43758.5453, r = s - Math.floor(s); return r < 0.5 ? 'clear' : r < 0.72 ? 'rain' : r < 0.86 ? 'snow' : 'fog'; }
 const wxAmt = t => G.wx && G.wx.type === t ? G.wx.amt : 0;
 function indoorsNow() { return !!(L && L.hub && P && (houseIdxAt(P.x, P.z, P.y) >= 0 || inRemote(P.x, P.z, P.y) || (L.stores && L.stores.some(s => inRect(s, s.D || STORE, P.x, P.z, 0.3))))); }
 function wxStep() {
   if (!L.hub) return;
-  const g = G.wx = G.wx || { type: 'clear', amt: 0 }, want = G.wxForce || wxAuto();
+  const g = G.wx = G.wx || { type: 'clear', amt: 0 }, want = wxTarget();
   if (g.type !== want) { g.amt -= DT * 0.5; if (g.amt <= 0) { g.amt = 0; g.type = want; } } else if (want !== 'clear') g.amt = Math.min(1, g.amt + DT * 0.4);
   const sn = wxAmt('snow'); G.fp = G.fp || [];
   if (sn > 0.5 && P && !P.dead && P.onGround && !G.sit && !indoorsNow()) {
@@ -5502,8 +5687,57 @@ function squirrelModel() {
   const tail = grp(b, 0, 0.22, -0.2); mk('sph', fur, [0.2, 0.28, 0.2], [0, 0.1, -0.1], tail); mk('sph', '#c97a2e', [0.26, 0.34, 0.24], [0, 0.34, -0.12], tail); mk('sph', '#e8b36a', [0.2, 0.3, 0.2], [0, 0.6, -0.04], tail); tail.rotation.x = 0.2;
   g.userData = { legs, head, tail }; return g;
 }
-const FAUNA_KINDS = ['deer', 'deer', 'fox', 'deer', 'hedgehog', 'squirrel', 'deer', 'hedgehog', 'fox', 'squirrel', 'deer', 'fox'], FAUNA_NAME = { deer: 'Geyik', fox: 'Tilki', hedgehog: 'Kirpi', squirrel: 'Sincap' };
-function faunaModel(a) { return a.kind === 'fox' ? foxModel() : a.kind === 'hedgehog' ? hedgehogModel() : a.kind === 'squirrel' ? squirrelModel() : deerModel(a); }
+const FAUNA_KINDS = ['deer', 'deer', 'fox', 'deer', 'hedgehog', 'squirrel', 'deer', 'hedgehog', 'fox', 'squirrel', 'deer', 'fox', 'boar', 'boar', 'badger', 'badger', 'owl', 'owl', 'duck', 'duck', 'duck'], FAUNA_NAME = { deer: 'Geyik', fox: 'Tilki', hedgehog: 'Kirpi', squirrel: 'Sincap', boar: 'Yaban domuzu', badger: 'Porsuk', owl: 'Baykuş', duck: 'Ördek' };
+const FAUNA_FACTS = [
+  'Geyik boynuzları her yıl dökülüp yeniden uzar; boynuzlu olan erkektir.', 'Geyiklerin gözleri yanlardadır; neredeyse etrafın tamamını görürler.', 'Tilki kulağıyla toprağın altındaki fareyi duyar, yukarıdan atlayıp yakalar.',
+  'Geyik yavrularının sırtındaki beyaz benekler onları otlar arasında saklar.', 'Kirpi tehlikede kıvrılıp dikenlerini dışarı çevirerek top haline gelir.', 'Sincapların ön dişleri hiç durmadan uzar, bu yüzden sürekli kemirirler.',
+  'Geyikler otobur hayvanlardır: çimen, yaprak ve tomurcuk yerler.', 'Kirpiler geceleri çıkar; böcek, salyangoz ve solucan yerler.', 'Tilki, kabarık kuyruğunu hem denge için hem de battaniye gibi kullanır.',
+  'Sincaplar sakladıkları palamutları unutur; böylece yeni ağaçlar büyür.', 'Geyikler çok iyi yüzücüdür; nehirleri kolayca geçebilirler.', 'Tilkiler, gözlerindeki yansıtıcı tabaka sayesinde karanlıkta iyi görür.',
+  'Yaban domuzları burunlarıyla toprağı eşeleyip kök ve mantar arar.', 'Yaban domuzu yavrularının sırtında çizgiler vardır, büyüyünce kaybolur.', 'Porsuklar toprağın altında çok odalı, büyük yuvalar kazarlar.',
+  'Porsuklar geceleri avlanır; solucan, böcek ve kök yerler.', 'Baykuşlar başlarını yaklaşık 270 derece çevirebilir.', 'Baykuşların kanat tüyleri yumuşaktır; bu yüzden hiç ses çıkarmadan uçarlar.',
+  'Ördeklerin tüyleri yağlıdır, bu yüzden su tüylerine işlemez.', 'Ördekler, ayaklarındaki perdeleri kürek gibi kullanarak yüzer.', 'Ördek yavruları yumurtadan çıkar çıkmaz yüzmeyi bilir.',
+];
+function boarModel() {
+  const g = new THREE.Group(), b = grp(g), fur = '#5a4636', dk = '#2d2218', legs = [];
+  mk('sph', fur, [0.55, 0.5, 0.95], [0, 0.8, 0], b); mk('sph', fur, [0.5, 0.46, 0.5], [0, 0.95, 0.38], b); mk('sph', '#d9b9a0', [0.4, 0.2, 0.7], [0, 0.55, 0.05], b);
+  for (let i = 0; i < 7; i++) mk('cone', dk, [0.09, 0.28, 0.09], [0, 1.28 - Math.abs(i - 3) * 0.04, 0.75 - i * 0.28], b);
+  for (const [sx, sz] of [[-0.22, 0.45], [0.22, 0.45], [-0.22, -0.5], [0.22, -0.5]]) legs.push(leg(b, sx, 0.52, sz, 0.52, 0.14, dk, '#14100c'));
+  const head = grp(b, 0, 0.82, 1.0); mk('sph', fur, [0.36, 0.32, 0.42], [0, 0, 0.02], head); mk('sph', '#d9a08a', [0.22, 0.18, 0.22], [0, -0.07, 0.4], head); mk('sph', '#14100c', [0.05, 0.04, 0.03], [0.07, -0.05, 0.6], head); mk('sph', '#14100c', [0.05, 0.04, 0.03], [-0.07, -0.05, 0.6], head);
+  eyes(head, 0.17, 0.1, 0.25, 0.04);
+  for (const s of [-1, 1]) { mk('cone', '#fff0d0', [0.05, 0.28, 0.05], [s * 0.15, -0.14, 0.48], head).rotation.set(-0.6, 0, -s * 0.35); mk('cone', fur, [0.12, 0.2, 0.06], [s * 0.2, 0.3, -0.05], head).rotation.z = -s * 0.3; }
+  const tail = grp(b, 0, 0.95, -0.95); mk('cone', dk, [0.05, 0.3, 0.05], [0, 0.1, -0.05], tail).rotation.x = -0.8;
+  g.scale.setScalar(0.95); g.userData = { legs, head, tail }; return g;
+}
+function badgerModel() {
+  const g = new THREE.Group(), b = grp(g), legs = [];
+  mk('sph', '#808080', [0.42, 0.32, 0.75], [0, 0.4, 0], b); mk('sph', '#3a3a3a', [0.34, 0.2, 0.62], [0, 0.26, 0.05], b); mk('sph', '#a8a8a8', [0.3, 0.12, 0.6], [0, 0.6, 0], b);
+  for (const [sx, sz] of [[-0.18, 0.4], [0.18, 0.4], [-0.18, -0.4], [0.18, -0.4]]) { const l = leg(b, sx, 0.28, sz, 0.28, 0.15, '#2a2a2a'); for (const q of [-0.05, 0, 0.05]) mk('cone', '#e8e0d0', [0.02, 0.07, 0.02], [q, -0.28, 0.1], l).rotation.x = Math.PI / 2; legs.push(l); }
+  const head = grp(b, 0, 0.45, 0.75); mk('sph', '#a8a8a8', [0.24, 0.2, 0.3], [0, 0, 0.05], head); mk('sph', '#ffffff', [0.07, 0.19, 0.3], [0, 0.03, 0.05], head);
+  for (const s of [-1, 1]) { mk('sph', '#14100c', [0.065, 0.14, 0.28], [s * 0.12, 0.0, 0.07], head); mk('sph', '#14100c', [0.085, 0.085, 0.05], [s * 0.18, 0.18, -0.08], head); mk('sph', '#ffffff', [0.05, 0.05, 0.03], [s * 0.18, 0.2, -0.06], head); }
+  mk('sph', '#14100c', [0.06, 0.05, 0.05], [0, -0.04, 0.35], head); eyes(head, 0.12, 0.05, 0.22, 0.025);
+  const tail = grp(b, 0, 0.42, -0.74); mk('sph', '#808080', [0.1, 0.1, 0.2], [0, 0, -0.08], tail);
+  g.userData = { legs, head, tail }; return g;
+}
+function owlModel2() {
+  const g = new THREE.Group(), b = grp(g), fur = '#8a6a45';
+  mk('cyl', '#6b4a2a', [0.55, 0.7, 0.55], [0, 0.35, 0], b); mk('cyl', '#8a5f35', [0.5, 0.05, 0.5], [0, 0.72, 0], b);
+  mk('sph', fur, [0.34, 0.46, 0.32], [0, 1.0, 0], b); mk('sph', '#e8d8b8', [0.25, 0.34, 0.14], [0, 0.98, 0.2], b);
+  for (const s of [-1, 1]) { mk('sph', '#6b4f30', [0.1, 0.38, 0.22], [s * 0.3, 1.0, -0.03], b); mk('cone', '#ff9a2b', [0.05, 0.1, 0.05], [s * 0.1, 0.74, 0.22], b).rotation.x = Math.PI; }
+  const head = grp(b, 0, 1.5, 0.02); mk('sph', fur, [0.33, 0.28, 0.3], [0, 0, 0], head); mk('sph', '#e8d8b8', [0.27, 0.22, 0.09], [0, 0, 0.22], head);
+  for (const s of [-1, 1]) { mk('sph', '#ffffff', [0.12, 0.12, 0.05], [s * 0.12, 0.03, 0.27], head); mk('sph', '#ffd23f', [0.09, 0.09, 0.05], [s * 0.12, 0.03, 0.3], head, { emissive: '#7a5a00' }); mk('sph', '#14100c', [0.045, 0.06, 0.03], [s * 0.12, 0.03, 0.34], head); mk('cone', fur, [0.07, 0.2, 0.06], [s * 0.2, 0.3, -0.02], head).rotation.z = -s * 0.25; }
+  mk('cone', '#ff9a2b', [0.05, 0.1, 0.05], [0, -0.04, 0.34], head).rotation.x = Math.PI / 2;
+  g.userData = { legs: [], head }; return g;
+}
+function duckModel() {
+  const g = new THREE.Group(), b = grp(g);
+  mk('sph', '#f4f0e6', [0.3, 0.2, 0.42], [0, 0.2, 0], b); mk('sph', '#a0703a', [0.3, 0.12, 0.3], [0, 0.3, -0.02], b); mk('cone', '#e8e0d0', [0.1, 0.2, 0.05], [0, 0.3, -0.45], b).rotation.x = -1.0;
+  const head = grp(b, 0, 0.5, 0.32); mk('sph', '#2f7a4a', [0.15, 0.16, 0.16], [0, 0, 0], head); mk('sph', '#ffffff', [0.155, 0.03, 0.155], [0, -0.1, 0], head);
+  mk('sph', '#ffa726', [0.09, 0.035, 0.14], [0, -0.03, 0.17], head); eyes(head, 0.08, 0.04, 0.1, 0.022);
+  mk('sph', '#f4f0e6', [0.2, 0.2, 0.2], [0, 0.34, 0.2], b);
+  g.userData = { legs: [], head, tail: null }; return g;
+}
+function faunaModel(a) { return a.kind === 'fox' ? foxModel() : a.kind === 'hedgehog' ? hedgehogModel() : a.kind === 'squirrel' ? squirrelModel() : a.kind === 'boar' ? boarModel() : a.kind === 'badger' ? badgerModel() : a.kind === 'owl' ? owlModel2() : a.kind === 'duck' ? duckModel() : deerModel(a); }
+
 function treeHit(x, z, pad) {
   const F = L.forest;
   if (!F.grid) { F.grid = new Map(); F.pts.forEach((t, i) => { const k = Math.floor(t[0] / 8) + ',' + Math.floor(t[1] / 8); let a = F.grid.get(k); if (!a) F.grid.set(k, a = []); a.push(i); }); }
@@ -5513,44 +5747,48 @@ function treeHit(x, z, pad) {
 }
 function makeFauna() {
   const r = rng(907), out = [], lim = L.RB - 10, met = (save.stats || {}).fauna || [];
-  for (let i = 0; out.length < 12 && i < 9000; i++) {
+  for (let i = 0; out.length < 18 && i < 9000; i++) {
     const x = (r() * 2 - 1) * lim, z = (r() * 2 - 1) * lim;
     if (Math.max(Math.abs(x), Math.abs(z)) < 132 || treeHit(x, z, 2.2) || out.some(a => Math.hypot(x - a.x, z - a.z) < 34)) continue;
     const id = out.length; out.push({ id, kind: FAUNA_KINDS[id], x, y: 0, z, hx: x, hz: z, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) });
   }
+  const lake = (L.ponds || [])[0]; // the ducks live on the big lake
+  if (lake) for (let k = 0; k < 3; k++) { const id = out.length, a = k * 2.1 + 0.5, x = lake.x + Math.cos(a) * lake.r * 0.45, z = lake.z + Math.sin(a) * lake.r * 0.45; out.push({ id, kind: 'duck', x, y: 0, z, hx: x, hz: z, pd: lake, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) }); }
   return out;
 }
 function faunaStep() {
   if (!L.fauna || !L.fauna.length) return;
-  const total = L.fauna.length, canGo = (x, z) => !treeHit(x, z, 0.9) && Math.abs(x) < L.RB - 6 && Math.abs(z) < L.RB - 6 && !(Math.max(Math.abs(x), Math.abs(z)) < L.R && hubBlocked(x, z, 0.7));
+  const total = L.fauna.length, canGo = (x, z, a) => a && a.kind === 'duck' ? Math.hypot(x - a.pd.x, z - a.pd.z) < a.pd.r - 1.5 : !treeHit(x, z, 0.9) && Math.abs(x) < L.RB - 6 && Math.abs(z) < L.RB - 6 && !(Math.max(Math.abs(x), Math.abs(z)) < L.R && hubBlocked(x, z, 0.7));
   for (const a of L.fauna) {
-    const d = Math.hypot(P.x - a.x, P.z - a.z), m = a.mesh, spd = { fox: 2.4, deer: 1.7, hedgehog: 0.7, squirrel: 2.8 }[a.kind]; m.visible = d < 90; let moving = false;
+    const d = Math.hypot(P.x - a.x, P.z - a.z), m = a.mesh, spd = { fox: 2.4, deer: 1.7, hedgehog: 0.7, squirrel: 2.8, boar: 2.1, badger: 1.1, owl: 0, duck: 0.9 }[a.kind]; m.visible = d < 90; let moving = false;
     if (a.fedT > 0) { // fed with honey: follows you for a while
       a.fedT -= DT; if (d > 70) a.fedT = 0;
       a.yaw = Math.atan2(P.x - a.x, P.z - a.z);
       if (d > 2.4) {
         const sp = spd * 1.9 * DT; let ok = false;
-        for (const da of [0, 0.7, -0.7, 1.4, -1.4]) { const yy = a.yaw + da, nx = a.x + Math.sin(yy) * sp, nz = a.z + Math.cos(yy) * sp; if (canGo(nx, nz)) { a.x = nx; a.z = nz; a.yaw = yy; ok = true; break; } }
+        for (const da of [0, 0.7, -0.7, 1.4, -1.4]) { const yy = a.yaw + da, nx = a.x + Math.sin(yy) * sp, nz = a.z + Math.cos(yy) * sp; if (canGo(nx, nz, a)) { a.x = nx; a.z = nz; a.yaw = yy; ok = true; break; } }
         moving = ok;
       }
       if (a.fedT <= 0 && d < 90) pop('Hoşça kal!', a.x, 2.2, a.z, '#ffd6e6', 70);
     } else if (d < 3.4 && Math.abs(P.y - a.y) < 2.5) {
-      a.wait = 0.4; a.yaw = Math.atan2(P.x - a.x, P.z - a.z);
-      if (!a.met) { a.met = true; bump('fauna', 1, a.id); sfx.honey(); addCoins(2, a.x, 2.2, a.z); burst(a.x, 1.2, a.z, '#ff8fb8', 12, 2); const n = (save.stats.fauna || []).length; pop(`${FAUNA_NAME[a.kind]} dostun oldu! ${n}/${total}`, a.x, 2.8, a.z, '#ffffff', 120); }
+      a.wait = 0.4; if (a.kind !== 'owl') a.yaw = Math.atan2(P.x - a.x, P.z - a.z);
+      if (!a.met) { a.met = true; bump('fauna', 1, a.id); sfx.honey(); addCoins(2, a.x, 2.2, a.z); burst(a.x, 1.2, a.z, '#ff8fb8', 12, 2); const n = (save.stats.fauna || []).length; pop(`${FAUNA_NAME[a.kind]} dostun oldu! ${n}/${total}`, a.x, 2.8, a.z, '#ffffff', 120); notice(`${JR_ICON[a.kind]} ${FAUNA_NAME[a.kind]} · Biliyor muydun?`, FAUNA_FACTS[a.id] || ''); }
     } else if (a.wait > 0) a.wait -= DT;
     else {
-      const far = Math.hypot(a.x - a.hx, a.z - a.hz) > 30;
-      if (far) { a.tx = a.hx; a.tz = a.hz; }
-      else if (a.tx === undefined) { if (Math.random() < 0.4) a.wait = 1.5 + Math.random() * 3; else { a.tx = a.hx + (Math.random() - 0.5) * 24; a.tz = a.hz + (Math.random() - 0.5) * 24; } }
+      const far = a.kind !== 'duck' && Math.hypot(a.x - a.hx, a.z - a.hz) > 30;
+      if (a.kind === 'owl') a.wait = 2;
+      else if (far) { a.tx = a.hx; a.tz = a.hz; }
+      else if (a.tx === undefined) { if (Math.random() < 0.4) a.wait = 1.5 + Math.random() * 3; else if (a.kind === 'duck') { const ra = Math.random() * 6.283, rr = Math.random() * (a.pd.r - 2.6); a.tx = a.pd.x + Math.cos(ra) * rr; a.tz = a.pd.z + Math.sin(ra) * rr; } else { a.tx = a.hx + (Math.random() - 0.5) * 24; a.tz = a.hz + (Math.random() - 0.5) * 24; } }
       if (a.tx !== undefined) {
         const dx = a.tx - a.x, dz = a.tz - a.z, dd = Math.hypot(dx, dz) || 1, sp = spd * (far ? 1.6 : 1) * DT, nx = a.x + dx / dd * sp, nz = a.z + dz / dd * sp;
-        if (dd < 0.6 || !canGo(nx, nz)) { a.tx = undefined; a.wait = 0.6; } else { a.x = nx; a.z = nz; a.yaw = Math.atan2(dx, dz); moving = true; }
+        if (dd < 0.6 || !canGo(nx, nz, a)) { a.tx = undefined; a.wait = 0.6; } else { a.x = nx; a.z = nz; a.yaw = Math.atan2(dx, dz); moving = true; }
       }
     }
     if (!m.visible) continue;
-    const u = m.userData; m.position.set(a.x, 0, a.z); m.rotation.y = a.yaw;
+    const u = m.userData; m.position.set(a.x, a.kind === 'duck' ? 0.06 + Math.sin(frame * 0.06 + a.id) * 0.02 : 0, a.z); m.rotation.y = a.kind === 'owl' ? 0 : a.yaw;
+    if (a.kind === 'owl') { const dy = d < 28 ? angDiff(Math.atan2(P.x - a.x, P.z - a.z), 0) : 0; u.head.rotation.y += (Math.max(-2.2, Math.min(2.2, dy)) - u.head.rotation.y) * 0.1; }
     u.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(frame * 0.22 + (i % 2 ? Math.PI : 0) + (i > 1 ? 1.6 : 0)) * 0.5 : 0; });
-    u.head.rotation.x = moving ? 0 : Math.sin(frame * 0.04 + a.id) * 0.12; if (u.tail) u.tail.rotation.y = Math.sin(frame * 0.08 + a.id) * 0.3;
+    if (a.kind !== 'owl') u.head.rotation.x = moving ? 0 : Math.sin(frame * 0.04 + a.id) * 0.12; if (u.tail) u.tail.rotation.y = Math.sin(frame * 0.08 + a.id) * 0.3;
     if (a.fedT > 0 && frame % 40 === 0) pop('♥', a.x, 1.8, a.z, '#ff6b8a', 40);
   }
 }
