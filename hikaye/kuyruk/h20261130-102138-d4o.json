@@ -1,7 +1,7 @@
 {
   "id": "h20261130-102138-d4o",
   "kaynak": "uretim",
-  "durum": "planli",
+  "durum": "yayinlaniyor",
   "olusturma": "2026-11-30T10:21:38.000Z",
   "gorsel": "hikaye/gorseller/h20261130-102138-d4o.mp4",
   "baslik": "Shaker siphon for garden hose",
@@ -20,7 +20,9 @@
     "deneme": 1,
     "sorunlar": []
   },
-  "yayin": null,
+  "yayin": {
+    "tarih": "2026-12-01T07:25:28Z"
+  },
   "hata": "",
   "deneme": 0,
   "tur": "video",
