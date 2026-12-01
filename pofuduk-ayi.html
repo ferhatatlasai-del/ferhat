@@ -962,7 +962,7 @@ const stick = { x: 0, y: 0, id: null };
 const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'fwd', KeyW: 'fwd', ArrowDown: 'back', KeyS: 'back',
   Space: 'jump', ShiftLeft: 'pound', ShiftRight: 'pound', KeyC: 'pound', KeyK: 'pound', KeyQ: 'camL', KeyE: 'camR', KeyR: 'camUp', KeyV: 'camDown', KeyF: 'attack' };
 let attackPressed = false, lastFwd = -1e9, sprint = false, touchRun = false; // double-tap W (or Up) to run
-function press(k) { if (!keys[k]) { if (k === 'jump') jumpPressed = true; if (k === 'pound') poundPressed = true; if (k === 'attack') attackPressed = true; } keys[k] = true; }
+function press(k) { if (k === 'jump' && G.raftOn) return; if (!keys[k]) { if (k === 'jump') jumpPressed = true; if (k === 'pound') poundPressed = true; if (k === 'attack') attackPressed = true; } keys[k] = true; }
 addEventListener('keydown', e => {
   if (G.mg && G.mg.stage === 'input' && /^(Digit|Numpad)[1-8]$/.test(e.code) && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) { e.preventDefault(); mgPress(+e.code.slice(-1) - 1); return; }
   const k = map[e.code];
@@ -2732,7 +2732,7 @@ function buildHub() {
   }
   const ponds = [], rrp = rng(61);
   { // the big lake lies in the forest, away from the village; its trees are cleared
-    const rl = 190 + rrp() * 10, homes = [mansion].concat(remotes).filter(Boolean);
+    const rl = 315 + rrp() * 10, homes = [mansion].concat(remotes).filter(Boolean);
     ponds.push({ id: 0, x: 0, z: R - 25 + rl, r: rl, pier: -Math.PI / 2 }); // fixed spot: straight south of the spawn point, its near shore just inside the empty forest band of the village
     for (let i = 0; i < 3000 && !ponds.length; i++) {
       const x = (rrp() * 2 - 1) * 300, z = (rrp() * 2 - 1) * 300;
@@ -4137,7 +4137,7 @@ function buildScene() {
     if (L.tackle) tackleMesh(L.tackle, W);
     if (L.tackle2) tackleMesh(L.tackle2, W);
     for (const bt of L.bigTrees || []) { bt.mesh = bigTreeModel(bt.s, bt.kind); bt.mesh.position.set(bt.x, 0, bt.z); bt.mesh.rotation.y = bt.id * 1.7; bt.crown = bt.mesh; bt.regrow = 0; W.add(bt.mesh); }
-    L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - (pd.r > 30 ? 31.6 : 7.6); L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: boatModel(boatNow()), bid: boatNow() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
+    L.raft = null; if (L.ponds && L.ponds[0]) { const pd = L.ponds[0], u = pd.r - (pd.r > 30 ? 49.6 : 7.6); L.raft = { pd, dx: pd.x + Math.cos(pd.pier) * u, dz: pd.z + Math.sin(pd.pier) * u, mesh: boatModel(boatNow()), bid: boatNow() }; L.raft.mesh.position.set(L.raft.dx, 0.09, L.raft.dz); L.raft.mesh.rotation.y = Math.PI / 2 - pd.pier; W.add(L.raft.mesh); }
     L.frogs = []; for (const pd of L.ponds || []) for (let k = 0; k < 4; k++) { const fr = { id: pd.id * 4 + k, pd, ta: k * 1.57 + 0.4, y: 0, hop: 0, hopLen: 0.4, wait: Math.random() * 2, goneT: 0, yaw: 0, tx: 0, tz: 0 }; fr.x = pd.x + Math.cos(fr.ta) * (pd.r + 1.2); fr.z = pd.z + Math.sin(fr.ta) * (pd.r + 1.2); fr.tx = fr.x; fr.tz = fr.z; fr.mesh = pondFrogModel(); fr.mesh.visible = false; W.add(fr.mesh); L.frogs.push(fr); }
     L.fauna = L.forest && L.forest.pts ? makeFauna() : []; for (const a of L.fauna) { a.mesh = faunaModel(a); W.add(a.mesh); }
     { const n = 420, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, e = 0.08 + Math.random() * 1.4; pos.set([Math.cos(a) * Math.cos(e) * 150, Math.sin(e) * 150, Math.sin(a) * Math.cos(e) * 150], k * 3); }
@@ -4821,7 +4821,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v109'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v110'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -5389,7 +5389,7 @@ function pondMesh(pd, W) {
   for (let k = 0; k < Math.round(pd.r * 1.1); k++) { const a = r() * 6.283, d = r() * (pd.r - 1.5); c('cyl', '#3f9f4a', [0.4, 0.02, 0.4], [pd.x + Math.cos(a) * d, 0.09, pd.z + Math.sin(a) * d]); if (k % 2) c('sph', '#ff8fc8', [0.1, 0.07, 0.1], [pd.x + Math.cos(a) * d, 0.13, pd.z + Math.sin(a) * d]); }
   for (let k = 0; k < Math.round(pd.r * 1.5); k++) { const a = r() * 6.283; if (Math.abs(Math.atan2(Math.sin(a - pd.pier), Math.cos(a - pd.pier))) < 0.28) continue; const d = pd.r + 0.4, x = pd.x + Math.cos(a) * d, z = pd.z + Math.sin(a) * d; for (let q = 0; q < 3; q++) c('cone', '#4f9d3a', [0.07, 0.9 + r() * 0.5, 0.07], [x + (q - 1) * 0.12, 0.5, z + (r() - 0.5) * 0.15]); c('cyl', '#7a4a24', [0.06, 0.4, 0.06], [x, 1.0, z]); }
   // a wooden pier reaching into the lake
-  const pg = grp(W, pd.x, 0, pd.z); pg.rotation.y = -pd.pier; const len = pd.r > 30 ? 30 : 7, xc = pd.r - len / 2 + 1.4;
+  const pg = grp(W, pd.x, 0, pd.z); pg.rotation.y = -pd.pier; const len = pd.r > 30 ? 48 : 7, xc = pd.r - len / 2 + 1.4;
   mk('box', '#a8743d', [len, 0.05, 1.8], [xc, 0.1, 0], pg).castShadow = false;
   for (let k = 0; k < len * 2; k++) mk('box', '#7b5028', [0.05, 0.052, 1.8], [xc - len / 2 + 0.25 + k * 0.5, 0.101, 0], pg).castShadow = false;
   for (let dx = -len / 2 + 0.3; dx <= len / 2 - 0.2; dx += 3.4) for (const dz of [-0.85, 0.85]) mk('cyl', '#5c3a1c', [0.07, 0.9, 0.07], [xc + dx, 0.4, dz], pg);
@@ -5404,7 +5404,7 @@ function fishGeo() {
   const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); m.setIndex(idx); return (G.fishGeo = m);
 }
 function fishSwarm(pd, W) { // lots of fish swimming in circles, now and then one leaps out of the water
-  const cnt = pd.r > 30 ? 50 : 8, cols = FISH.filter(f => f.id !== 'boot').map(f => f.col), rr = rng(pd.id * 13 + 5), sw = { pd, list: [], meshes: [] };
+  const cnt = pd.r > 30 ? 90 : 8, cols = FISH.filter(f => f.id !== 'boot').map(f => f.col), rr = rng(pd.id * 13 + 5), sw = { pd, list: [], meshes: [] };
   cols.forEach((col, ci) => {
     const im = new THREE.InstancedMesh(fishGeo(), mat(col, { emissive: '#222222' }), cnt); im.frustumCulled = false; im.castShadow = false; W.add(im); sw.meshes.push(im);
     for (let k = 0; k < cnt; k++) { const rad = 2 + rr() * Math.min(14, pd.r * 0.12), cd = Math.sqrt(rr()) * Math.max(1, pd.r - rad - 3), ca = rr() * 6.283; sw.list.push({ ci, k, cx: pd.x + Math.cos(ca) * cd, cz: pd.z + Math.sin(ca) * cd, rad, a: rr() * 6.283, sp: (0.25 + rr() * 0.5) * 3 / Math.max(1.5, rad), s: 0.8 + rr() * 0.9, ph: rr() * 6.283, jt: 200 + rr() * 900, ju: -1 }); }
@@ -5589,7 +5589,7 @@ function sitStep() {
   if (keys.left || keys.right || keys.fwd || keys.back || keys.jump || Math.hypot(stick.x, stick.y) > 0.3) { sitStop(); return; }
   P.vx = P.vy = P.vz = 0;
 }
-const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - (pd.r > 30 ? 28.8 : 5.8) && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
+const onPier = (pd, x, z) => { const dx = x - pd.x, dz = z - pd.z, c = Math.cos(pd.pier), s = Math.sin(pd.pier), u = dx * c + dz * s, v = -dx * s + dz * c; return u > pd.r - (pd.r > 30 ? 46.8 : 5.8) && u < pd.r + 1.6 && Math.abs(v) < 1.1; };
 function vtxHide(parts) { // hides a tree inside a merged chunk: all its corners meet in one point
   return parts.map(pr => { const a = pr.mesh.geometry.attributes.position, arr = a.array, s = pr.from * 3, e = (pr.from + pr.count) * 3, sv = arr.slice(s, e), x = arr[s], z = arr[s + 2]; for (let i = s; i < e; i += 3) { arr[i] = x; arr[i + 1] = -60; arr[i + 2] = z; } a.needsUpdate = true; return sv; });
 }
@@ -5642,6 +5642,7 @@ function raftStep() {
   if (G.raftOn && !inLake) G.raftOn = false; // walked out of the lake: the raft goes back to the pier
   if (rf.bid !== boatNow()) { const old = rf.mesh; rf.mesh = boatModel(boatNow()); rf.bid = boatNow(); rf.mesh.position.copy(old.position); rf.mesh.rotation.copy(old.rotation); if (old.parent) old.parent.remove(old); G.world.add(rf.mesh); } // upgraded: a new boat
   const m = rf.mesh;
+  if (G.raftOn && P.vy > 0) P.vy = 0; // no jumping on a boat
   if (G.raftOn) { m.position.set(P.x, 0.09 + Math.sin(frame * 0.05) * 0.02, P.z); m.rotation.y += angDiff(P.yaw || 0, m.rotation.y) * 0.08; m.rotation.z = Math.sin(frame * 0.04) * 0.025; if (frame % 20 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.1, P.z, '#bfeaff', 2, 1); }
   else { m.position.set(rf.dx, 0.09 + Math.sin(frame * 0.04) * 0.015, rf.dz); m.rotation.set(0, Math.PI / 2 - rf.pd.pier, Math.sin(frame * 0.03) * 0.02); }
 }
@@ -5999,7 +6000,7 @@ function makeFauna() {
     const id = out.length; out.push({ id, kind: FAUNA_KINDS[id], x, y: 0, z, hx: x, hz: z, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) });
   }
   const lake = (L.ponds || [])[0]; // the ducks live on the big lake
-  if (lake) for (let k = 0; k < 3; k++) { const id = out.length, a = k * 2.1 + 0.5, x = lake.x + Math.cos(a) * lake.r * 0.45, z = lake.z + Math.sin(a) * lake.r * 0.45; out.push({ id, kind: 'duck', x, y: 0, z, hx: x, hz: z, pd: lake, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) }); }
+  if (lake) for (let k = 0; k < 3; k++) { const id = out.length, a = k * 2.1 + 0.5, x = lake.x + Math.cos(lake.pier) * (lake.r - 60) + Math.cos(a) * 18, z = lake.z + Math.sin(lake.pier) * (lake.r - 60) + Math.sin(a) * 18; out.push({ id, kind: 'duck', x, y: 0, z, hx: x, hz: z, pd: lake, yaw: r() * 6.28, wait: r() * 3, tx: undefined, tz: undefined, met: met.includes(id) }); }
   return out;
 }
 function faunaStep() {
@@ -6024,7 +6025,7 @@ function faunaStep() {
       const far = a.kind !== 'duck' && Math.hypot(a.x - a.hx, a.z - a.hz) > 30;
       if (a.kind === 'owl') a.wait = 2;
       else if (far) { a.tx = a.hx; a.tz = a.hz; }
-      else if (a.tx === undefined) { if (Math.random() < 0.4) a.wait = 1.5 + Math.random() * 3; else if (a.kind === 'duck') { const ra = Math.random() * 6.283, rr = Math.random() * (a.pd.r - 2.6); a.tx = a.pd.x + Math.cos(ra) * rr; a.tz = a.pd.z + Math.sin(ra) * rr; } else { a.tx = a.hx + (Math.random() - 0.5) * 24; a.tz = a.hz + (Math.random() - 0.5) * 24; } }
+      else if (a.tx === undefined) { if (Math.random() < 0.4) a.wait = 1.5 + Math.random() * 3; else if (a.kind === 'duck') { a.tx = a.hx + (Math.random() - 0.5) * 50; a.tz = a.hz + (Math.random() - 0.5) * 50; } else { a.tx = a.hx + (Math.random() - 0.5) * 24; a.tz = a.hz + (Math.random() - 0.5) * 24; } }
       if (a.tx !== undefined) {
         const dx = a.tx - a.x, dz = a.tz - a.z, dd = Math.hypot(dx, dz) || 1, sp = spd * (far ? 1.6 : 1) * DT, nx = a.x + dx / dd * sp, nz = a.z + dz / dd * sp;
         if (dd < 0.6 || !canGo(nx, nz, a)) { a.tx = undefined; a.wait = 0.6; } else { a.x = nx; a.z = nz; a.yaw = Math.atan2(dx, dz); moving = true; }
