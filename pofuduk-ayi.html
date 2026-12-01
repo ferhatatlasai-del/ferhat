@@ -567,7 +567,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
         <select id="admTpWho" aria-label="Işınlanacak kişi"></select>
         <div class="fr2"><button class="btn" id="admTpBring" type="button">Oyuncuyu yanıma getir</button><button class="btn" id="admTpGoTo" type="button">Onun yanına git</button></div>
         <div class="fr2"><select id="admTpSel" aria-label="Gidilecek yer"></select><button class="btn" id="admTpGo" type="button">Git</button></div>
-        <div class="fr2"><input id="admTpX" type="number" placeholder="X (-500 ile 500)" aria-label="X koordinatı"><input id="admTpZ" type="number" placeholder="Z (-500 ile 500)" aria-label="Z koordinatı"></div>
+        <div class="fr2"><input id="admTpX" type="number" placeholder="X (-800 ile 800)" aria-label="X koordinatı"><input id="admTpZ" type="number" placeholder="Z (-800 ile 800)" aria-label="Z koordinatı"></div>
         <button class="btn primary" id="admTpMap" type="button">🗺 Haritadan seç</button>
         <button class="btn alt" id="admTpXZ" type="button">Bu koordinata ışınlan</button>
         <div class="fr2"><input id="admPlName" maxlength="16" placeholder="Yer adı (örn. Orman evim)" aria-label="Kayıtlı yer adı"><button class="btn" id="admPlSave" type="button">⭐ Burayı kaydet</button></div>
@@ -1267,6 +1267,7 @@ function drawHud() {
   const so = Math.max(0, Math.round(66 / Math.max(0.3, (glc.clientWidth || VW) / VW)) - 60); // on small screens the round buttons are bigger than the picture: keep these texts below them
   txt(L.hub ? 'Bal Köyü' : L.tut ? 'Öğretici' : `${lvlIdx + 1}/${LEVELS.length}`, VW - 14, 78 + so, 22, '#fff4dc', 'right');
   if (L.hub && net.on && net.lobbyMode) txt(`🌍 Lobi · ${net.players.size + 1} oyuncu`, VW - 14, 126 + so, 18, '#9fd0ff', 'right');
+  if (L.hub && G.drown && G.drown.t > 0.15) { const f = Math.min(1, G.drown.t / 2.8); ctx.fillStyle = 'rgba(20,50,90,0.85)'; rr(VW / 2 - 130, 128, 260, 30, 12); ctx.fill(); ctx.fillStyle = '#ff6b6b'; rr(VW / 2 - 124, 134, Math.max(8, 248 * f), 18, 8); ctx.fill(); txt('🌊 Batıyorsun! Karaya çık!', VW / 2, 112, 20, '#ffffff', 'center'); }
   const wxTag = (L.hub && G.wx && G.wx.type !== 'clear' && G.wx.amt > 0.4 ? ' ' + WX[G.wx.type].split(' ')[0] : '') + (L.hub && L.pack && isNight() ? ' 🐺' : '');
   if (L.hub) txt((isNight() ? `☾ Gece · sabaha ${mmss(clockLeft() * 1000)}${clockTag()}` : `☀ Gündüz · geceye ${mmss(clockLeft() * 1000)}${clockTag()}`) + wxTag, VW - 14, 102 + so, 18, isNight() ? '#c9d6ff' : '#fff27a', 'right');
   const b = L.boss;
@@ -2657,8 +2658,14 @@ function buildHub() {
       if (e <= 232 || e > FRn - 3) continue;
       pts.push([x, z, 1.25 + fo() * 1.15, fo() * 6.283, 0.82 + fo() * 0.32, 1]);
     }
-    forestInfo = { pts, FR: FRn };
-    const FL = FRn + 12; // solid ground under the forest (the green slabs are drawn separately)
+    const FRx = 800, fp = rng(5551); // the outermost forest: even sparser
+    for (let gx = -FRx + 4; gx < FRx - 3; gx += 13) for (let gz = -FRx + 4; gz < FRx - 3; gz += 13) {
+      const x = gx + (fp() - 0.5) * 11, z = gz + (fp() - 0.5) * 11, e = Math.max(Math.abs(x), Math.abs(z));
+      if (e <= FRn - 2 || e > FRx - 3) continue;
+      pts.push([x, z, 1.25 + fp() * 1.15, fp() * 6.283, 0.82 + fp() * 0.32, 1]);
+    }
+    forestInfo = { pts, FR: FRx };
+    const FL = FRx + 12; // solid ground under the forest (the green slabs are drawn separately)
     for (const b of [[-FL, -FL, FL, -R], [-FL, R, FL, FL], [-FL, -R, -R, R], [R, -R, FL, R]]) boxes.push({ x0: b[0], z0: b[1], x1: b[2], z1: b[3], y0: -3, y1: 0, kind: 'deco', on: true });
   }
   const turtles = [];
@@ -2706,7 +2713,7 @@ function buildHub() {
   { // the big lake lies in the forest, away from the village; its trees are cleared
     const rl = 52 + rrp() * 6, homes = [mansion].concat(remotes).filter(Boolean);
     for (let i = 0; i < 3000 && !ponds.length; i++) {
-      const x = (rrp() * 2 - 1) * 320, z = (rrp() * 2 - 1) * 320;
+      const x = (rrp() * 2 - 1) * 420, z = (rrp() * 2 - 1) * 420;
       if (Math.max(Math.abs(x), Math.abs(z)) < R + rl + 16 || homes.some(o => Math.hypot(x - o.x, z - o.z) < rl + 25)) continue;
       ponds.push({ id: 0, x, z, r: rl, pier: Math.atan2(-z, -x) });
     }
@@ -4380,7 +4387,7 @@ function render3D(alpha = 1, dtMs = 16.667) {
   }
   const br = G.bear, pp = br.userData.parts;
   br.visible = !(P.inv > 0 && !P.dead && Math.floor(P.inv / 5) % 2);
-  br.position.set(PX, PY, PZ); br.scale.setScalar(heightScale(save.age));
+  br.position.set(PX, PY - (G.drown && L.hub ? Math.min(1, G.drown.t / 2.8) * 1.15 : 0), PZ); br.scale.setScalar(heightScale(save.age));
   const spf = Math.max(0, P.spin - alpha), flip = P.spin > 0 ? (1 - spf / 30) * Math.PI * 2 : 0;
   const yawI = P.oyaw === undefined ? P.yaw : P.oyaw + angDiff(P.yaw, P.oyaw) * alpha;
   pp.flip.rotation.set(flip, yawI, 0, 'YXZ');
@@ -4747,7 +4754,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v102'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v103'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
@@ -4994,7 +5001,7 @@ function tpPlaces() {
   (L.portals || []).forEach((q, i) => out.push([`Portal ${i + 1}`, q.x, q.z + 4]));
   (L.mts || []).forEach((m, i) => out.push([`Dağ ${i + 1} (tepesi)`, m.cx, m.cz]));
   (L.parks || []).forEach(pk => out.push([`Bulut parkuru ${pk.id}`, pk.cx, pk.cz + pk.rad + 4]));
-  out.push(['Orman: kuzey', 0, -170], ['Orman: güney', 0, 170], ['Orman: doğu', 170, 0], ['Orman: batı', -170, 0], ['Dünyanın köşesi', 200, 200], ['Uzak orman: kuzey', 0, -420], ['Uzak orman: güney', 0, 420], ['Uzak orman: doğu', 420, 0], ['Uzak orman: batı', -420, 0], ['Haritanın köşesi', 480, 480]);
+  out.push(['Orman: kuzey', 0, -170], ['Orman: güney', 0, 170], ['Orman: doğu', 170, 0], ['Orman: batı', -170, 0], ['Dünyanın köşesi', 200, 200], ['Uzak orman: kuzey', 0, -420], ['Uzak orman: güney', 0, 420], ['Uzak orman: doğu', 420, 0], ['Uzak orman: batı', -420, 0], ['Çok uzak orman: kuzey', 0, -700], ['Çok uzak orman: güney', 0, 700], ['Çok uzak orman: doğu', 700, 0], ['Çok uzak orman: batı', -700, 0], ['Haritanın köşesi', 780, 780]);
   for (const q of L.ponds || []) out.push([q.id === 0 ? 'Büyük göl (iskele)' : 'Küçük göl', q.x + Math.cos(q.pier) * (q.r + 3), q.z + Math.sin(q.pier) * (q.r + 3)]);
   if (L.tackle) out.push(['Olta Tüccarı', L.tackle.x + Math.sin(L.tackle.yaw) * 3.5, L.tackle.z + Math.cos(L.tackle.yaw) * 3.5]);
   return out;
@@ -5477,8 +5484,16 @@ function raftStep() {
   if (G.raftOn) { m.position.set(P.x, 0.09 + Math.sin(frame * 0.05) * 0.02, P.z); m.rotation.y += angDiff(P.yaw || 0, m.rotation.y) * 0.08; m.rotation.z = Math.sin(frame * 0.04) * 0.025; if (frame % 20 === 0 && Math.hypot(P.vx, P.vz) > 1) burst(P.x, 0.1, P.z, '#bfeaff', 2, 1); }
   else { m.position.set(rf.dx, 0.09 + Math.sin(frame * 0.04) * 0.015, rf.dz); m.rotation.set(0, Math.PI / 2 - rf.pd.pier, Math.sin(frame * 0.03) * 0.02); }
 }
-function wadeStep() { // the lake is shallow: walking in it is slow and splashes
-  raftStep();
+function drownStep() { // the big lake is deep: swim out quickly or you sink and drown (the raft and the pier are safe)
+  const g = G.drown = G.drown || { t: 0 };
+  let deep = false;
+  if (L.ponds && P && !P.dead && !G.sit && !isFull() && !G.raftOn && P.y < 0.6) for (const pd of L.ponds) if (pd.r > 30 && Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.6 && !onPier(pd, P.x, P.z)) { deep = true; break; }
+  if (deep) { g.t += DT; if (g.t > 0.4 && frame % 6 === 0) burst(P.x, 0.2, P.z, '#bfeaff', 3, 1.2); if (!g.warned) { g.warned = true; notice('🌊 Göl derin!', 'Batıyorsun! Hemen karaya ya da sala çık!'); } if (g.t > 2.8) { g.t = 0; g.warned = false; sfx.hurt(); kill(); } }
+  else { g.t = Math.max(0, g.t - DT * 3); if (g.t === 0) g.warned = false; }
+  if (P && P.dead) { g.t = 0; g.warned = false; }
+}
+function wadeStep() { // the village pond is shallow: walking in it is slow and splashes
+  raftStep(); drownStep();
   if (!L.ponds || !P || P.dead || G.sit || P.y > 0.45) { G.wPx = undefined; return; }
   for (const pd of L.ponds) {
     if (Math.hypot(P.x - pd.x, P.z - pd.z) < pd.r - 0.2 && !onPier(pd, P.x, P.z)) {
@@ -5517,6 +5532,7 @@ function feedAnimal(a) {
 function actCtx() {
   if (!L || !L.hub || state !== 'play' || !P || P.dead || sleepT) return null;
   if (G.sit) return { lab: '🧍 Kalk', fn: sitStop };
+  if (G.drown && G.drown.t > 0.3) return null; // no time for fishing while sinking
   if (G.fish) return { lab: G.fish.st === 'bite' ? '🎣 ÇEK!' : G.fish.st === 'cast' ? '🎣 Olta atılıyor...' : '🎣 Bekle... (çekmek için bas)', fn: fishPress, hot: G.fish.st === 'bite' };
   if (G.reel) return { lab: '🎣 Balık çekiliyor...', fn: () => {} };
   if (L.tackle && Math.hypot(P.x - L.tackle.x, P.z - L.tackle.z) < 3.8) return { lab: '🎣 Olta Tüccarı ile konuş', fn: () => panelOpen('pTackle', renderTackle, 'tkClose') };
