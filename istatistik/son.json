@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-02T15:00:33Z",
- "tr_saat": "02.12.2026 18:00",
+ "tarih": "2026-12-02T18:00:34Z",
+ "tr_saat": "02.12.2026 21:00",
  "toplam": {
-  "reels": 21024,
+  "reels": 21026,
   "gonderi": 0,
-  "short": 12170,
+  "short": 12172,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35359,
+  "toplam": 35363,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 0,
+ "fark": 4,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4507,
+    "izlenme": 4509,
     "erisim": 4010
    },
    {
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1311,
+    "izlenme": 1312,
     "begeni": 19,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -872,7 +872,7 @@
     "tur": "Short",
     "tarih": "2026-11-19T21:59:26",
     "baslik": "Dr. Filament ile 3D Yazıcılar Nasıl Çalışır? | gurtech3d",
-    "izlenme": 1132,
+    "izlenme": 1133,
     "begeni": 5,
     "yorum": 1,
     "link": "https://www.youtube.com/watch?v=MGVp8xfBUtc"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.359 (0) · Reels 21.024 · Short 12.170 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.507"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 35.363 (+4) · Reels 21.026 · Short 12.172 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.509"
  }
 }
