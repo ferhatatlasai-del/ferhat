@@ -4863,7 +4863,7 @@ const num = (v, lim = 1e4) => { v = +v; return Number.isFinite(v) ? Math.max(-li
 const lvKey = () => !L ? '' : L.hub ? 'hub' : L.tut ? 'tut' : 'L' + lvlIdx;
 const lvName = k => k === 'hub' ? 'Bal Köyü' : k === 'tut' ? 'Öğretici' : /^L\d+$/.test(k) && LEVELS[+k.slice(1)] ? `${+k.slice(1) + 1}. ${LEVELS[+k.slice(1)].name}` : 'Menüde';
 let lastFullState = 0;
-const GAME_VER = 'v114'; // shown in the administrator's panel: a friend with an old file cannot take authority
+const GAME_VER = 'v115'; // shown in the administrator's panel: a friend with an old file cannot take authority
 function myState() { // the house and the wardrobe are sent only every couple of seconds
   const st = myStateBase(), now = Date.now();
   if (now - lastFullState > 2000) { lastFullState = now; st.pk = MY_PK; st.v = GAME_VER; st.rk = REC_KEYS.map(k => (save.rec || {})[k] || 0); st.bd = (save.badges || []).slice(-3).map(id => (BADGES.find(b => b.id === id) || {}).ic || '').join(''); if ((save.cabins || []).length) st.cb = save.cabins.map(c => [Math.round(c.x), Math.round(c.z), +c.yaw.toFixed(2)]); if (G.admin && net.myId) st.as = adminLookProof(); if (save.homePos) { st.hm = save.homePos; st.dc = (save.decor || []).join(','); st.ow = (save.owned || []).filter(o => o !== 'none').join(','); } }
