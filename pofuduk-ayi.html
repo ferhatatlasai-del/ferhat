@@ -680,7 +680,7 @@ body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 window.open = () => null; // the game never opens another tab or site
 document.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a && /^(https?:)?\/\//.test(a.getAttribute('href') || '')) e.preventDefault(); }, true);
-const ADMIN_KEYS = { wer57: 'LNnb6wkF37q0wYELeCgqyiYtEAQJ6IBrqSHs/dptUJI=', arasko67: 'IRPigKe5cCTSmdioghjXy084Z2OBSAxqeajOsYpME5o=' }; // public keys, one per administrator account. The passwords are nowhere in the game.
+const ADMIN_KEYS = { wer57: 'LNnb6wkF37q0wYELeCgqyiYtEAQJ6IBrqSHs/dptUJI=', arasko67: 'IRPigKe5cCTSmdioghjXy084Z2OBSAxqeajOsYpME5o=', ako31: '7LQiLHxYWJG8a7GPXZphbLaHrYxHKzXW1wFBCmy+Duc=' }; // public keys, one per administrator account. The passwords are nowhere in the game.
 const ADMIN_PKS = Object.values(ADMIN_KEYS);
 const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), u8b64 = u => btoa(String.fromCharCode(...u));
 const verifyAdmin = (text, sig) => ADMIN_PKS.some(pk => { try { return nacl.sign.detached.verify(text, sig, b64u8(pk)); } catch (e) { return false; } }); // signed by any of the administrators
