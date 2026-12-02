@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-02T09:00:19Z",
- "tr_saat": "02.12.2026 12:00",
+ "tarih": "2026-12-02T12:00:24Z",
+ "tr_saat": "02.12.2026 15:00",
  "toplam": {
-  "reels": 21022,
+  "reels": 21024,
   "gonderi": 0,
-  "short": 12168,
+  "short": 12170,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35355,
+  "toplam": 35359,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 1,
+ "fark": 4,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4505,
+    "izlenme": 4507,
     "erisim": 4010
    },
    {
@@ -762,7 +762,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 277,
+    "izlenme": 278,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1310,
+    "izlenme": 1311,
     "begeni": 19,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 12:00",
-  "govde": "Toplam 35.355 (+1) · Reels 21.022 · Short 12.168 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.505"
+  "baslik": "📊 İzlenme raporu 15:00",
+  "govde": "Toplam 35.359 (+4) · Reels 21.024 · Short 12.170 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.507"
  }
 }
