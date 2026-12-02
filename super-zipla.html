@@ -42,6 +42,7 @@ kbd { background: rgba(255,255,255,.9); color: #123; border-radius: 6px; padding
 #touch .g { display: flex; gap: 12px; align-items: flex-end; pointer-events: auto; }
 #touch button { border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(0,0,0,.28); color: #fff; font-size: 22px; font-weight: 900; touch-action: none; width: 56px; height: 56px; }
 #touch button.on { background: rgba(255,210,63,.8); color: #000; }
+#touch .sm2 { width: 50px; height: 50px; font-size: 13px; }
 #touch .jump { width: 84px; height: 84px; font-size: 18px; }
 #touch .u { grid-area: 1/2; } #touch .l { grid-area: 2/1; } #touch .r { grid-area: 2/3; } #touch .d { grid-area: 3/2; }
 </style>
@@ -64,14 +65,18 @@ kbd { background: rgba(255,255,255,.9); color: #123; border-radius: 6px; padding
   <div class="keys">
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / oklar: yürü</div>
     <div><kbd>Boşluk</kbd>: zıpla (basılı tut = daha yüksek) &nbsp; <kbd>Shift</kbd>: koş</div>
+    <div><kbd>C</kbd>: havada yere çarp (düşmanı ez, tuğlayı kır) &nbsp; <kbd>M</kbd>: ses</div>
     <div><kbd>Q</kbd><kbd>E</kbd> ya da fareyle sürükle: kamera &nbsp; <kbd>P</kbd>: duraklat</div>
+    <div>🍄 mantar = +1 can &nbsp; ⚠ dikenli düşmanı ezemezsin, üstünden zıpla!</div>
   </div>
+  <div class="big" id="bestMenu" style="font-size:16px;opacity:.9"></div>
   <button id="start">Başla</button>
 </div>
 
 <div class="panel" id="end" hidden>
   <h1 id="endTitle" style="font-size:clamp(38px,10vw,80px)">Bölüm Tamam!</h1>
   <div class="big" id="endStats"></div>
+  <div class="big" id="endBest" style="opacity:.85;font-size:16px"></div>
   <button id="again">Tekrar Oyna</button>
 </div>
 
@@ -84,7 +89,7 @@ kbd { background: rgba(255,255,255,.9); color: #123; border-radius: 6px; padding
   <div class="dpad">
     <button class="u" data-k="up">▲</button><button class="l" data-k="left">◀</button><button class="r" data-k="right">▶</button><button class="d" data-k="down">▼</button>
   </div>
-  <div class="g"><button data-k="run">KOŞ</button><button class="jump" data-k="jump">ZIPLA</button></div>
+  <div class="g"><button data-k="pound" class="sm2">YER</button><button data-k="run">KOŞ</button><button class="jump" data-k="jump">ZIPLA</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -174,10 +179,10 @@ function placeMover(b, t, first) {
   b.mesh.position.set(cx, top - b.thick / 2, cz);
 }
 const BS = 1.4;
-function block(x, bottom, z, type) {
+function block(x, bottom, z, type, item) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(BS, BS, BS), type === 'q' ? qMat : brickMat);
   mesh.position.set(x, bottom + BS / 2, z); worldGroup.add(mesh);
-  const b = addBox(x - BS / 2, x + BS / 2, bottom, bottom + BS, z - BS / 2, z + BS / 2, mesh, { type, used: false, bump: 0, baseY: bottom + BS / 2 });
+  const b = addBox(x - BS / 2, x + BS / 2, bottom, bottom + BS, z - BS / 2, z + BS / 2, mesh, { type, used: false, bump: 0, baseY: bottom + BS / 2, item, broken: false });
   blocks.push(b); return b;
 }
 const coinGeo = new THREE.CylinderGeometry(.42, .42, .1, 18); coinGeo.rotateX(Math.PI / 2);
@@ -203,9 +208,25 @@ function makeGoomba() {
   }
   scene.add(g); return g;
 }
-function enemy(x, y, z, axis, a, b, speed = 2.2) {
-  const mesh = makeGoomba();
-  const e = { mesh, x, y, z, ox: x, oy: y, oz: z, axis, min: a, max: b, dir: 1, speed, dead: false, squash: 0 };
+function makeSpiky() {
+  const g = new THREE.Group();
+  const red = mat(0xc4252b), cone = mat(0xf2f2f2), dark = mat(0x1a0a0a), white = mat(0xffffff);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.55, 14, 10), red); body.position.y = .6; g.add(body);
+  const cg = new THREE.ConeGeometry(.17, .5, 6);
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * TAU, up = i % 2 ? .55 : .15, r = .5;
+    const c = new THREE.Mesh(cg, cone); c.position.set(Math.cos(a) * r, .6 + up, Math.sin(a) * r);
+    c.lookAt(c.position.x * 3, .6 + up * 3, c.position.z * 3); c.rotateX(Math.PI / 2); g.add(c);
+  }
+  for (const sx of [-.2, .2]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.11, 8, 6), white); eye.position.set(sx, .65, .48); g.add(eye);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(.055, 6, 5), dark); pup.position.set(sx, .65, .57); g.add(pup);
+  }
+  scene.add(g); return g;
+}
+function enemy(x, y, z, axis, a, b, speed = 2.2, kind = 'goomba') {
+  const mesh = kind === 'spiky' ? makeSpiky() : makeGoomba();
+  const e = { mesh, kind, x, y, z, ox: x, oy: y, oz: z, axis, min: a, max: b, dir: 1, speed, dead: false, squash: 0 };
   mesh.position.set(x, y, z); enemies.push(e);
 }
 
@@ -215,7 +236,7 @@ function buildLevel() {
   ground(-8, 8, 10, -14, 0);
   // A
   ground(-5, 5, -14, -40, 0);
-  block(-3.4, 2.5, -24, 'b'); block(-2, 2.5, -24, 'q'); block(-.6, 2.5, -24, 'b'); block(.8, 2.5, -24, 'q'); block(2.2, 2.5, -24, 'b');
+  block(-3.4, 2.5, -24, 'b'); block(-2, 2.5, -24, 'q'); block(-.6, 2.5, -24, 'b'); block(.8, 2.5, -24, 'q', 'mush'); block(2.2, 2.5, -24, 'b');
   coinLine(0, 1.2, -17, 0, 1.2, -22, 3); coinLine(-3, 1.2, -30, 3, 1.2, -30, 4);
   enemy(2.5, 0, -30, 'z', -36, -20); enemy(-3, 0, -34, 'x', -3.5, 3.5, 2.6);
   // B
@@ -223,6 +244,7 @@ function buildLevel() {
   ground(-5, 5, -50, -52, 1.2); ground(-5, 5, -52, -54, 2.4); ground(-5, 5, -54, -56, 1.2);
   coin(0, 3.6, -53); coin(0, 2.4, -50.8); coin(0, 2.4, -55.2); coinLine(0, 1.2, -58, 0, 1.2, -61, 3);
   enemy(0, 0, -59, 'x', -3.5, 3.5, 2.4);
+  enemy(2, 0, -47.5, 'x', -4, 4, 2.0, 'spiky');
   // C – havada platformlar
   plat(0, 0, -69.5); plat(3, .8, -75.5); plat(-3, 1.6, -81.5); plat(0, .8, -87.5);
   coin(1.5, 2.5, -72.5); coin(0, 3.2, -78.5); coin(-1.5, 3.4, -84.5); coinArc(0, 1.8, -88, -92, 2, 4);
@@ -232,6 +254,8 @@ function buildLevel() {
   ground(-8, 8, -106, -124, 0);
   enemy(-4, 0, -112, 'z', -121, -108, 2.6); enemy(4, 0, -118, 'z', -121, -108, 2.4); enemy(0, 0, -115, 'x', -6, 6, 2.8);
   coinLine(-6, 1.2, -109, 6, 1.2, -109, 6);
+  enemy(0, 0, -121, 'x', -6.5, 6.5, 2.2, 'spiky');
+  block(-3, 2.5, -112, 'b'); block(-1.6, 2.5, -112, 'q', 'mush'); block(-.2, 2.5, -112, 'b');
   // D – köprü
   ground(-1.6, 1.6, -124, -132, 0); ground(-1.6, 1.6, -135, -143, 0);
   enemy(0, 0, -128, 'z', -131, -125.5, 2.2); enemy(0, 0, -139, 'z', -142, -136, 2.2);
@@ -239,10 +263,11 @@ function buildLevel() {
   // E
   ground(-6, 6, -148, -160, 0);
   block(-2, 2.5, -154, 'q'); block(-.6, 2.5, -154, 'b'); block(.8, 2.5, -154, 'q');
+  enemy(0, 0, -157.5, 'x', -4.5, 4.5, 2.3, 'spiky');
   coinArc(0, 1.2, -143.5, -147.5, 2.4, 4);
   mover(0, 3, -165, 4.5, 4.5, 'y', 3, .7, -Math.PI / 2);
   ground(-8, 8, -170, -192, 6);
-  enemy(-4, 6, -176, 'x', -6, 6, 2.8); enemy(3, 6, -180, 'x', -6, 6, 3);
+  enemy(-4, 6, -176, 'x', -6, 6, 2.8); enemy(3, 6, -180, 'x', -6, 6, 3); enemy(0, 6, -186.5, 'x', -6.5, 6.5, 2.5, 'spiky');
   coinLine(-6, 7.2, -173, 6, 7.2, -173, 6);
   // bayrak direği
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 9, 10), mat(0xeeeeee)); pole.position.set(poleX, 6 + 4.5, poleZ); scene.add(pole);
@@ -269,6 +294,20 @@ function buildLevel() {
   }
 }
 buildLevel();
+
+/* mantar eşyası */
+const items = [];
+function makeMushroom() {
+  const g = new THREE.Group();
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.6, 16, 10, 0, TAU, 0, Math.PI / 2), mat(0xe3262b)); cap.position.y = .35; g.add(cap);
+  for (const [x, z] of [[0, .45], [.4, -.2], [-.4, -.2], [0, 0]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), mat(0xffffff)); d.position.set(x, x || z ? .6 : .93, z); g.add(d); }
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.27, .3, .4, 12), mat(0xf6e6c8)); stem.position.y = .15; g.add(stem);
+  scene.add(g); return g;
+}
+function spawnItem(b) {
+  const mesh = makeMushroom(); mesh.position.set((b.x0 + b.x1) / 2, b.y1, (b.z0 + b.z1) / 2);
+  items.push({ mesh, x: mesh.position.x, y: b.y1, z: mesh.position.z, t: 0 });
+}
 
 /* ---------- Kahraman ---------- */
 function makeHero() {
@@ -321,6 +360,7 @@ function burst(x, y, z, color, n = 8, spd = 5) {
 /* ---------- Ses ---------- */
 let actx = null;
 function beep(freq, dur = .1, type = 'square', vol = .05, slide = 0) {
+  if (muted) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
@@ -349,6 +389,12 @@ let state = 'menu', prevState = 'play', t = 0, camYaw = 0, camFocusY = 0, camPos
 let hearts = 3, coinCount = 0, score = 0, timeLeft = 400, toastT = 0, endT = 0, checkpointOn = false, respawnPos = { x: 0, y: 0, z: 4 };
 
 function setHearts() { $('hearts').textContent = '♥'.repeat(Math.max(0, hearts)) + '♡'.repeat(Math.max(0, 3 - hearts)); }
+let best = 0, muted = false;
+try { best = +localStorage.getItem('superZiplaBest') || 0; } catch (e) {}
+function showBest() { $('bestMenu').textContent = best ? `En yüksek puan: ${best}` : ''; }
+function gotCoin(n = 1) {
+  for (let i = 0; i < n; i++) { coinCount++; if (coinCount % 25 === 0 && hearts < 5) { hearts++; setHearts(); toast('25 altın! +1 can ♥', 1.6); } }
+}
 function toast(txt, s = 1.6) { $('toast').textContent = txt; toastT = s; }
 function addScore(n) { score += n; }
 
@@ -362,6 +408,9 @@ function resetLevel() {
   blocks.forEach(b => { b.used = false; b.bump = 0; b.mesh.material = b.type === 'q' ? qMat : brickMat; b.mesh.position.y = b.baseY; });
   checkFlag.material.color.set(0x777777);
   flagMesh.position.y = 6 + 7.4;
+  items.forEach(i => scene.remove(i.mesh)); items.length = 0;
+  blocks.forEach(b => { if (b.broken) { boxes.push(b); b.mesh.visible = true; b.broken = false; } });
+  p.pounding = false; p.poundT = 0;
   setHearts(); t = 0;
 }
 function startGame() {
@@ -374,7 +423,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in win
 
 function hurt(fx, fz) {
   if (p.invuln > 0 || state !== 'play') return;
-  hearts--; setHearts(); sfx.hurt(); shakeT = .3;
+  hearts--; setHearts(); sfx.hurt(); shakeT = .3; p.pounding = false;
   if (hearts <= 0) return gameOver();
   p.invuln = 2; p.vy = 9;
   const dx = p.x - fx, dz = p.z - fz, d = Math.hypot(dx, dz) || 1; p.vx = dx / d * 8; p.vz = dz / d * 8;
@@ -390,13 +439,19 @@ function gameOver() {
   state = 'end'; sfx.lose(); endT = 1;
   $('endTitle').textContent = 'Oyun Bitti';
   $('endStats').textContent = `Puan: ${score} · Altın: ${coinCount}`;
+  saveBest();
   setTimeout(() => { if (state === 'end') { $('hud').hidden = true; $('touch').hidden = true; $('end').hidden = false; $('again').focus(); } }, 700);
+}
+function saveBest() {
+  const nb = score > best; if (nb) { best = score; try { localStorage.setItem('superZiplaBest', best); } catch (e) {} }
+  $('endBest').textContent = nb && score > 0 ? `Yeni rekor: ${best}!` : (best ? `En yüksek puan: ${best}` : '');
 }
 function win() {
   state = 'win'; sfx.win(); endT = 2.2;
   const bonus = Math.floor(timeLeft) * 10; addScore(bonus);
   $('endTitle').textContent = 'Bölüm Tamam! 🏁';
   $('endStats').textContent = `Puan: ${score} (süre bonusu +${bonus}) · Altın: ${coinCount}`;
+  saveBest();
 }
 function togglePause(force) {
   if (state === 'play' && force !== false) { prevState = state; state = 'pause'; $('pause').hidden = false; $('resume').focus(); }
@@ -404,11 +459,12 @@ function togglePause(force) {
 }
 
 /* ---------- Girdi ---------- */
-const keyMap = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', ' ': 'jump', shift: 'run', z: 'jump', x: 'run' };
+const keyMap = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', ' ': 'jump', shift: 'run', z: 'jump', x: 'run', c: 'pound', control: 'pound' };
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), a = keyMap[k];
-  if (a) { if (state !== 'menu') e.preventDefault(); if (a === 'jump' && !inp.jump) p.buf = .13; inp[a] = true; }
+  if (a) { if (state !== 'menu') e.preventDefault(); if (a === 'jump' && !inp.jump) p.buf = .13; inp[a] = true; if (a === 'pound' && !e.repeat) doPound(); }
   if (e.repeat) return;
+  if (k === 'm') { muted = !muted; toast(muted ? 'Ses kapalı' : 'Ses açık', 1); }
   if (k === 'p' || k === 'escape') togglePause();
   else if (k === 'enter' && (state === 'menu' || (state === 'end' && !$('end').hidden) || (state === 'win' && !$('end').hidden))) startGame();
 });
@@ -416,7 +472,7 @@ addEventListener('keyup', e => { const a = keyMap[e.key.toLowerCase()]; if (a) i
 addEventListener('blur', () => { for (const k in inp) inp[k] = false; });
 document.querySelectorAll('#touch button').forEach(b => {
   const k = b.dataset.k;
-  const on = e => { e.preventDefault(); if (k === 'jump' && !inp.jump) p.buf = .13; inp[k] = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+  const on = e => { e.preventDefault(); if (k === 'pound') doPound(); if (k === 'jump' && !inp.jump) p.buf = .13; inp[k] = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
   const off = () => { inp[k] = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   b.addEventListener('contextmenu', e => e.preventDefault());
@@ -430,10 +486,33 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) toggl
 
 /* ---------- Fizik ---------- */
 function overlaps(b) { return p.x + HW > b.x0 && p.x - HW < b.x1 && p.z + HW > b.z0 && p.z - HW < b.z1 && p.y + PH > b.y0 && p.y < b.y1; }
+function breakBrick(b) {
+  b.broken = true; b.mesh.visible = false; boxes.splice(boxes.indexOf(b), 1);
+  addScore(50); sfx.bump(); shakeT = Math.max(shakeT, .12);
+  burst((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2, 0xc0572a, 12, 6);
+}
 function bump(b) {
-  if (b.type !== 'q' || b.used) { if (b.type === 'b') { b.bump = .18; sfx.bump(); } return; }
+  if (b.type === 'b') { breakBrick(b); return; }
+  if (b.type !== 'q' || b.used) { sfx.bump(); return; }
   b.used = true; b.bump = .25; b.mesh.material = usedMat;
-  coinCount++; addScore(100); sfx.coin(); burst(b.mesh.position.x, b.y1 + .3, b.mesh.position.z, 0xffd23f, 6, 4);
+  if (b.item === 'mush') { spawnItem(b); sfx.bump(); toast('Mantar çıktı! 🍄', 1.2); }
+  else { gotCoin(); addScore(100); sfx.coin(); burst(b.mesh.position.x, b.y1 + .3, b.mesh.position.z, 0xffd23f, 6, 4); }
+}
+function doPound() {
+  if (state !== 'play' || p.grounded || p.pounding || p.y < .8) return;
+  p.pounding = true; p.poundT = .14; p.vx = p.vz = 0; p.jumping = false; beep(500, .12, 'square', .04, -250);
+}
+function poundLand() {
+  p.pounding = false; shakeT = Math.max(shakeT, .35); sfx.stomp();
+  burst(p.x, p.y + .2, p.z, 0xffffff, 14, 7);
+  let n = 0;
+  for (const e of enemies) {
+    if (e.dead || e.kind === 'spiky') continue;
+    if (Math.hypot(e.x - p.x, e.z - p.z) < 3.6 && Math.abs(e.y - p.y) < 1.5) { e.dead = true; n++; addScore(200); burst(e.x, e.y + .3, e.z, 0xc98a4b, 8, 4); }
+  }
+  if (n > 1) toast(`${n}x kombo!`, 1.2);
+  const g = p.ground;
+  if (g && g.type === 'b') { p.vy = 8; p.grounded = false; p.ground = null; breakBrick(g); }
 }
 function move(axis, d) {
   if (!d) return;
@@ -465,20 +544,32 @@ function stepPlayer(dt) {
   }
   if (!inp.jump && p.jumping && p.vy > 6) { p.vy *= .5; p.jumping = false; }
   if (p.vy <= 0) p.jumping = false;
-  p.vy = Math.max(-45, p.vy - 40 * dt);
+  if (p.pounding && p.poundT > 0) { p.poundT -= dt; p.vy = 0; p.vx = p.vz = 0; if (p.poundT <= 0) p.vy = -34; }
+  else p.vy = Math.max(p.pounding ? -50 : -45, p.vy - (p.pounding ? 20 : 40) * dt);
 
   if (p.ground && p.ground.moving) { p.x += p.ground.dx; p.y += p.ground.dy; p.z += p.ground.dz; }
   p.grounded = false; p.ground = null;
   move('x', p.vx * dt); move('z', p.vz * dt); move('y', p.vy * dt);
 
+  if (p.pounding && p.grounded) poundLand();
   p.invuln = Math.max(0, p.invuln - dt);
-  if (p.y < -14) fall();
+  if (p.y < -14) { p.pounding = false; fall(); }
+  // mantarlar
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i]; it.t += dt;
+    it.mesh.position.y = it.y + Math.min(1, it.t * 2) * .9 + Math.sin(it.t * 4) * .08; it.mesh.rotation.y += dt * 2;
+    if (it.t > .4 && Math.abs(it.x - p.x) < 1.1 && Math.abs(it.z - p.z) < 1.1 && Math.abs(it.mesh.position.y - (p.y + .8)) < 1.6) {
+      scene.remove(it.mesh); items.splice(i, 1);
+      if (hearts < 5) { hearts++; setHearts(); toast('Mantar! +1 can ♥', 1.4); } else { addScore(500); toast('+500', 1); }
+      sfx.coin(); burst(it.x, it.mesh.position.y, it.z, 0xff4d6d, 8, 4);
+    }
+  }
 
   // altınlar
   for (const c of coins) {
     if (c.got) continue;
     if (Math.abs(c.x - p.x) < .9 && Math.abs(c.z - p.z) < .9 && Math.abs(c.y - (p.y + .9)) < 1.2) {
-      c.got = true; c.mesh.visible = false; coinCount++; addScore(100); sfx.coin(); burst(c.x, c.y, c.z, 0xffd23f, 5, 3);
+      c.got = true; c.mesh.visible = false; gotCoin(); addScore(100); sfx.coin(); burst(c.x, c.y, c.z, 0xffd23f, 5, 3);
     }
   }
   // kontrol noktası
@@ -497,12 +588,13 @@ function stepEnemies(dt) {
     e[e.axis] += e.dir * e.speed * dt;
     if (e[e.axis] > e.max) { e[e.axis] = e.max; e.dir = -1; } else if (e[e.axis] < e.min) { e[e.axis] = e.min; e.dir = 1; }
     e.mesh.position.set(e.x, e.y + Math.abs(Math.sin(t * 9 + e.ox)) * .06, e.z);
+    if (e.kind === 'spiky') e.mesh.children[0].rotation.y = 0;
     e.mesh.rotation.y = e.axis === 'x' ? (e.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (e.dir > 0 ? 0 : Math.PI);
     if (state !== 'play') continue;
     const dx = p.x - e.x, dz = p.z - e.z;
     if (dx * dx + dz * dz < .8 && p.y < e.y + .95 && p.y + PH > e.y) {
-      if (p.vy < 0 && p.y > e.y + .3) {
-        e.dead = true; p.vy = inp.jump ? 15 : 10.5; p.jumping = inp.jump; p.grounded = false; p.ground = null;
+      if (e.kind !== 'spiky' && p.vy < 0 && p.y > e.y + .3) {
+        e.dead = true; p.pounding = false; p.vy = inp.jump ? 15 : 10.5; p.jumping = inp.jump; p.grounded = false; p.ground = null;
         addScore(200); sfx.stomp(); burst(e.x, e.y + .3, e.z, 0xc98a4b, 8, 4);
       } else hurt(e.x, e.z);
     }
@@ -595,14 +687,14 @@ function loop(now) {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-resetLevel();
+resetLevel(); showBest();
 requestAnimationFrame(loop);
 
 // test kancası
 window.__game = {
   p, inp, boxes, enemies, coins,
   get state() { return state; }, get hearts() { return hearts; }, get coinCount() { return coinCount; }, get score() { return score; },
-  step: dt => update(dt), start: startGame,
+  step: dt => update(dt), start: startGame, items, blocks, doPound, get hearts2() { return hearts; },
   tp(x, y, z) { Object.assign(p, { x, y, z, vx: 0, vy: 0, vz: 0, ground: null }); camFocusY = y; camPos.set(x, y + 7, z + 12); }
 };
 })();

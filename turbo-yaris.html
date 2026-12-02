@@ -49,6 +49,9 @@ kbd { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3);
 .panel button:hover { transform: translateY(-2px); }
 .panel button:active { transform: translateY(3px); }
 .panel button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.panel .pill { padding: 8px 18px; margin: 0; font-size: 13px; border-radius: 99px; box-shadow: none; background: rgba(255,255,255,.14); color: #fff; border: 2px solid transparent; letter-spacing: .08em; }
+.panel .pill[aria-pressed="true"] { border-color: var(--yellow); background: rgba(255,210,63,.28); }
+.panel .pill:hover { transform: none; background: rgba(255,255,255,.24); }
 .colors { display: flex; gap: 10px; align-items: center; font-size: 13px; opacity: .9; }
 .colors button { width: 30px; height: 30px; padding: 0; margin: 0; border-radius: 50%; border: 3px solid transparent; box-shadow: none; }
 .colors button[aria-pressed="true"] { border-color: #fff; }
@@ -94,7 +97,13 @@ tr.me td { color: var(--yellow); font-weight: 800; }
     <div><kbd>↑</kbd><kbd>W</kbd> gaz &nbsp; <kbd>↓</kbd><kbd>S</kbd> fren / geri</div>
     <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> direksiyon</div>
     <div><kbd>Boşluk</kbd> el freni (drift) &nbsp; <kbd>Shift</kbd> nitro</div>
-    <div><kbd>R</kbd> piste dön &nbsp; <kbd>P</kbd> duraklat &nbsp; <kbd>M</kbd> ses</div>
+    <div><kbd>R</kbd> piste dön &nbsp; <kbd>P</kbd> duraklat &nbsp; <kbd>M</kbd> ses &nbsp; <kbd>T</kbd> yağmur</div>
+    <div>Pistteki <b style="color:#22e6ff">mavi oklu pedlere</b> gir: bedava hız patlaması!</div>
+  </div>
+  <div class="colors" role="group" aria-label="Zorluk">Zorluk:
+    <button class="pill" data-d="0" aria-pressed="false">Kolay</button>
+    <button class="pill" data-d="1" aria-pressed="true">Normal</button>
+    <button class="pill" data-d="2" aria-pressed="false">Zor</button>
   </div>
   <div class="colors" role="group" aria-label="Araba rengi">Renk:
     <button data-c="#e8212b" style="background:#e8212b" aria-label="Kırmızı" aria-pressed="true"></button>
@@ -408,6 +417,83 @@ function measure() {
   me.lat = dx * RX[i] + dz * RZ[i]; me.along = dx * TX[i] + dz * TZ[i];
 }
 
+/* ---------- Hız pedleri, drift izi/dumanı, yağmur ---------- */
+const DIFFS = [{ name: 'Kolay', mul: .86 }, { name: 'Normal', mul: 1 }, { name: 'Zor', mul: 1.08 }];
+let diffIdx = 1;
+const pads = [];
+{
+  const padTex = canvasTex(128, 192, (g, w, h) => {
+    g.fillStyle = 'rgba(8,24,52,.88)'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#22e6ff'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
+    g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < 3; i++) { const y = 40 + i * 52; g.strokeStyle = i === 1 ? '#ffffff' : '#22e6ff'; g.beginPath(); g.moveTo(24, y + 34); g.lineTo(w / 2, y); g.lineTo(w - 24, y + 34); g.stroke(); }
+  });
+  const padGeo = new THREE.PlaneGeometry(5, 8), lats = [-5, 3, -2, 5, 0, -4, 4];
+  let lastS = -1e9;
+  for (let i = 0; i < N && pads.length < 7; i += 3) {
+    const s = i * SP;
+    if (s < 90 || vLim[i] < AI_VMAX * .97 || s - lastS < 170) continue;
+    lastS = s;
+    const lat = lats[pads.length % lats.length], q = trackPoint(s, lat);
+    const m = new THREE.Mesh(padGeo, new THREE.MeshBasicMaterial({ map: padTex, transparent: true }));
+    m.rotation.order = 'YXZ'; m.rotation.y = q.yaw + Math.PI; m.rotation.x = -Math.PI / 2; m.position.set(q.x, .06, q.z);
+    scene.add(m); pads.push({ mesh: m, x: q.x, z: q.z, tx: q.tx, tz: q.tz, rx: q.rx, rz: q.rz, s });
+  }
+}
+const SKID = 160, skids = [];
+{
+  const skidGeo = new THREE.PlaneGeometry(.38, 1.1), skidMat = new THREE.MeshBasicMaterial({ color: 0x0c0c0c, transparent: true, opacity: .5, depthWrite: false });
+  for (let i = 0; i < SKID; i++) { const m = new THREE.Mesh(skidGeo, skidMat); m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); skids.push(m); }
+}
+const smoke = [];
+{
+  const sg = new THREE.SphereGeometry(.45, 7, 5);
+  for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0xdddddd, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; scene.add(m); smoke.push({ m, life: 0, vy: 0 }); }
+}
+let skidI = 0, smokeI = 0, skidAcc = 0;
+function emitDrift(dt, intensity) {
+  skidAcc += dt; if (skidAcc < .045) return; skidAcc = 0;
+  const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), rx = -fz, rz = fx;
+  for (const sx of [-1, 1]) {
+    const x = me.x - fx * 1.4 + rx * sx * 1.0, z = me.z - fz * 1.4 + rz * sx * 1.0;
+    const k = skids[skidI++ % SKID]; k.position.set(x, .05, z); k.rotation.y = me.yaw; k.visible = true;
+    const sm = smoke[smokeI++ % smoke.length]; sm.m.position.set(x, .4, z); sm.m.scale.setScalar(.6); sm.m.material.opacity = .45 * intensity; sm.m.visible = true; sm.life = .8; sm.vy = .8 + Math.random() * .6;
+  }
+}
+let rain = false, wet = 0;
+const RAIN_N = 500, rainPos = new Float32Array(RAIN_N * 6), rainD = [];
+const rainLines = new THREE.LineSegments((() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(rainPos, 3)); return g; })(), new THREE.LineBasicMaterial({ color: 0xcfe2ff, transparent: true, opacity: .5, fog: false }));
+rainLines.frustumCulled = false; rainLines.visible = false; scene.add(rainLines);
+for (let i = 0; i < RAIN_N; i++) rainD.push({ x: 0, y: Math.random() * 30, z: 0, rx: (Math.random() - .5) * 70, rz: (Math.random() - .5) * 70 });
+const cH = new THREE.Color(HORIZON), cW = new THREE.Color(0x7d8a99), cT = new THREE.Color(0x2f7be0), cTW = new THREE.Color(0x4d5866), cTmp = new THREE.Color();
+function updateFX(dt) {
+  // izler ve duman
+  for (const q of smoke) if (q.life > 0) { q.life -= dt; q.m.position.y += q.vy * dt; q.m.scale.addScalar(dt * 1.6); q.m.material.opacity *= Math.max(0, 1 - dt * 2.2); if (q.life <= 0) q.m.visible = false; }
+  // yağmur
+  wet += ((rain ? 1 : 0) - wet) * Math.min(1, dt * 1.5);
+  if (rain || wet > .01) {
+    cTmp.copy(cH).lerp(cW, wet); scene.background.copy(cTmp); scene.fog.color.copy(cTmp);
+    sky.material.uniforms.hor.value.copy(cTmp); sky.material.uniforms.top.value.copy(cTmp.copy(cT).lerp(cTW, wet));
+    scene.fog.near = lerp(200, 50, wet); scene.fog.far = lerp(1500, 650, wet); sun.intensity = lerp(.9, .35, wet);
+  }
+  rainLines.visible = wet > .05;
+  if (rainLines.visible) {
+    const cx = camera.position.x, cz = camera.position.z;
+    for (let i = 0; i < RAIN_N; i++) {
+      const d = rainD[i]; d.y -= 42 * dt;
+      if (d.y < 0) { d.y = 24 + Math.random() * 8; d.rx = (Math.random() - .5) * 70; d.rz = (Math.random() - .5) * 70; }
+      const x = cx + d.rx, z = cz + d.rz, o = i * 6;
+      rainPos[o] = x; rainPos[o + 1] = d.y; rainPos[o + 2] = z; rainPos[o + 3] = x - .12; rainPos[o + 4] = d.y + 1.3; rainPos[o + 5] = z;
+    }
+    rainLines.geometry.attributes.position.needsUpdate = true;
+    rainLines.material.opacity = .5 * wet;
+  }
+  // pedler
+  const pulse = .75 + Math.sin(performance.now() / 160) * .25;
+  for (const pd of pads) pd.mesh.material.opacity = pulse;
+}
+function toggleRain() { rain = !rain; toast(rain ? 'Yağmur başladı — yol kaygan!' : 'Yağmur durdu', 1.6); }
+
 /* ---------- Durum ---------- */
 let state = 'menu';   // menu | countdown | race | finished | pause
 let prevState = 'race';
@@ -433,7 +519,8 @@ function resetRace() {
   me.idx = nearest(me.x, me.z, 0, N / 2); me.prevIdx = me.idx; measure();
   me.car.position.set(me.x, 0, me.z); me.car.rotation.y = me.yaw;
   camYaw = me.yaw; raceTime = 0; shake = 0; finishOrder = [];
-  me.bestLap = 0;
+  me.bestLap = 0; me.boostT = 0;
+  skids.forEach(k => k.visible = false); smoke.forEach(q => { q.life = 0; q.m.visible = false; });
   for (const k in inp) inp[k] = false;
   document.querySelectorAll('#touch button').forEach(b => b.classList.remove('on'));
 }
@@ -490,6 +577,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (k === 'p' || k === 'escape') togglePause();
   else if (k === 'm') { muted = !muted; toast(muted ? 'Ses kapalı' : 'Ses açık', 1.2); }
+  else if (k === 't') toggleRain();
   else if (k === 'r' && (state === 'race')) respawn();
   else if (k === 'enter' && state === 'menu') startRace();
   else if (k === 'enter' && state === 'finished' && !$('result').hidden) startRace();
@@ -503,7 +591,10 @@ document.querySelectorAll('#touch button').forEach(b => {
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
-document.querySelectorAll('.colors button').forEach(b => b.onclick = () => {
+document.querySelectorAll('.pill').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.pill').forEach(x => x.setAttribute('aria-pressed', x === b)); diffIdx = +b.dataset.d;
+});
+document.querySelectorAll('.colors button[data-c]').forEach(b => b.onclick = () => {
   document.querySelectorAll('.colors button').forEach(x => x.setAttribute('aria-pressed', x === b));
   playerColor = b.dataset.c; setPlayerColor();
 });
@@ -523,7 +614,9 @@ function updatePlayer(dt, ctl) {
   const tgt = ctl ? (inp.left ? 1 : 0) - (inp.right ? 1 : 0) : 0;
   let fx = Math.sin(me.yaw), fz = Math.cos(me.yaw);
   const vf0 = me.vx * fx + me.vz * fz;
-  const nit = ctl && inp.nitro && me.nitro > .02 && vf0 > 5;
+  me.boostT = Math.max(0, (me.boostT || 0) - dt);
+  const nitKey = ctl && inp.nitro && me.nitro > .02 && vf0 > 5;
+  const nit = nitKey || (ctl && me.boostT > 0);
 
   const rate = tgt === 0 ? 9 : 5.5;
   me.steer += clamp(tgt - me.steer, -rate * dt, rate * dt);
@@ -544,9 +637,10 @@ function updatePlayer(dt, ctl) {
   if (!up && !down) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 3.5 * dt);
   vf *= Math.exp(-(off ? .55 : .04) * dt);
   if (hb) vf *= Math.exp(-.5 * dt);
-  vl *= Math.exp(-(hb ? 1.5 : off ? 3.2 : 7.5) * dt);
+  const slip = Math.abs(vl);
+  vl *= Math.exp(-(hb ? 1.5 : off ? 3.2 : 7.5) * (1 - .28 * wet) * dt);
 
-  if (nit) me.nitro = Math.max(0, me.nitro - dt * .28); else me.nitro = Math.min(1, me.nitro + dt * .06);
+  if (nitKey) me.nitro = Math.max(0, me.nitro - dt * .28); else me.nitro = Math.min(1, me.nitro + dt * .06);
 
   me.vx = fx * vf + rx * vl; me.vz = fz * vf + rz * vl;
   me.x += me.vx * dt; me.z += me.vz * dt;
@@ -579,6 +673,16 @@ function updatePlayer(dt, ctl) {
   inn.rotation.x = lerp(inn.rotation.x, (down && vf > 5 ? .03 : 0) - (up ? .02 : 0), Math.min(1, dt * 6));
   me.car.userData.tail.emissiveIntensity = down ? 2.5 : .5;
   me.vf = vf; me.nitroOn = nit;
+  // drift izi + duman
+  if (!off && vf > 12 && (slip > 3.2 || (hb && vf > 15))) { emitDrift(dt, clamp(slip / 8, .4, 1)); }
+  // hız pedleri
+  if (ctl) for (const pd of pads) {
+    const dx = me.x - pd.x, dz = me.z - pd.z;
+    if (Math.abs(dx * pd.tx + dz * pd.tz) < 4.2 && Math.abs(dx * pd.rx + dz * pd.rz) < 3) {
+      if (me.boostT < .5) { beep(700, .25, 'sawtooth', .05, 700); toast('HIZ PEDİ!', .8); }
+      me.boostT = 1.5;
+    }
+  }
 }
 function thud(v) {
   const now = performance.now(); if (now - lastThud < 250) return; lastThud = now;
@@ -589,7 +693,7 @@ function thud(v) {
 function updateAI(a, dt, go) {
   const pt = playerTotal();
   const rubber = 1 + clamp((pt - a.s) / 500, -.05, .06);
-  const lim = limAt(a.s) * a.skill * rubber;
+  const lim = limAt(a.s) * a.skill * rubber * DIFFS[diffIdx].mul * (1 - .05 * wet);
   if (go && !a.finished) {
     if (a.speed < lim) a.speed = Math.min(lim, a.speed + 24 * dt); else a.speed = Math.max(lim, a.speed - 38 * dt);
   } else if (a.finished) a.speed = Math.max(0, a.speed - 10 * dt);
@@ -695,6 +799,7 @@ function update(dt) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) hudEl.toast.textContent = ''; }
   if (state === 'finished') { resultT -= dt; if (resultT <= 0 && $('result').hidden) showResults(); }
 
+  updateFX(dt);
   // kamera
   shake = Math.max(0, shake - dt * 2.5);
   const vf = me.vf || 0, spd = Math.hypot(me.vx, me.vz);
@@ -742,7 +847,7 @@ requestAnimationFrame(loop);
 window.__game = {
   inp, me, ais, N, L, SP, W, PX, PZ, TX, TZ, vLim, trackPoint, limAt,
   get state() { return state; }, get raceTime() { return raceTime; },
-  step(dt) { update(dt); }, start: startRace, rank: playerRank
+  step(dt) { update(dt); }, start: startRace, rank: playerRank, pads, skids, smoke, toggleRain, setDiff: d => { diffIdx = d; }, get wet() { return wet; }
 };
 })();
 </script>
