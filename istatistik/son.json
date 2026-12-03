@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-03T12:00:30Z",
- "tr_saat": "03.12.2026 15:00",
+ "tarih": "2026-12-03T15:00:33Z",
+ "tr_saat": "03.12.2026 18:00",
  "toplam": {
-  "reels": 21028,
+  "reels": 21029,
   "gonderi": 0,
-  "short": 12183,
+  "short": 12184,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35376,
+  "toplam": 35378,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 1,
+ "fark": 2,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4510,
+    "izlenme": 4511,
     "erisim": 4010
    },
    {
@@ -832,7 +832,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T09:57:09",
     "baslik": "Filament nem çekerse ne olur? Belirtiler ve çözüm",
-    "izlenme": 1259,
+    "izlenme": 1260,
     "begeni": 7,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=M9tyEIjEeH8"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 15:00",
-  "govde": "Toplam 35.376 (+1) · Reels 21.028 · Short 12.183 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.510"
+  "baslik": "📊 İzlenme raporu 18:00",
+  "govde": "Toplam 35.378 (+2) · Reels 21.029 · Short 12.184 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.511"
  }
 }
