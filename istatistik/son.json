@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-03T09:00:26Z",
- "tr_saat": "03.12.2026 12:00",
+ "tarih": "2026-12-03T12:00:30Z",
+ "tr_saat": "03.12.2026 15:00",
  "toplam": {
-  "reels": 21027,
+  "reels": 21028,
   "gonderi": 0,
   "short": 12183,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35375,
+  "toplam": 35376,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 0,
+ "fark": 1,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4509,
+    "izlenme": 4510,
     "erisim": 4010
    },
    {
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 12:00",
-  "govde": "Toplam 35.375 (0) · Reels 21.027 · Short 12.183 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.509"
+  "baslik": "📊 İzlenme raporu 15:00",
+  "govde": "Toplam 35.376 (+1) · Reels 21.028 · Short 12.183 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.510"
  }
 }
