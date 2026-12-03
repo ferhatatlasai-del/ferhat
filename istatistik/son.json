@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-03T15:00:33Z",
- "tr_saat": "03.12.2026 18:00",
+ "tarih": "2026-12-03T18:00:35Z",
+ "tr_saat": "03.12.2026 21:00",
  "toplam": {
-  "reels": 21029,
+  "reels": 21030,
   "gonderi": 0,
-  "short": 12184,
+  "short": 12196,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35378,
+  "toplam": 35391,
   "begeni": 311,
   "yorum": 30
  },
- "fark": 2,
+ "fark": 13,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4511,
+    "izlenme": 4512,
     "erisim": 4010
    },
    {
@@ -842,7 +842,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T23:23:12",
     "baslik": "İlk katman neden bozuluyor? 5 hızlı kontrol",
-    "izlenme": 1150,
+    "izlenme": 1153,
     "begeni": 11,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=JFRO2uhYfwQ"
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1318,
+    "izlenme": 1326,
     "begeni": 19,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -902,7 +902,7 @@
     "tur": "Short",
     "tarih": "2026-11-18T12:58:52",
     "baslik": "3D baskı ile pratik tasarımlar",
-    "izlenme": 1041,
+    "izlenme": 1042,
     "begeni": 7,
     "yorum": 1,
     "link": "https://www.youtube.com/watch?v=Z3j4VTqgSFM"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.378 (+2) · Reels 21.029 · Short 12.184 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.511"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 35.391 (+13) · Reels 21.030 · Short 12.196 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.512"
  }
 }
