@@ -1,6 +1,6 @@
 # Güncel Hesap Durumu
 
-(Otomatik çekildi: 2026-12-02. Elle düzenleme, üzerine yazılır.)
+(Otomatik çekildi: 2026-12-03. Elle düzenleme, üzerine yazılır.)
 
 - **Hesap:** @gurtechs3d
 - **Takipçi:** 431
@@ -13,10 +13,10 @@
 - 2026-11-23 | VIDEO | beğeni 17 · yorum 2 · izlenme 1221 · erişim 1085 · kaydetme 3 · paylaşım 3 | "Diyelim ki şehirde bir aslanla karşılaştın. Panik yok, kahramanlık hiç"
 - 2026-11-22 | VIDEO | beğeni 6 · yorum 0 · izlenme 906 · erişim 814 · kaydetme 6 · paylaşım 1 | "AMS lite ile filament değişiminde en sık takılma noktaları bunlar."
 - 2026-11-22 | VIDEO | beğeni 5 · yorum 2 · izlenme 1437 · erişim 1273 · kaydetme 5 · paylaşım 1 | "Nozzle tıkanması neden olur, nasıl anlarsın ve nasıl çözersin?"
-- 2026-11-22 | VIDEO | beğeni 10 · yorum 2 · izlenme 1290 · erişim 1161 · kaydetme 15 · paylaşım 2 | "Kolaydan zora filamentleri hızlıca sıraya dizdik."
+- 2026-11-22 | VIDEO | beğeni 10 · yorum 2 · izlenme 1291 · erişim 1161 · kaydetme 15 · paylaşım 2 | "Kolaydan zora filamentleri hızlıca sıraya dizdik."
 - 2026-11-21 | VIDEO | beğeni 10 · yorum 0 · izlenme 1545 · erişim 1440 · kaydetme 7 · paylaşım 0 | "Katman kayması genelde mekanik bir sorundur."
 - 2026-11-21 | VIDEO | beğeni 9 · yorum 2 · izlenme 845 · erişim 759 · kaydetme 8 · paylaşım 4 | "Hangi filament sıcağa daha çok dayanır?"
 - 2026-11-21 | VIDEO | beğeni 10 · yorum 0 · izlenme 1692 · erişim 1524 · kaydetme 28 · paylaşım 6 | "İplik gibi sarkıtmalar neden olur, nasıl azalır?"
 - 2026-11-21 | VIDEO | beğeni 6 · yorum 2 · izlenme 1592 · erişim 1470 · kaydetme 6 · paylaşım 0 | "Nemli filament baskıyı sessizce bozar."
 - 2026-11-20 | VIDEO | beğeni 10 · yorum 0 · izlenme 1741 · erişim 1582 · kaydetme 5 · paylaşım 1 | "İlk katman sorunlarını çoğu zaman dört şey bozar: tabla seviyesi, nozu"
-- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4505 · erişim 4010 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
+- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4509 · erişim 4010 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
