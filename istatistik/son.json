@@ -1,21 +1,21 @@
 {
- "tarih": "2026-12-05T12:00:23Z",
- "tr_saat": "05.12.2026 15:00",
+ "tarih": "2026-12-05T15:00:28Z",
+ "tr_saat": "05.12.2026 18:00",
  "toplam": {
-  "reels": 21035,
+  "reels": 21037,
   "gonderi": 0,
-  "short": 12232,
+  "short": 12235,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35432,
+  "toplam": 35437,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 3,
+ "fark": 5,
  "instagram": {
   "durum": "tamam",
   "izin": true,
-  "takipci": 430,
+  "takipci": 431,
   "hata": "graph.instagram.com profil: HTTP 400 kod=190 tür=OAuthException: Invalid OAuth access token - Cannot parse access token",
   "gonderiler": [
    {
@@ -37,8 +37,8 @@
     "begeni": 1,
     "yorum": 2,
     "link": "https://www.instagram.com/reel/DgKJINptUAu/",
-    "izlenme": 192,
-    "erisim": 181
+    "izlenme": 193,
+    "erisim": 182
    },
    {
     "id": "18150949246585180",
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4515,
+    "izlenme": 4516,
     "erisim": 4010
    },
    {
@@ -762,7 +762,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 289,
+    "izlenme": 290,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -832,7 +832,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T09:57:09",
     "baslik": "Filament nem çekerse ne olur? Belirtiler ve çözüm",
-    "izlenme": 1261,
+    "izlenme": 1263,
     "begeni": 7,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=M9tyEIjEeH8"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 15:00",
-  "govde": "Toplam 35.432 (+3) · Reels 21.035 · Short 12.232 · Hikaye 2.165 · Takipçi 430 · En iyi Reels: Baskın tabladan kalkı 4.515"
+  "baslik": "📊 İzlenme raporu 18:00",
+  "govde": "Toplam 35.437 (+5) · Reels 21.037 · Short 12.235 · Hikaye 2.165 · Takipçi 431 (+1) · En iyi Reels: Baskın tabladan kalkı 4.516"
  }
 }
