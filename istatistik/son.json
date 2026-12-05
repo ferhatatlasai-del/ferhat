@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-05T15:00:28Z",
- "tr_saat": "05.12.2026 18:00",
+ "tarih": "2026-12-05T18:00:13Z",
+ "tr_saat": "05.12.2026 21:00",
  "toplam": {
-  "reels": 21037,
+  "reels": 21039,
   "gonderi": 0,
-  "short": 12235,
+  "short": 12241,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35437,
+  "toplam": 35445,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 5,
+ "fark": 8,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -26,8 +26,8 @@
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.instagram.com/reel/DgPFB_CMKqM/",
-    "izlenme": 618,
-    "erisim": 560
+    "izlenme": 619,
+    "erisim": 561
    },
    {
     "id": "17914671000663787",
@@ -37,8 +37,8 @@
     "begeni": 1,
     "yorum": 2,
     "link": "https://www.instagram.com/reel/DgKJINptUAu/",
-    "izlenme": 193,
-    "erisim": 182
+    "izlenme": 194,
+    "erisim": 183
    },
    {
     "id": "18150949246585180",
@@ -762,7 +762,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 290,
+    "izlenme": 292,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -832,7 +832,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T09:57:09",
     "baslik": "Filament nem çekerse ne olur? Belirtiler ve çözüm",
-    "izlenme": 1263,
+    "izlenme": 1264,
     "begeni": 7,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=M9tyEIjEeH8"
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1337,
+    "izlenme": 1340,
     "begeni": 20,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.437 (+5) · Reels 21.037 · Short 12.235 · Hikaye 2.165 · Takipçi 431 (+1) · En iyi Reels: Baskın tabladan kalkı 4.516"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 35.445 (+8) · Reels 21.039 · Short 12.241 · Hikaye 2.165 · Takipçi 431 · En iyi Reels: Baskın tabladan kalkı 4.516"
  }
 }
