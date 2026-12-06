@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-06T06:00:28Z",
- "tr_saat": "06.12.2026 09:00",
+ "tarih": "2026-12-06T09:00:31Z",
+ "tr_saat": "06.12.2026 12:00",
  "toplam": {
-  "reels": 21043,
+  "reels": 21046,
   "gonderi": 0,
-  "short": 12253,
+  "short": 12254,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35461,
+  "toplam": 35465,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 16,
+ "fark": 4,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -70,8 +70,8 @@
     "begeni": 5,
     "yorum": 2,
     "link": "https://www.instagram.com/reel/DgDWYKBE8DF/",
-    "izlenme": 1437,
-    "erisim": 1273
+    "izlenme": 1438,
+    "erisim": 1275
    },
    {
     "id": "18362708170216349",
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4519,
+    "izlenme": 4521,
     "erisim": 4010
    },
    {
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1346,
+    "izlenme": 1347,
     "begeni": 20,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 09:00",
-  "govde": "Toplam 35.461 (+16) · Reels 21.043 · Short 12.253 · Hikaye 2.165 · Takipçi 430 (-1) · En iyi Reels: Baskın tabladan kalkı 4.519"
+  "baslik": "📊 İzlenme raporu 12:00",
+  "govde": "Toplam 35.465 (+4) · Reels 21.046 · Short 12.254 · Hikaye 2.165 · Takipçi 430 · En iyi Reels: Baskın tabladan kalkı 4.521"
  }
 }
