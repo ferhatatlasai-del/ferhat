@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-07T09:00:17Z",
- "tr_saat": "07.12.2026 12:00",
+ "tarih": "2026-12-07T12:00:20Z",
+ "tr_saat": "07.12.2026 15:00",
  "toplam": {
   "reels": 21049,
   "gonderi": 0,
-  "short": 12276,
+  "short": 12281,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35490,
+  "toplam": 35495,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 0,
+ "fark": 5,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -812,7 +812,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T15:26:52",
     "baslik": "Isıya en dayanıklı 5 filament | 3D baskı",
-    "izlenme": 399,
+    "izlenme": 402,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=TXcpwaFMx1U"
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1358,
+    "izlenme": 1360,
     "begeni": 20,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 12:00",
-  "govde": "Toplam 35.490 (0) · Reels 21.049 · Short 12.276 · Hikaye 2.165 · Takipçi 430 · En iyi Reels: Baskın tabladan kalkı 4.523"
+  "baslik": "📊 İzlenme raporu 15:00",
+  "govde": "Toplam 35.495 (+5) · Reels 21.049 · Short 12.281 · Hikaye 2.165 · Takipçi 430 · En iyi Reels: Baskın tabladan kalkı 4.523"
  }
 }
