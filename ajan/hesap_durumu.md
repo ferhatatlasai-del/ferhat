@@ -1,6 +1,6 @@
 # Güncel Hesap Durumu
 
-(Otomatik çekildi: 2026-12-06. Elle düzenleme, üzerine yazılır.)
+(Otomatik çekildi: 2026-12-07. Elle düzenleme, üzerine yazılır.)
 
 - **Hesap:** @gurtechs3d
 - **Takipçi:** 430
@@ -19,4 +19,4 @@
 - 2026-11-21 | VIDEO | beğeni 10 · yorum 0 · izlenme 1694 · erişim 1524 · kaydetme 28 · paylaşım 6 | "İplik gibi sarkıtmalar neden olur, nasıl azalır?"
 - 2026-11-21 | VIDEO | beğeni 6 · yorum 2 · izlenme 1593 · erişim 1470 · kaydetme 6 · paylaşım 0 | "Nemli filament baskıyı sessizce bozar."
 - 2026-11-20 | VIDEO | beğeni 10 · yorum 0 · izlenme 1741 · erişim 1582 · kaydetme 5 · paylaşım 1 | "İlk katman sorunlarını çoğu zaman dört şey bozar: tabla seviyesi, nozu"
-- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4522 · erişim 4010 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
+- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4523 · erişim 4010 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
