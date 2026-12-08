@@ -1,21 +1,21 @@
 {
- "tarih": "2026-12-08T12:00:33Z",
- "tr_saat": "08.12.2026 15:00",
+ "tarih": "2026-12-08T15:00:39Z",
+ "tr_saat": "08.12.2026 18:00",
  "toplam": {
   "reels": 21052,
   "gonderi": 0,
-  "short": 12305,
+  "short": 12308,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35522,
+  "toplam": 35525,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 1,
+ "fark": 3,
  "instagram": {
   "durum": "tamam",
   "izin": true,
-  "takipci": 430,
+  "takipci": 429,
   "hata": "graph.instagram.com profil: HTTP 400 kod=190 tür=OAuthException: Invalid OAuth access token - Cannot parse access token",
   "gonderiler": [
    {
@@ -762,7 +762,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 312,
+    "izlenme": 314,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -842,7 +842,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T23:23:12",
     "baslik": "İlk katman neden bozuluyor? 5 hızlı kontrol",
-    "izlenme": 1166,
+    "izlenme": 1167,
     "begeni": 11,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=JFRO2uhYfwQ"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 15:00",
-  "govde": "Toplam 35.522 (+1) · Reels 21.052 · Short 12.305 · Hikaye 2.165 · Takipçi 430 · En iyi Reels: Baskın tabladan kalkı 4.524"
+  "baslik": "📊 İzlenme raporu 18:00",
+  "govde": "Toplam 35.525 (+3) · Reels 21.052 · Short 12.308 · Hikaye 2.165 · Takipçi 429 (-1) · En iyi Reels: Baskın tabladan kalkı 4.524"
  }
 }
