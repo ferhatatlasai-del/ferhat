@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-09T15:00:22Z",
- "tr_saat": "09.12.2026 18:00",
+ "tarih": "2026-12-09T18:00:24Z",
+ "tr_saat": "09.12.2026 21:00",
  "toplam": {
-  "reels": 21058,
+  "reels": 21059,
   "gonderi": 0,
-  "short": 12324,
+  "short": 12328,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35547,
+  "toplam": 35552,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 2,
+ "fark": 5,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4528,
+    "izlenme": 4529,
     "erisim": 4017
    },
    {
@@ -832,7 +832,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T09:57:09",
     "baslik": "Filament nem çekerse ne olur? Belirtiler ve çözüm",
-    "izlenme": 1265,
+    "izlenme": 1267,
     "begeni": 7,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=M9tyEIjEeH8"
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1370,
+    "izlenme": 1372,
     "begeni": 20,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.547 (+2) · Reels 21.058 · Short 12.324 · Hikaye 2.165 · Takipçi 429 · En iyi Reels: Baskın tabladan kalkı 4.528"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 35.552 (+5) · Reels 21.059 · Short 12.328 · Hikaye 2.165 · Takipçi 429 · En iyi Reels: Baskın tabladan kalkı 4.529"
  }
 }
