@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-09T06:01:02Z",
- "tr_saat": "09.12.2026 09:01",
+ "tarih": "2026-12-09T09:00:15Z",
+ "tr_saat": "09.12.2026 12:00",
  "toplam": {
   "reels": 21057,
   "gonderi": 0,
-  "short": 12321,
+  "short": 12322,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35543,
+  "toplam": 35544,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 14,
+ "fark": 1,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -872,7 +872,7 @@
     "tur": "Short",
     "tarih": "2026-11-19T21:59:26",
     "baslik": "Dr. Filament ile 3D Yazıcılar Nasıl Çalışır? | gurtech3d",
-    "izlenme": 1133,
+    "izlenme": 1134,
     "begeni": 5,
     "yorum": 1,
     "link": "https://www.youtube.com/watch?v=MGVp8xfBUtc"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 09:01",
-  "govde": "Toplam 35.543 (+14) · Reels 21.057 · Short 12.321 · Hikaye 2.165 · Takipçi 429 · En iyi Reels: Baskın tabladan kalkı 4.528"
+  "baslik": "📊 İzlenme raporu 12:00",
+  "govde": "Toplam 35.544 (+1) · Reels 21.057 · Short 12.322 · Hikaye 2.165 · Takipçi 429 · En iyi Reels: Baskın tabladan kalkı 4.528"
  }
 }
