@@ -1,6 +1,6 @@
 # Güncel Hesap Durumu
 
-(Otomatik çekildi: 2026-12-09. Elle düzenleme, üzerine yazılır.)
+(Otomatik çekildi: 2026-12-10. Elle düzenleme, üzerine yazılır.)
 
 - **Hesap:** @gurtechs3d
 - **Takipçi:** 429
@@ -10,13 +10,13 @@
 ## Son gönderiler (yeniden eskiye)
 - 2026-11-27 | VIDEO | beğeni 3 · yorum 0 · izlenme 619 · erişim 561 · kaydetme 1 · paylaşım 0 | "İlk katmanda sorun varsa sebep çoğu zaman tek şeydir: nozzle-table mes"
 - 2026-11-25 | VIDEO | beğeni 1 · yorum 2 · izlenme 194 · erişim 183 · kaydetme 0 · paylaşım 0 | "Nozzle tıkanması çoğu zaman küçük birikimden başlar."
-- 2026-11-23 | VIDEO | beğeni 17 · yorum 2 · izlenme 1223 · erişim 1085 · kaydetme 3 · paylaşım 3 | "Diyelim ki şehirde bir aslanla karşılaştın. Panik yok, kahramanlık hiç"
+- 2026-11-23 | VIDEO | beğeni 17 · yorum 2 · izlenme 1224 · erişim 1086 · kaydetme 3 · paylaşım 3 | "Diyelim ki şehirde bir aslanla karşılaştın. Panik yok, kahramanlık hiç"
 - 2026-11-22 | VIDEO | beğeni 6 · yorum 0 · izlenme 906 · erişim 814 · kaydetme 6 · paylaşım 1 | "AMS lite ile filament değişiminde en sık takılma noktaları bunlar."
 - 2026-11-22 | VIDEO | beğeni 5 · yorum 2 · izlenme 1438 · erişim 1275 · kaydetme 5 · paylaşım 1 | "Nozzle tıkanması neden olur, nasıl anlarsın ve nasıl çözersin?"
-- 2026-11-22 | VIDEO | beğeni 10 · yorum 2 · izlenme 1292 · erişim 1162 · kaydetme 15 · paylaşım 2 | "Kolaydan zora filamentleri hızlıca sıraya dizdik."
+- 2026-11-22 | VIDEO | beğeni 10 · yorum 2 · izlenme 1293 · erişim 1164 · kaydetme 15 · paylaşım 2 | "Kolaydan zora filamentleri hızlıca sıraya dizdik."
 - 2026-11-21 | VIDEO | beğeni 10 · yorum 0 · izlenme 1545 · erişim 1440 · kaydetme 7 · paylaşım 0 | "Katman kayması genelde mekanik bir sorundur."
 - 2026-11-21 | VIDEO | beğeni 9 · yorum 2 · izlenme 845 · erişim 759 · kaydetme 8 · paylaşım 4 | "Hangi filament sıcağa daha çok dayanır?"
 - 2026-11-21 | VIDEO | beğeni 10 · yorum 0 · izlenme 1695 · erişim 1524 · kaydetme 28 · paylaşım 6 | "İplik gibi sarkıtmalar neden olur, nasıl azalır?"
-- 2026-11-21 | VIDEO | beğeni 6 · yorum 2 · izlenme 1594 · erişim 1472 · kaydetme 6 · paylaşım 0 | "Nemli filament baskıyı sessizce bozar."
+- 2026-11-21 | VIDEO | beğeni 6 · yorum 2 · izlenme 1596 · erişim 1472 · kaydetme 6 · paylaşım 0 | "Nemli filament baskıyı sessizce bozar."
 - 2026-11-20 | VIDEO | beğeni 10 · yorum 0 · izlenme 1741 · erişim 1582 · kaydetme 5 · paylaşım 1 | "İlk katman sorunlarını çoğu zaman dört şey bozar: tabla seviyesi, nozu"
-- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4529 · erişim 4017 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
+- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4531 · erişim 4017 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
