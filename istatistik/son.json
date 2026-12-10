@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-10T06:00:18Z",
- "tr_saat": "10.12.2026 09:00",
+ "tarih": "2026-12-10T09:00:21Z",
+ "tr_saat": "10.12.2026 12:00",
  "toplam": {
   "reels": 21061,
   "gonderi": 0,
-  "short": 12338,
+  "short": 12339,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35564,
+  "toplam": 35565,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 12,
+ "fark": 1,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -762,7 +762,7 @@
     "tur": "Short",
     "tarih": "2026-11-22T23:17:16",
     "baslik": "Bambu Lab A1 Combo AMS lite filament değişim sorunları",
-    "izlenme": 324,
+    "izlenme": 325,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=Vt_lyaaFBOo"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 09:00",
-  "govde": "Toplam 35.564 (+12) · Reels 21.061 · Short 12.338 · Hikaye 2.165 · Takipçi 428 (-1) · En iyi Reels: Baskın tabladan kalkı 4.530"
+  "baslik": "📊 İzlenme raporu 12:00",
+  "govde": "Toplam 35.565 (+1) · Reels 21.061 · Short 12.339 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.530"
  }
 }
