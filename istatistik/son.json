@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-11T15:00:17Z",
+ "tarih": "2026-12-11T15:00:50Z",
  "tr_saat": "11.12.2026 18:00",
  "toplam": {
   "reels": 21068,
   "gonderi": 0,
-  "short": 12363,
+  "short": 12362,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35596,
+  "toplam": 35595,
   "begeni": 312,
   "yorum": 30
  },
- "fark": 5,
+ "fark": -1,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -812,7 +812,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T15:26:52",
     "baslik": "Isıya en dayanıklı 5 filament | 3D baskı",
-    "izlenme": 412,
+    "izlenme": 411,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=TXcpwaFMx1U"
@@ -933,6 +933,6 @@
  "eksikler": [],
  "bildirim": {
   "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.596 (+5) · Reels 21.068 · Short 12.363 · Hikaye 2.165 · Takipçi 428 (-1) · En iyi Reels: Baskın tabladan kalkı 4.532"
+  "govde": "Toplam 35.595 (-1) · Reels 21.068 · Short 12.362 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.532"
  }
 }
