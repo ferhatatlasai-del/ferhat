@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-13T15:00:54Z",
- "tr_saat": "13.12.2026 18:00",
+ "tarih": "2026-12-13T18:00:21Z",
+ "tr_saat": "13.12.2026 21:00",
  "toplam": {
-  "reels": 21072,
+  "reels": 21075,
   "gonderi": 0,
-  "short": 12418,
+  "short": 12419,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35655,
+  "toplam": 35659,
   "begeni": 313,
   "yorum": 30
  },
- "fark": 8,
+ "fark": 4,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -48,8 +48,8 @@
     "begeni": 17,
     "yorum": 2,
     "link": "https://www.instagram.com/reel/DgFd6danP9K/",
-    "izlenme": 1225,
-    "erisim": 1086
+    "izlenme": 1226,
+    "erisim": 1088
    },
    {
     "id": "18184587094447542",
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4534,
+    "izlenme": 4536,
     "erisim": 4017
    },
    {
@@ -922,7 +922,7 @@
     "tur": "Short",
     "tarih": "2026-11-16T07:00:16",
     "baslik": "Doktor Filament ile Tanışın: 3D Baskıyı Katman Katman Anlatı",
-    "izlenme": 1417,
+    "izlenme": 1418,
     "begeni": 12,
     "yorum": 1,
     "link": "https://www.youtube.com/watch?v=q3Un0K1sjbE"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.655 (+8) · Reels 21.072 · Short 12.418 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.534"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 35.659 (+4) · Reels 21.075 · Short 12.419 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.536"
  }
 }
