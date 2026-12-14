@@ -1,5 +1,5 @@
 {
-  "tarih": "2026-12-14T17:10:43Z",
+  "tarih": "2026-12-14T22:32:27Z",
   "kontroller": [
     {
       "ad": "Instagram",
@@ -13,8 +13,8 @@
     },
     {
       "ad": "OpenAI",
-      "durum": "iyi",
-      "not": "OpenAI anahtarı çalışıyor"
+      "durum": "sorun",
+      "not": "OpenAI anahtarı reddedildi (HTTP 401)"
     },
     {
       "ad": "Ofis sunucusu",
