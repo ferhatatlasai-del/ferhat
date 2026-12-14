@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-14T15:00:19Z",
- "tr_saat": "14.12.2026 18:00",
+ "tarih": "2026-12-14T18:00:21Z",
+ "tr_saat": "14.12.2026 21:00",
  "toplam": {
-  "reels": 21075,
+  "reels": 21076,
   "gonderi": 0,
-  "short": 12450,
+  "short": 12453,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35690,
+  "toplam": 35694,
   "begeni": 313,
   "yorum": 30
  },
- "fark": 3,
+ "fark": 4,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4536,
+    "izlenme": 4537,
     "erisim": 4017
    },
    {
@@ -842,7 +842,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T23:23:12",
     "baslik": "İlk katman neden bozuluyor? 5 hızlı kontrol",
-    "izlenme": 1177,
+    "izlenme": 1178,
     "begeni": 11,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=JFRO2uhYfwQ"
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1425,
+    "izlenme": 1427,
     "begeni": 20,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 18:00",
-  "govde": "Toplam 35.690 (+3) · Reels 21.075 · Short 12.450 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.536"
+  "baslik": "📊 İzlenme raporu 21:00",
+  "govde": "Toplam 35.694 (+4) · Reels 21.076 · Short 12.453 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.537"
  }
 }
