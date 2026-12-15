@@ -1,6 +1,6 @@
 {
- "tarih": "2026-12-15T09:00:41Z",
- "tr_saat": "15.12.2026 12:00",
+ "tarih": "2026-12-15T12:00:41Z",
+ "tr_saat": "15.12.2026 15:00",
  "toplam": {
   "reels": 21079,
   "gonderi": 0,
@@ -11,7 +11,7 @@
   "begeni": 313,
   "yorum": 30
  },
- "fark": 2,
+ "fark": 0,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 12:00",
-  "govde": "Toplam 35.719 (+2) · Reels 21.079 · Short 12.475 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.538"
+  "baslik": "📊 İzlenme raporu 15:00",
+  "govde": "Toplam 35.719 (0) · Reels 21.079 · Short 12.475 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.538"
  }
 }
