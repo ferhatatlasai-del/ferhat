@@ -1,17 +1,17 @@
 {
- "tarih": "2026-12-14T18:00:21Z",
- "tr_saat": "14.12.2026 21:00",
+ "tarih": "2026-12-15T06:00:39Z",
+ "tr_saat": "15.12.2026 09:00",
  "toplam": {
-  "reels": 21076,
+  "reels": 21079,
   "gonderi": 0,
-  "short": 12453,
+  "short": 12473,
   "youtube_video": 0,
   "hikaye": 2165,
-  "toplam": 35694,
+  "toplam": 35717,
   "begeni": 313,
   "yorum": 30
  },
- "fark": 4,
+ "fark": 23,
  "instagram": {
   "durum": "tamam",
   "izin": true,
@@ -147,7 +147,7 @@
     "begeni": 35,
     "yorum": 1,
     "link": "https://www.instagram.com/reel/Df-y0hBDK-1/",
-    "izlenme": 4537,
+    "izlenme": 4538,
     "erisim": 4017
    },
    {
@@ -202,8 +202,8 @@
     "begeni": 5,
     "yorum": 0,
     "link": "https://www.instagram.com/reel/Df0SY8TGKVZ/",
-    "izlenme": 2186,
-    "erisim": 1846
+    "izlenme": 2188,
+    "erisim": 1847
    },
    {
     "id": "18121842679765284",
@@ -812,7 +812,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T15:26:52",
     "baslik": "Isıya en dayanıklı 5 filament | 3D baskı",
-    "izlenme": 414,
+    "izlenme": 415,
     "begeni": 3,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=TXcpwaFMx1U"
@@ -832,7 +832,7 @@
     "tur": "Short",
     "tarih": "2026-11-21T09:57:09",
     "baslik": "Filament nem çekerse ne olur? Belirtiler ve çözüm",
-    "izlenme": 1267,
+    "izlenme": 1268,
     "begeni": 7,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=M9tyEIjEeH8"
@@ -842,7 +842,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T23:23:12",
     "baslik": "İlk katman neden bozuluyor? 5 hızlı kontrol",
-    "izlenme": 1178,
+    "izlenme": 1179,
     "begeni": 11,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=JFRO2uhYfwQ"
@@ -852,7 +852,7 @@
     "tur": "Short",
     "tarih": "2026-11-20T22:17:19",
     "baslik": "3D Baskı Tablaya Yapışmıyor mu? 5 Pratik Çözüm",
-    "izlenme": 1427,
+    "izlenme": 1443,
     "begeni": 20,
     "yorum": 0,
     "link": "https://www.youtube.com/watch?v=qcWHhTeaEHs"
@@ -872,7 +872,7 @@
     "tur": "Short",
     "tarih": "2026-11-19T21:59:26",
     "baslik": "Dr. Filament ile 3D Yazıcılar Nasıl Çalışır? | gurtech3d",
-    "izlenme": 1134,
+    "izlenme": 1135,
     "begeni": 5,
     "yorum": 1,
     "link": "https://www.youtube.com/watch?v=MGVp8xfBUtc"
@@ -932,7 +932,7 @@
  },
  "eksikler": [],
  "bildirim": {
-  "baslik": "📊 İzlenme raporu 21:00",
-  "govde": "Toplam 35.694 (+4) · Reels 21.076 · Short 12.453 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.537"
+  "baslik": "📊 İzlenme raporu 09:00",
+  "govde": "Toplam 35.717 (+23) · Reels 21.079 · Short 12.473 · Hikaye 2.165 · Takipçi 428 · En iyi Reels: Baskın tabladan kalkı 4.538"
  }
 }
