@@ -19,4 +19,4 @@
 - 2026-11-21 | VIDEO | beğeni 10 · yorum 0 · izlenme 1695 · erişim 1524 · kaydetme 28 · paylaşım 6 | "İplik gibi sarkıtmalar neden olur, nasıl azalır?"
 - 2026-11-21 | VIDEO | beğeni 6 · yorum 2 · izlenme 1596 · erişim 1472 · kaydetme 6 · paylaşım 0 | "Nemli filament baskıyı sessizce bozar."
 - 2026-11-20 | VIDEO | beğeni 10 · yorum 0 · izlenme 1742 · erişim 1582 · kaydetme 5 · paylaşım 1 | "İlk katman sorunlarını çoğu zaman dört şey bozar: tabla seviyesi, nozu"
-- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4538 · erişim 4017 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
+- 2026-11-20 | VIDEO | beğeni 35 · yorum 1 · izlenme 4539 · erişim 4017 · kaydetme 108 · paylaşım 20 | "Baskın tabladan kalkıyor mu? İlk katman yapışmıyorsa çoğu zaman sebep "
