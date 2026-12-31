@@ -1,6 +1,6 @@
 # Güncel Hesap Durumu
 
-(Otomatik çekildi: 2026-12-30. Elle düzenleme, üzerine yazılır.)
+(Otomatik çekildi: 2026-12-31. Elle düzenleme, üzerine yazılır.)
 
 - **Hesap:** @gurtechs3d
 - **Takipçi:** 428
